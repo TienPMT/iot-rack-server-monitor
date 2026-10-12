@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập - Rack Server Monitor</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #f4f6f9;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .auth-card {
+        width: 100%;
+        max-width: 400px;
+        padding: 2rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Khung Đăng nhập -->
+    <div class="auth-card" id="loginBox">
+      <h3 class="text-center mb-4">Đăng Nhập Hệ Thống</h3>
+      <div id="loginError" class="alert alert-danger hidden"></div>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label">Tài khoản</label>
+          <input type="text" id="loginUsername" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Mật khẩu</label>
+          <input
+            type="password"
+            id="loginPassword"
+            class="form-control"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Đăng Nhập</button>
+        <div class="text-center mt-3">
+          <a href="#" onclick="toggleView('registerBox', 'loginBox')"
+            >Chưa có tài khoản? Đăng ký tại đây</a
+          >
+        </div>
+      </form>
+    </div>
+
+    <!-- Khung Đăng ký (Đã bảo mật, ẩn Role Admin) -->
+    <div class="auth-card hidden" id="registerBox">
+      <h3 class="text-center mb-4">Tạo Tài Khoản Mới</h3>
+      <div id="registerMsg" class="alert hidden"></div>
+      <form id="registerForm">
+        <div class="mb-3">
+          <label class="form-label">Tài khoản</label>
+          <input type="text" id="regUsername" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Mật khẩu</label>
+          <input
+            type="password"
+            id="regPassword"
+            class="form-control"
+            required
+          />
+        </div>
+        <!-- Ô chọn quyền đã bị xóa bỏ để đảm bảo an toàn -->
+        <button type="submit" class="btn btn-success w-100">Đăng Ký</button>
+        <div class="text-center mt-3">
+          <a href="#" onclick="toggleView('loginBox', 'registerBox')"
+            >Quay lại Đăng nhập</a
+          >
+        </div>
+      </form>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:3000/api";
+
+      function toggleView(showId, hideId) {
+        document.getElementById(hideId).classList.add("hidden");
+        document.getElementById(showId).classList.remove("hidden");
+      }
+
+      // Xử lý sự kiện Đăng ký
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const username = document.getElementById("regUsername").value;
+          const password = document.getElementById("regPassword").value;
+          const msgBox = document.getElementById("registerMsg");
+
+          try {
+            const res = await fetch(`${API_URL}/register`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              // Ngầm định ép cứng role là 'user' khi đẩy dữ liệu xuống Backend
+              body: JSON.stringify({ username, password, role: "user" }),
+            });
+            const data = await res.json();
+
+            msgBox.classList.remove("hidden", "alert-success", "alert-danger");
+            if (res.ok) {
+              msgBox.classList.add("alert-success");
+              msgBox.innerText =
+                "Đăng ký thành công! Đang chuyển về đăng nhập...";
+              setTimeout(() => {
+                toggleView("loginBox", "registerBox");
+                msgBox.classList.add("hidden");
+              }, 1500);
+            } else {
+              msgBox.classList.add("alert-danger");
+              msgBox.innerText = data.message || "Lỗi đăng ký";
+            }
+          } catch (err) {
+            msgBox.classList.remove("hidden");
+            msgBox.classList.add("alert-danger");
+            msgBox.innerText = "Không thể kết nối đến máy chủ Backend";
+          }
+        });
+
+      // Xử lý sự kiện Đăng nhập
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const username = document.getElementById("loginUsername").value;
+          const password = document.getElementById("loginPassword").value;
+          const errorBox = document.getElementById("loginError");
+
+          try {
+            const res = await fetch(`${API_URL}/login`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username, password }),
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+              localStorage.setItem("token", data.token);
+              localStorage.setItem("role", data.role);
+              window.location.href = "index.html";
+            } else {
+              errorBox.innerText = data.message || "Lỗi đăng nhập";
+              errorBox.classList.remove("hidden");
+            }
+          } catch (err) {
+            errorBox.innerText = "Không thể kết nối đến máy chủ Backend";
+            errorBox.classList.remove("hidden");
+          }
+        });
+    </script>
+  </body>
+</html>

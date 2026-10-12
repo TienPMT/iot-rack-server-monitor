@@ -1,0 +1,42 @@
+const mqtt = require('mqtt');
+const SensorData = require('../models/SensorData');
+const { evaluateRules } = require('./ruleEngine');
+
+const initMQTT = () => {
+    const mqttClient = mqtt.connect('mqtts://lca2a2a6.ala.asia-southeast1.emqxsl.com:8883', {
+        username: 'tien',
+        password: '123456789',
+        clientId: 'nodejs_backend_' + Math.random().toString(16).substr(2, 8)
+    });
+
+    mqttClient.on('connect', () => {
+        console.log('Backend Node.js da ket noi EMQX Cloud!');
+        mqttClient.subscribe('rack01/telemetry');
+    });
+
+    mqttClient.on('message', async (topic, message) => {
+        if (topic === 'rack01/telemetry') {
+            try {
+                const payload = JSON.parse(message.toString());
+                console.log('Nhan duoc du lieu moi:', payload);
+
+                // Ghi lịch sử vào Database
+                const newData = new SensorData({
+                    temperature: payload.temperature,
+                    humidity: payload.humidity,
+                    water_leak: payload.water_leak
+                });
+                await newData.save();
+                console.log('Da luu thanh cong vao CSDL!');
+
+                // Kích hoạt Rule Engine ngay sau khi có dữ liệu mới
+                await evaluateRules(payload, mqttClient);
+
+            } catch (error) {
+                console.error('Loi xu ly du lieu:', error);
+            }
+        }
+    });
+};
+
+module.exports = initMQTT;

@@ -1,0 +1,18 @@
+# Các file biến môi trường (Không push lên Git)
+.env
+.env.local
+.env.development
+.env.production
+
+# Thư viện Node.js
+node_modules/
+package-lock.json
+
+# Log lỗi của NPM
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Các file rác của hệ điều hành
+.DS_Store
+Thumbs.db

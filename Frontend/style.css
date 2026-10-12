@@ -1,0 +1,12 @@
+.status-online { 
+    color: #198754; 
+    font-weight: bold; 
+}
+.alert-text { 
+    color: #dc3545; 
+    font-weight: bold; 
+    animation: blinker 1s linear infinite; 
+}
+@keyframes blinker { 
+    50% { opacity: 0; } 
+}
