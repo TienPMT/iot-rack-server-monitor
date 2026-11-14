@@ -22,7 +22,7 @@ const char* ssid = "S21 của Phan Minh Tiến";
 const char* password = "12345678";
 
 // Cau hinh EMQX Cloud
-const char* mqtt_server = "lca2a2a6.ala.asia-southeast1.emqxsl.com";
+const char* mqtt_server = "h7ed17af.ala.asia-southeast1.emqxsl.com";
 const int mqtt_port = 8883;
 const char* mqtt_user = "tien";
 const char* mqtt_pass = "123456789";

@@ -22,7 +22,7 @@ const historyChart = new Chart(ctx, {
 
 // KẾT NỐI MQTT QUA WEBSOCKET
 // Sử dụng giao thức wss:// qua cổng 8084 của EMQX
-const mqttHost = 'wss://lca2a2a6.ala.asia-southeast1.emqxsl.com:8084/mqtt';
+const mqttHost = 'wss://h7ed17af.ala.asia-southeast1.emqxsl.com:8084/mqtt';
 const options = {
     clientId: 'web_dashboard_' + Math.random().toString(16).substr(2, 8),
     username: 'tien',
