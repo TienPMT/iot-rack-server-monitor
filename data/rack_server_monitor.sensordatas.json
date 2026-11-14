@@ -1,0 +1,10524 @@
+[{
+  "_id": {
+    "$oid": "6ac6d00055406aff310ec9e0"
+  },
+  "temperature": 29.2,
+  "humidity": 81.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:04:32.586Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d00555406aff310ec9e1"
+  },
+  "temperature": 29.2,
+  "humidity": 81,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:04:37.538Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d00a55406aff310ec9e2"
+  },
+  "temperature": 29.2,
+  "humidity": 81,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:04:42.546Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d00f55406aff310ec9e3"
+  },
+  "temperature": 29.2,
+  "humidity": 81,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:04:47.565Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d01455406aff310ec9e4"
+  },
+  "temperature": 29.2,
+  "humidity": 81,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-07T23:04:52.610Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d01955406aff310ec9e5"
+  },
+  "temperature": 29.2,
+  "humidity": 81.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-07T23:04:57.619Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d01e55406aff310ec9e6"
+  },
+  "temperature": 29.2,
+  "humidity": 81.3,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:02.595Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d02355406aff310ec9e7"
+  },
+  "temperature": 29.2,
+  "humidity": 81.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:07.622Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d02855406aff310ec9e8"
+  },
+  "temperature": 29.2,
+  "humidity": 84.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:12.586Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d02d55406aff310ec9e9"
+  },
+  "temperature": 33.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:17.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d03255406aff310ec9ea"
+  },
+  "temperature": 35,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:22.612Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d03755406aff310ec9eb"
+  },
+  "temperature": 34.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:27.650Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d03c55406aff310ec9ec"
+  },
+  "temperature": 33.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:32.610Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d04155406aff310ec9ed"
+  },
+  "temperature": 32.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:37.615Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d04655406aff310ec9ee"
+  },
+  "temperature": 32.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:42.662Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d04b55406aff310ec9ef"
+  },
+  "temperature": 31.7,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:47.664Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d05055406aff310ec9f0"
+  },
+  "temperature": 31.2,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:52.625Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d05555406aff310ec9f1"
+  },
+  "temperature": 31,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:05:57.689Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d05a55406aff310ec9f2"
+  },
+  "temperature": 30.7,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:02.634Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d05f55406aff310ec9f3"
+  },
+  "temperature": 30.5,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:07.700Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d06455406aff310ec9f4"
+  },
+  "temperature": 30.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:12.650Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d06955406aff310ec9f5"
+  },
+  "temperature": 30.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:17.713Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d06e55406aff310ec9f6"
+  },
+  "temperature": 30,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:22.661Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d07355406aff310ec9f7"
+  },
+  "temperature": 29.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:27.675Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d07855406aff310ec9f8"
+  },
+  "temperature": 29.7,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:32.753Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d07d55406aff310ec9f9"
+  },
+  "temperature": 29.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:37.686Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d08255406aff310ec9fa"
+  },
+  "temperature": 29.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:42.751Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d08755406aff310ec9fb"
+  },
+  "temperature": 29.5,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:47.751Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d08c55406aff310ec9fc"
+  },
+  "temperature": 29.4,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:52.782Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d09155406aff310ec9fd"
+  },
+  "temperature": 29.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:06:57.762Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d09655406aff310ec9fe"
+  },
+  "temperature": 29.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:02.713Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d09b55406aff310ec9ff"
+  },
+  "temperature": 29.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:07.783Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0a055406aff310eca00"
+  },
+  "temperature": 29.2,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:12.731Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0a555406aff310eca01"
+  },
+  "temperature": 29.2,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:17.791Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0aa55406aff310eca02"
+  },
+  "temperature": 29.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:22.786Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0af55406aff310eca03"
+  },
+  "temperature": 29.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:27.749Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0b455406aff310eca04"
+  },
+  "temperature": 29,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:32.811Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0b955406aff310eca05"
+  },
+  "temperature": 29,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:37.829Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0be55406aff310eca06"
+  },
+  "temperature": 29,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:42.769Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0c355406aff310eca07"
+  },
+  "temperature": 29,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:47.835Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0c855406aff310eca08"
+  },
+  "temperature": 29,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:52.829Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0cd55406aff310eca09"
+  },
+  "temperature": 28.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:07:57.864Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0d255406aff310eca0a"
+  },
+  "temperature": 28.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:02.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0d755406aff310eca0b"
+  },
+  "temperature": 28.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:07.877Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0dc55406aff310eca0c"
+  },
+  "temperature": 28.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:12.802Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0e155406aff310eca0d"
+  },
+  "temperature": 28.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:17.862Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0e655406aff310eca0e"
+  },
+  "temperature": 28.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:22.815Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0eb55406aff310eca0f"
+  },
+  "temperature": 28.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:27.827Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0f055406aff310eca10"
+  },
+  "temperature": 28.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:32.877Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0f555406aff310eca11"
+  },
+  "temperature": 28.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:37.908Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0fa55406aff310eca12"
+  },
+  "temperature": 28.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:42.888Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d0ff55406aff310eca13"
+  },
+  "temperature": 28.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:47.896Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d10455406aff310eca14"
+  },
+  "temperature": 28.8,
+  "humidity": 99.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:52.851Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d10955406aff310eca15"
+  },
+  "temperature": 28.8,
+  "humidity": 99,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:08:57.915Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d10e55406aff310eca16"
+  },
+  "temperature": 28.8,
+  "humidity": 98.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:02.911Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d11355406aff310eca17"
+  },
+  "temperature": 28.8,
+  "humidity": 98.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:07.937Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d11855406aff310eca18"
+  },
+  "temperature": 28.8,
+  "humidity": 97.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:12.873Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d11d55406aff310eca19"
+  },
+  "temperature": 28.8,
+  "humidity": 97.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:17.942Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d12255406aff310eca1a"
+  },
+  "temperature": 28.8,
+  "humidity": 96.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:22.890Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d12755406aff310eca1b"
+  },
+  "temperature": 28.8,
+  "humidity": 96.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:27.955Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d12c55406aff310eca1c"
+  },
+  "temperature": 28.8,
+  "humidity": 96.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:32.957Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d13155406aff310eca1d"
+  },
+  "temperature": 28.8,
+  "humidity": 96,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:37.910Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d13655406aff310eca1e"
+  },
+  "temperature": 28.8,
+  "humidity": 95.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:42.974Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d13b55406aff310eca1f"
+  },
+  "temperature": 28.8,
+  "humidity": 95.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:47.979Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d14055406aff310eca20"
+  },
+  "temperature": 28.8,
+  "humidity": 95.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:52.929Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac6d14555406aff310eca21"
+  },
+  "temperature": 28.8,
+  "humidity": 94.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-07T23:09:57.992Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78507f59720854f6a8b2d"
+  },
+  "temperature": 30.3,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:56:55.780Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7850cf59720854f6a8b2e"
+  },
+  "temperature": 30.3,
+  "humidity": 71.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:00.783Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78511f59720854f6a8b2f"
+  },
+  "temperature": 30.3,
+  "humidity": 71.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:05.794Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785222b676baac6800cbb"
+  },
+  "temperature": 30.4,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:22.813Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785272b676baac6800cbc"
+  },
+  "temperature": 30.4,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:27.820Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7852c2b676baac6800cbd"
+  },
+  "temperature": 30.4,
+  "humidity": 71.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:32.897Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785312b676baac6800cbe"
+  },
+  "temperature": 30.4,
+  "humidity": 71.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:37.872Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785362b676baac6800cbf"
+  },
+  "temperature": 30.4,
+  "humidity": 71.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:42.838Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7853d2b676baac6800cc0"
+  },
+  "temperature": 30.4,
+  "humidity": 71.3,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:49.930Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785422b676baac6800cc1"
+  },
+  "temperature": 30.4,
+  "humidity": 71.3,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:54.873Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785472b676baac6800cc2"
+  },
+  "temperature": 30.5,
+  "humidity": 71.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:57:59.871Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7854c2b676baac6800cc3"
+  },
+  "temperature": 30.4,
+  "humidity": 71.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:04.873Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785512b676baac6800cc4"
+  },
+  "temperature": 30.4,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:09.888Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785562b676baac6800cc5"
+  },
+  "temperature": 30.4,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:14.945Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7855b2b676baac6800cc6"
+  },
+  "temperature": 30.4,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:19.901Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785622b676baac6800cc7"
+  },
+  "temperature": 30.4,
+  "humidity": 71.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:26.910Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785672b676baac6800cc8"
+  },
+  "temperature": 30.5,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:31.919Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7856c2b676baac6800cc9"
+  },
+  "temperature": 30.5,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:36.924Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785712b676baac6800cca"
+  },
+  "temperature": 30.5,
+  "humidity": 71.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:41.932Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785762b676baac6800ccb"
+  },
+  "temperature": 30.4,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:46.992Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7857c2b676baac6800ccc"
+  },
+  "temperature": 30.4,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:52.086Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785802b676baac6800ccd"
+  },
+  "temperature": 30.5,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:58:56.957Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785872b676baac6800cce"
+  },
+  "temperature": 30.5,
+  "humidity": 71.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:03.969Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7858c2b676baac6800ccf"
+  },
+  "temperature": 30.5,
+  "humidity": 71.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:08.976Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785922b676baac6800cd0"
+  },
+  "temperature": 30.6,
+  "humidity": 83.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:14.114Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785962b676baac6800cd1"
+  },
+  "temperature": 30.6,
+  "humidity": 81.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:18.991Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7859c2b676baac6800cd2"
+  },
+  "temperature": 30.5,
+  "humidity": 78.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:24.001Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785a12b676baac6800cd3"
+  },
+  "temperature": 30.5,
+  "humidity": 76.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:29.006Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785a62b676baac6800cd4"
+  },
+  "temperature": 30.5,
+  "humidity": 75,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:34.007Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785ad2b676baac6800cd5"
+  },
+  "temperature": 30.5,
+  "humidity": 73.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:41.152Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785b22b676baac6800cd6"
+  },
+  "temperature": 30.5,
+  "humidity": 73.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:46.027Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785b72b676baac6800cd7"
+  },
+  "temperature": 30.5,
+  "humidity": 72.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:51.037Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785bc2b676baac6800cd8"
+  },
+  "temperature": 30.6,
+  "humidity": 72.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T11:59:56.035Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785c12b676baac6800cd9"
+  },
+  "temperature": 30.6,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:01.105Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785c62b676baac6800cda"
+  },
+  "temperature": 30.6,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:06.112Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785cb2b676baac6800cdb"
+  },
+  "temperature": 30.6,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:11.059Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785d22b676baac6800cdc"
+  },
+  "temperature": 30.7,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:18.134Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785d72b676baac6800cdd"
+  },
+  "temperature": 30.7,
+  "humidity": 71,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:23.128Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785dc2b676baac6800cde"
+  },
+  "temperature": 30.7,
+  "humidity": 70.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:28.135Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785e12b676baac6800cdf"
+  },
+  "temperature": 30.8,
+  "humidity": 70.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:33.138Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785e62b676baac6800ce0"
+  },
+  "temperature": 30.8,
+  "humidity": 70.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:38.147Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785eb2b676baac6800ce1"
+  },
+  "temperature": 30.8,
+  "humidity": 70.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:43.163Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785f02b676baac6800ce2"
+  },
+  "temperature": 30.9,
+  "humidity": 77.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:48.114Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785f72b676baac6800ce3"
+  },
+  "temperature": 30.9,
+  "humidity": 74.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:00:55.244Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac785fc2b676baac6800ce4"
+  },
+  "temperature": 30.8,
+  "humidity": 73.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:00.218Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786012b676baac6800ce5"
+  },
+  "temperature": 30.8,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:05.206Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786062b676baac6800ce6"
+  },
+  "temperature": 30.9,
+  "humidity": 71.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:10.255Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7860b2b676baac6800ce7"
+  },
+  "temperature": 30.9,
+  "humidity": 71.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:15.272Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786122b676baac6800ce8"
+  },
+  "temperature": 30.9,
+  "humidity": 70.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:22.298Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786172b676baac6800ce9"
+  },
+  "temperature": 30.9,
+  "humidity": 70.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:27.355Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7861c2b676baac6800cea"
+  },
+  "temperature": 31,
+  "humidity": 69.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:32.308Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786212b676baac6800ceb"
+  },
+  "temperature": 31,
+  "humidity": 69.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:37.370Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786262b676baac6800cec"
+  },
+  "temperature": 31,
+  "humidity": 69.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:42.380Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7862b2b676baac6800ced"
+  },
+  "temperature": 31.1,
+  "humidity": 69.4,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:47.390Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786302b676baac6800cee"
+  },
+  "temperature": 31.1,
+  "humidity": 69.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:52.389Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786352b676baac6800cef"
+  },
+  "temperature": 31.1,
+  "humidity": 68.9,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:01:57.348Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7863a2b676baac6800cf0"
+  },
+  "temperature": 31.1,
+  "humidity": 68.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:02.351Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7863f2b676baac6800cf1"
+  },
+  "temperature": 31.1,
+  "humidity": 68.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:07.424Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786442b676baac6800cf2"
+  },
+  "temperature": 31.2,
+  "humidity": 68.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:12.412Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786492b676baac6800cf3"
+  },
+  "temperature": 31.2,
+  "humidity": 68.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:17.377Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7864e2b676baac6800cf4"
+  },
+  "temperature": 31.2,
+  "humidity": 68.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:22.436Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786532b676baac6800cf5"
+  },
+  "temperature": 31.2,
+  "humidity": 67.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:27.392Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786582b676baac6800cf6"
+  },
+  "temperature": 31.2,
+  "humidity": 67.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:32.446Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7865d2b676baac6800cf7"
+  },
+  "temperature": 31.3,
+  "humidity": 68,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:37.455Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786622b676baac6800cf8"
+  },
+  "temperature": 31.3,
+  "humidity": 68,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:42.465Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786672b676baac6800cf9"
+  },
+  "temperature": 31.3,
+  "humidity": 67.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:47.497Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7866c2b676baac6800cfa"
+  },
+  "temperature": 31.3,
+  "humidity": 68,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:52.471Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786712b676baac6800cfb"
+  },
+  "temperature": 31.3,
+  "humidity": 67.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:02:57.487Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786762b676baac6800cfc"
+  },
+  "temperature": 31.3,
+  "humidity": 67.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:02.489Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7867b2b676baac6800cfd"
+  },
+  "temperature": 31.3,
+  "humidity": 67.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:07.504Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786802b676baac6800cfe"
+  },
+  "temperature": 31.4,
+  "humidity": 67.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:12.497Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786852b676baac6800cff"
+  },
+  "temperature": 31.4,
+  "humidity": 67.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:17.456Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7868a2b676baac6800d00"
+  },
+  "temperature": 31.3,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:22.517Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7868f2b676baac6800d01"
+  },
+  "temperature": 31.3,
+  "humidity": 66.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:27.525Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786942b676baac6800d02"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:32.547Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786992b676baac6800d03"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:37.491Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7869e2b676baac6800d04"
+  },
+  "temperature": 31.3,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:42.549Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786a32b676baac6800d05"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:47.553Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786a82b676baac6800d06"
+  },
+  "temperature": 31.3,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:52.560Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786ad2b676baac6800d07"
+  },
+  "temperature": 31.3,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:03:57.571Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786b22b676baac6800d08"
+  },
+  "temperature": 31.3,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:02.574Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786b72b676baac6800d09"
+  },
+  "temperature": 31.3,
+  "humidity": 67.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:07.581Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786bc2b676baac6800d0a"
+  },
+  "temperature": 31.3,
+  "humidity": 67.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:12.597Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786c12b676baac6800d0b"
+  },
+  "temperature": 31.3,
+  "humidity": 67.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:17.542Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786c62b676baac6800d0c"
+  },
+  "temperature": 31.3,
+  "humidity": 67.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:22.618Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786cb2b676baac6800d0d"
+  },
+  "temperature": 31.3,
+  "humidity": 67.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:27.612Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786d02b676baac6800d0e"
+  },
+  "temperature": 31.3,
+  "humidity": 67.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:32.601Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786d52b676baac6800d0f"
+  },
+  "temperature": 31.3,
+  "humidity": 67.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:37.624Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786da2b676baac6800d10"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:42.627Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786df2b676baac6800d11"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:47.629Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786e42b676baac6800d12"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:52.630Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786e92b676baac6800d13"
+  },
+  "temperature": 31.3,
+  "humidity": 67.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:04:57.642Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786ee2b676baac6800d14"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:02.662Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786f32b676baac6800d15"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:07.658Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786f82b676baac6800d16"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:12.608Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac786fd2b676baac6800d17"
+  },
+  "temperature": 31.3,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:17.700Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787022b676baac6800d18"
+  },
+  "temperature": 31.4,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:22.684Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787072b676baac6800d19"
+  },
+  "temperature": 31.4,
+  "humidity": 66.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:27.694Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7870c2b676baac6800d1a"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:32.637Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787112b676baac6800d1b"
+  },
+  "temperature": 31.3,
+  "humidity": 67.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:37.653Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787162b676baac6800d1c"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:42.654Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7871b2b676baac6800d1d"
+  },
+  "temperature": 31.3,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:47.719Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787202b676baac6800d1e"
+  },
+  "temperature": 31.3,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:52.710Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787252b676baac6800d1f"
+  },
+  "temperature": 31.3,
+  "humidity": 66.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:05:57.738Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7872a2b676baac6800d20"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:02.738Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7872f2b676baac6800d21"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:07.686Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787342b676baac6800d22"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:12.743Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787392b676baac6800d23"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:17.758Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7873e2b676baac6800d24"
+  },
+  "temperature": 31.3,
+  "humidity": 66.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:22.766Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787432b676baac6800d25"
+  },
+  "temperature": 31.3,
+  "humidity": 66.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:27.711Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787482b676baac6800d26"
+  },
+  "temperature": 31.3,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:32.717Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7874d2b676baac6800d27"
+  },
+  "temperature": 31.3,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:37.736Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787522b676baac6800d28"
+  },
+  "temperature": 31.3,
+  "humidity": 66.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:42.793Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787572b676baac6800d29"
+  },
+  "temperature": 31.3,
+  "humidity": 66,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:47.744Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7875c2b676baac6800d2a"
+  },
+  "temperature": 31.3,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:52.803Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787612b676baac6800d2b"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:06:57.807Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787662b676baac6800d2c"
+  },
+  "temperature": 31.3,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:02.815Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7876b2b676baac6800d2d"
+  },
+  "temperature": 31.3,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:07.821Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787702b676baac6800d2e"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:12.818Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787752b676baac6800d2f"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:17.843Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7877a2b676baac6800d30"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:22.843Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7877f2b676baac6800d31"
+  },
+  "temperature": 31.4,
+  "humidity": 66.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:27.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787842b676baac6800d32"
+  },
+  "temperature": 31.4,
+  "humidity": 66.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:32.848Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787892b676baac6800d33"
+  },
+  "temperature": 31.4,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:37.869Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7878e2b676baac6800d34"
+  },
+  "temperature": 31.4,
+  "humidity": 66.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:42.820Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787932b676baac6800d35"
+  },
+  "temperature": 31.4,
+  "humidity": 66.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:47.875Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787982b676baac6800d36"
+  },
+  "temperature": 31.4,
+  "humidity": 66.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:52.875Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7879d2b676baac6800d37"
+  },
+  "temperature": 31.4,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:07:57.896Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787a22b676baac6800d38"
+  },
+  "temperature": 31.4,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:02.899Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787a72b676baac6800d39"
+  },
+  "temperature": 31.4,
+  "humidity": 66.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:07.906Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787ac2b676baac6800d3a"
+  },
+  "temperature": 31.4,
+  "humidity": 66.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:12.907Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787b12b676baac6800d3b"
+  },
+  "temperature": 31.4,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:17.868Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787b62b676baac6800d3c"
+  },
+  "temperature": 31.4,
+  "humidity": 66.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:22.919Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787bb2b676baac6800d3d"
+  },
+  "temperature": 31.4,
+  "humidity": 65.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:27.880Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787c22b676baac6800d3e"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:34.555Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787c52b676baac6800d3f"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:37.895Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787ca2b676baac6800d40"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:42.955Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787cf2b676baac6800d41"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:47.903Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787d42b676baac6800d42"
+  },
+  "temperature": 31.4,
+  "humidity": 65.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:52.910Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787d92b676baac6800d43"
+  },
+  "temperature": 31.4,
+  "humidity": 65.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:08:57.985Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787de2b676baac6800d44"
+  },
+  "temperature": 31.3,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:02.956Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787e32b676baac6800d45"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:07.992Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787e82b676baac6800d46"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:12.996Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787ee2b676baac6800d47"
+  },
+  "temperature": 31.3,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:18.004Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787f32b676baac6800d48"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:23.008Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787f82b676baac6800d49"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:28.018Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac787fc2b676baac6800d4a"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:32.963Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788022b676baac6800d4b"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:38.028Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788072b676baac6800d4c"
+  },
+  "temperature": 31.4,
+  "humidity": 65.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:43.031Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7880b2b676baac6800d4d"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:47.987Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788112b676baac6800d4e"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:53.039Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788162b676baac6800d4f"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:09:58.066Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7881b2b676baac6800d50"
+  },
+  "temperature": 31.4,
+  "humidity": 65.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:03.110Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788202b676baac6800d51"
+  },
+  "temperature": 31.4,
+  "humidity": 65.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:08.064Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788252b676baac6800d52"
+  },
+  "temperature": 31.3,
+  "humidity": 65.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:13.067Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7882a2b676baac6800d53"
+  },
+  "temperature": 31.4,
+  "humidity": 65.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:18.079Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7882f2b676baac6800d54"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:23.085Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788342b676baac6800d55"
+  },
+  "temperature": 31.4,
+  "humidity": 65.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:28.093Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788392b676baac6800d56"
+  },
+  "temperature": 31.4,
+  "humidity": 65.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:33.095Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7883e2b676baac6800d57"
+  },
+  "temperature": 31.4,
+  "humidity": 65.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:38.116Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788432b676baac6800d58"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:43.062Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788482b676baac6800d59"
+  },
+  "temperature": 31.4,
+  "humidity": 65.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:48.063Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7884d2b676baac6800d5a"
+  },
+  "temperature": 31.4,
+  "humidity": 66.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:53.126Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788522b676baac6800d5b"
+  },
+  "temperature": 31.4,
+  "humidity": 66.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:10:58.133Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788572b676baac6800d5c"
+  },
+  "temperature": 31.4,
+  "humidity": 66.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:03.144Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7885c2b676baac6800d5d"
+  },
+  "temperature": 31.4,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:08.092Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788612b676baac6800d5e"
+  },
+  "temperature": 31.4,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:13.155Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788662b676baac6800d5f"
+  },
+  "temperature": 31.3,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:18.113Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7886b2b676baac6800d60"
+  },
+  "temperature": 31.4,
+  "humidity": 66.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:23.177Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788702b676baac6800d61"
+  },
+  "temperature": 31.3,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:28.172Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788752b676baac6800d62"
+  },
+  "temperature": 31.3,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:33.130Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7887a2b676baac6800d63"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:38.140Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7887f2b676baac6800d64"
+  },
+  "temperature": 31.3,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:43.203Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788842b676baac6800d65"
+  },
+  "temperature": 31.3,
+  "humidity": 66.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:48.147Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788892b676baac6800d66"
+  },
+  "temperature": 31.2,
+  "humidity": 66.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:53.157Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7888e2b676baac6800d67"
+  },
+  "temperature": 31.2,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:11:58.216Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788932b676baac6800d68"
+  },
+  "temperature": 31.2,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:03.173Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788982b676baac6800d69"
+  },
+  "temperature": 31.2,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:08.228Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7889d2b676baac6800d6a"
+  },
+  "temperature": 31.2,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:13.237Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788a22b676baac6800d6b"
+  },
+  "temperature": 31.2,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:18.270Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788a72b676baac6800d6c"
+  },
+  "temperature": 31.2,
+  "humidity": 66.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:23.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788ac2b676baac6800d6d"
+  },
+  "temperature": 31.2,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:28.206Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788b12b676baac6800d6e"
+  },
+  "temperature": 31.2,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:33.266Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788b62b676baac6800d6f"
+  },
+  "temperature": 31.2,
+  "humidity": 66.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:38.220Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788bb2b676baac6800d70"
+  },
+  "temperature": 31.2,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:43.277Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788c02b676baac6800d71"
+  },
+  "temperature": 31.1,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:48.231Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788c52b676baac6800d72"
+  },
+  "temperature": 31.1,
+  "humidity": 67.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:53.290Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788ca2b676baac6800d73"
+  },
+  "temperature": 31.1,
+  "humidity": 66.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:12:58.307Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788cf2b676baac6800d74"
+  },
+  "temperature": 31.1,
+  "humidity": 67.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:03.312Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788d42b676baac6800d75"
+  },
+  "temperature": 31.1,
+  "humidity": 67,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:08.317Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788d92b676baac6800d76"
+  },
+  "temperature": 31.1,
+  "humidity": 67.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:13.316Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788de2b676baac6800d77"
+  },
+  "temperature": 31.1,
+  "humidity": 68.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:18.334Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788e32b676baac6800d78"
+  },
+  "temperature": 31,
+  "humidity": 70.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:23.342Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788e82b676baac6800d79"
+  },
+  "temperature": 31,
+  "humidity": 69.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:28.359Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788ed2b676baac6800d7a"
+  },
+  "temperature": 31,
+  "humidity": 70.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:33.297Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788f22b676baac6800d7b"
+  },
+  "temperature": 31,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:38.362Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788f72b676baac6800d7c"
+  },
+  "temperature": 30.9,
+  "humidity": 71.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:43.369Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac788fc2b676baac6800d7d"
+  },
+  "temperature": 30.8,
+  "humidity": 70.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:48.322Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789012b676baac6800d7e"
+  },
+  "temperature": 30.8,
+  "humidity": 69.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:53.321Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789062b676baac6800d7f"
+  },
+  "temperature": 30.8,
+  "humidity": 69.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:13:58.388Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7890b2b676baac6800d80"
+  },
+  "temperature": 30.7,
+  "humidity": 69.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:03.393Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789102b676baac6800d81"
+  },
+  "temperature": 30.7,
+  "humidity": 69.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:08.396Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789152b676baac6800d82"
+  },
+  "temperature": 30.7,
+  "humidity": 69.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:13.396Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7891e2b676baac6800d83"
+  },
+  "temperature": 30.6,
+  "humidity": 69.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:22.011Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789212b676baac6800d84"
+  },
+  "temperature": 30.6,
+  "humidity": 69.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:25.440Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789262b676baac6800d85"
+  },
+  "temperature": 30.6,
+  "humidity": 69.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:30.498Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7892b2b676baac6800d86"
+  },
+  "temperature": 30.6,
+  "humidity": 69.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:35.499Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789302b676baac6800d87"
+  },
+  "temperature": 30.6,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:40.518Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789352b676baac6800d88"
+  },
+  "temperature": 30.5,
+  "humidity": 71.8,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:45.519Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7893a2b676baac6800d89"
+  },
+  "temperature": 30.5,
+  "humidity": 71.3,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:50.470Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7893f2b676baac6800d8a"
+  },
+  "temperature": 30.5,
+  "humidity": 70.6,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:14:55.481Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789442b676baac6800d8b"
+  },
+  "temperature": 30.5,
+  "humidity": 70.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:00.538Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789492b676baac6800d8c"
+  },
+  "temperature": 30.4,
+  "humidity": 70.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:05.491Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7894e2b676baac6800d8d"
+  },
+  "temperature": 30.4,
+  "humidity": 70.6,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:10.496Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789532b676baac6800d8e"
+  },
+  "temperature": 30.4,
+  "humidity": 70.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:15.501Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789582b676baac6800d8f"
+  },
+  "temperature": 30.3,
+  "humidity": 71.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:20.505Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7895d2b676baac6800d90"
+  },
+  "temperature": 30.3,
+  "humidity": 73,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:25.513Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789642b676baac6800d91"
+  },
+  "temperature": 30.4,
+  "humidity": 88.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:32.529Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789692b676baac6800d92"
+  },
+  "temperature": 30.5,
+  "humidity": 93.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:37.537Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7896e2b676baac6800d93"
+  },
+  "temperature": 30.7,
+  "humidity": 96.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:42.540Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789732b676baac6800d94"
+  },
+  "temperature": 30.8,
+  "humidity": 97.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:47.549Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789782b676baac6800d95"
+  },
+  "temperature": 30.9,
+  "humidity": 98.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:52.558Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7897d2b676baac6800d96"
+  },
+  "temperature": 31,
+  "humidity": 98.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:15:57.609Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789822b676baac6800d97"
+  },
+  "temperature": 31.7,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:02.569Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789872b676baac6800d98"
+  },
+  "temperature": 33.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:07.625Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7898c2b676baac6800d99"
+  },
+  "temperature": 34.2,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:12.633Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789912b676baac6800d9a"
+  },
+  "temperature": 33.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:17.640Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789962b676baac6800d9b"
+  },
+  "temperature": 33.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:22.697Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac7899b2b676baac6800d9c"
+  },
+  "temperature": 32.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:27.659Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789a02b676baac6800d9d"
+  },
+  "temperature": 31.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:32.610Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789a52b676baac6800d9e"
+  },
+  "temperature": 31.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:37.670Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789aa2b676baac6800d9f"
+  },
+  "temperature": 30.9,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:42.687Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789af2b676baac6800da0"
+  },
+  "temperature": 30.7,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:47.695Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789b42b676baac6800da1"
+  },
+  "temperature": 30.5,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:52.706Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789b92b676baac6800da2"
+  },
+  "temperature": 30.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:16:57.699Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789be2b676baac6800da3"
+  },
+  "temperature": 30.2,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:02.656Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789c32b676baac6800da4"
+  },
+  "temperature": 30.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:07.714Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789c82b676baac6800da5"
+  },
+  "temperature": 29.9,
+  "humidity": 99.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:12.722Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789cd2b676baac6800da6"
+  },
+  "temperature": 29.9,
+  "humidity": 95.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:17.672Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789d22b676baac6800da7"
+  },
+  "temperature": 29.8,
+  "humidity": 92.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:22.741Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789d72b676baac6800da8"
+  },
+  "temperature": 29.8,
+  "humidity": 86.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:27.739Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789dc2b676baac6800da9"
+  },
+  "temperature": 29.8,
+  "humidity": 82.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:32.696Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789e12b676baac6800daa"
+  },
+  "temperature": 29.7,
+  "humidity": 80.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:37.752Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789e62b676baac6800dab"
+  },
+  "temperature": 29.7,
+  "humidity": 78.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:42.768Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789eb2b676baac6800dac"
+  },
+  "temperature": 29.7,
+  "humidity": 77.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:47.775Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789f02b676baac6800dad"
+  },
+  "temperature": 29.7,
+  "humidity": 76.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:52.776Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789f52b676baac6800dae"
+  },
+  "temperature": 29.7,
+  "humidity": 75.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:17:57.780Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789fa2b676baac6800daf"
+  },
+  "temperature": 29.7,
+  "humidity": 75.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:02.737Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac789ff2b676baac6800db0"
+  },
+  "temperature": 29.6,
+  "humidity": 75.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:07.740Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a052b676baac6800db1"
+  },
+  "temperature": 29.7,
+  "humidity": 75,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:13.007Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a092b676baac6800db2"
+  },
+  "temperature": 29.7,
+  "humidity": 74.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:17.810Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a0e2b676baac6800db3"
+  },
+  "temperature": 29.7,
+  "humidity": 74.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:22.818Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a132b676baac6800db4"
+  },
+  "temperature": 29.7,
+  "humidity": 74.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:27.842Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a182b676baac6800db5"
+  },
+  "temperature": 29.7,
+  "humidity": 74.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:32.827Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a1d2b676baac6800db6"
+  },
+  "temperature": 29.7,
+  "humidity": 74.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:37.832Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a222b676baac6800db7"
+  },
+  "temperature": 29.7,
+  "humidity": 73.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:42.840Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a272b676baac6800db8"
+  },
+  "temperature": 29.8,
+  "humidity": 73.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:47.801Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a2c2b676baac6800db9"
+  },
+  "temperature": 29.7,
+  "humidity": 73.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:52.851Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a312b676baac6800dba"
+  },
+  "temperature": 29.8,
+  "humidity": 73.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:18:57.803Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a362b676baac6800dbb"
+  },
+  "temperature": 29.8,
+  "humidity": 73.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:02.873Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a3b2b676baac6800dbc"
+  },
+  "temperature": 29.8,
+  "humidity": 73.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:07.877Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a402b676baac6800dbd"
+  },
+  "temperature": 29.8,
+  "humidity": 73.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:12.867Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a452b676baac6800dbe"
+  },
+  "temperature": 29.8,
+  "humidity": 73.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:17.881Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a4a2b676baac6800dbf"
+  },
+  "temperature": 29.9,
+  "humidity": 73,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:22.890Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a4f2b676baac6800dc0"
+  },
+  "temperature": 29.9,
+  "humidity": 81.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:27.917Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a542b676baac6800dc1"
+  },
+  "temperature": 30.2,
+  "humidity": 93.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:32.901Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a592b676baac6800dc2"
+  },
+  "temperature": 30.3,
+  "humidity": 91.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:37.903Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a5e2b676baac6800dc3"
+  },
+  "temperature": 30.4,
+  "humidity": 94.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:42.865Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a632b676baac6800dc4"
+  },
+  "temperature": 30.5,
+  "humidity": 95.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:47.917Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a682b676baac6800dc5"
+  },
+  "temperature": 30.5,
+  "humidity": 90.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:52.898Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a6d2b676baac6800dc6"
+  },
+  "temperature": 30.5,
+  "humidity": 85.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:19:57.972Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a722b676baac6800dc7"
+  },
+  "temperature": 30.5,
+  "humidity": 81.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:02.892Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a792b676baac6800dc8"
+  },
+  "temperature": 30.4,
+  "humidity": 82,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:09.971Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a7e2b676baac6800dc9"
+  },
+  "temperature": 30.4,
+  "humidity": 86.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:14.919Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a832b676baac6800dca"
+  },
+  "temperature": 30.4,
+  "humidity": 81,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:19.936Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a882b676baac6800dcb"
+  },
+  "temperature": 30.4,
+  "humidity": 78.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:24.958Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a8d2b676baac6800dcc"
+  },
+  "temperature": 30.3,
+  "humidity": 76.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:29.974Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a922b676baac6800dcd"
+  },
+  "temperature": 30.3,
+  "humidity": 76.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:34.994Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a972b676baac6800dce"
+  },
+  "temperature": 30.3,
+  "humidity": 75.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:39.948Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78a9e2b676baac6800dcf"
+  },
+  "temperature": 30.2,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:46.969Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78aa32b676baac6800dd0"
+  },
+  "temperature": 30.3,
+  "humidity": 74.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:51.969Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78aa92b676baac6800dd1"
+  },
+  "temperature": 30.2,
+  "humidity": 74.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:20:57.032Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78aad2b676baac6800dd2"
+  },
+  "temperature": 30.2,
+  "humidity": 74.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:01.978Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ab22b676baac6800dd3"
+  },
+  "temperature": 30.2,
+  "humidity": 74.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:06.990Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ab82b676baac6800dd4"
+  },
+  "temperature": 30.2,
+  "humidity": 74.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:12.054Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78abd2b676baac6800dd5"
+  },
+  "temperature": 30.2,
+  "humidity": 74.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:17.002Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ac42b676baac6800dd6"
+  },
+  "temperature": 30.2,
+  "humidity": 73.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:24.022Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ac92b676baac6800dd7"
+  },
+  "temperature": 30.1,
+  "humidity": 73.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:29.032Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ace2b676baac6800dd8"
+  },
+  "temperature": 30.1,
+  "humidity": 73.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:34.037Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ad32b676baac6800dd9"
+  },
+  "temperature": 30.1,
+  "humidity": 73.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:39.041Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ad82b676baac6800dda"
+  },
+  "temperature": 30.1,
+  "humidity": 73.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:44.054Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78add2b676baac6800ddb"
+  },
+  "temperature": 30.1,
+  "humidity": 73.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:49.057Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ae22b676baac6800ddc"
+  },
+  "temperature": 30.1,
+  "humidity": 73.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:21:54.066Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ae92b676baac6800ddd"
+  },
+  "temperature": 30.1,
+  "humidity": 73.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:01.083Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78aee2b676baac6800dde"
+  },
+  "temperature": 30.1,
+  "humidity": 73.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:06.085Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78af32b676baac6800ddf"
+  },
+  "temperature": 30,
+  "humidity": 73.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:11.095Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78af82b676baac6800de0"
+  },
+  "temperature": 30,
+  "humidity": 72.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:16.123Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78afd2b676baac6800de1"
+  },
+  "temperature": 30,
+  "humidity": 73.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:21.110Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b022b676baac6800de2"
+  },
+  "temperature": 30,
+  "humidity": 73.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:26.116Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b072b676baac6800de3"
+  },
+  "temperature": 30,
+  "humidity": 72.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:31.117Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b0e2b676baac6800de4"
+  },
+  "temperature": 30,
+  "humidity": 72.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:38.138Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b132b676baac6800de5"
+  },
+  "temperature": 30.1,
+  "humidity": 73.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:43.148Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b182b676baac6800de6"
+  },
+  "temperature": 30,
+  "humidity": 73,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:48.150Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b1d2b676baac6800de7"
+  },
+  "temperature": 30,
+  "humidity": 72.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:53.156Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b222b676baac6800de8"
+  },
+  "temperature": 30,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:22:58.218Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b272b676baac6800de9"
+  },
+  "temperature": 30,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:03.222Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b2c2b676baac6800dea"
+  },
+  "temperature": 30,
+  "humidity": 72.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:08.222Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b312b676baac6800deb"
+  },
+  "temperature": 15,
+  "humidity": 36.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:13.191Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b362b676baac6800dec"
+  },
+  "temperature": 30,
+  "humidity": 72.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:18.259Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b3b2b676baac6800ded"
+  },
+  "temperature": 30,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:23.202Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b402b676baac6800dee"
+  },
+  "temperature": 30,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:28.211Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b452b676baac6800def"
+  },
+  "temperature": 29.9,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:33.316Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b4a2b676baac6800df0"
+  },
+  "temperature": 29.9,
+  "humidity": 72.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:38.278Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b4f2b676baac6800df1"
+  },
+  "temperature": 29.9,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:43.296Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b562b676baac6800df2"
+  },
+  "temperature": 29.9,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:50.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b5b2b676baac6800df3"
+  },
+  "temperature": 29.9,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:23:55.259Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b602b676baac6800df4"
+  },
+  "temperature": 29.9,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:00.262Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b652b676baac6800df5"
+  },
+  "temperature": 29.9,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:05.277Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b6a2b676baac6800df6"
+  },
+  "temperature": 29.9,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:10.273Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b6f2b676baac6800df7"
+  },
+  "temperature": 29.9,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:15.351Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b742b676baac6800df8"
+  },
+  "temperature": 29.8,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:20.290Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b7b2b676baac6800df9"
+  },
+  "temperature": 29.9,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:27.315Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b802b676baac6800dfa"
+  },
+  "temperature": 29.9,
+  "humidity": 72.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:32.320Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b852b676baac6800dfb"
+  },
+  "temperature": 29.9,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:37.327Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b8a2b676baac6800dfc"
+  },
+  "temperature": 29.9,
+  "humidity": 71.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:42.336Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b8f2b676baac6800dfd"
+  },
+  "temperature": 29.9,
+  "humidity": 71.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:47.339Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b942b676baac6800dfe"
+  },
+  "temperature": 29.8,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:52.512Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78b992b676baac6800dff"
+  },
+  "temperature": 29.9,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:24:57.349Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ba02b676baac6800e00"
+  },
+  "temperature": 29.8,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:04.375Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78ba52b676baac6800e01"
+  },
+  "temperature": 29.8,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:09.383Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78baa2b676baac6800e02"
+  },
+  "temperature": 29.9,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:14.391Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78baf2b676baac6800e03"
+  },
+  "temperature": 29.8,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:19.394Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bb42b676baac6800e04"
+  },
+  "temperature": 29.9,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:24.456Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bb92b676baac6800e05"
+  },
+  "temperature": 29.8,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:29.444Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bbe2b676baac6800e06"
+  },
+  "temperature": 29.8,
+  "humidity": 71.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:34.471Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bc52b676baac6800e07"
+  },
+  "temperature": 29.8,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:41.493Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bca2b676baac6800e08"
+  },
+  "temperature": 29.9,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:46.507Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bcf2b676baac6800e09"
+  },
+  "temperature": 29.9,
+  "humidity": 72.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:51.515Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bd42b676baac6800e0a"
+  },
+  "temperature": 29.9,
+  "humidity": 72.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:25:56.512Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bd92b676baac6800e0b"
+  },
+  "temperature": 29.8,
+  "humidity": 72.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:01.529Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bde2b676baac6800e0c"
+  },
+  "temperature": 29.9,
+  "humidity": 72.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:06.530Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78be32b676baac6800e0d"
+  },
+  "temperature": 29.9,
+  "humidity": 72.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:11.532Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bea2b676baac6800e0e"
+  },
+  "temperature": 29.9,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:18.607Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bef2b676baac6800e0f"
+  },
+  "temperature": 29.9,
+  "humidity": 72.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:23.567Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bf42b676baac6800e10"
+  },
+  "temperature": 29.9,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:28.573Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bf92b676baac6800e11"
+  },
+  "temperature": 30,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:33.578Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78bfe2b676baac6800e12"
+  },
+  "temperature": 30,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:38.589Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c032b676baac6800e13"
+  },
+  "temperature": 30,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:43.593Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c082b676baac6800e14"
+  },
+  "temperature": 30,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:48.550Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c0f2b676baac6800e15"
+  },
+  "temperature": 30,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:26:55.569Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c142b676baac6800e16"
+  },
+  "temperature": 30,
+  "humidity": 72,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:00.629Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c192b676baac6800e17"
+  },
+  "temperature": 30,
+  "humidity": 71.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:05.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c1e2b676baac6800e18"
+  },
+  "temperature": 30,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:10.642Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c232b676baac6800e19"
+  },
+  "temperature": 30,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:15.649Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c282b676baac6800e1a"
+  },
+  "temperature": 30,
+  "humidity": 71.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:20.656Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c2d2b676baac6800e1b"
+  },
+  "temperature": 30,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:25.664Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c342b676baac6800e1c"
+  },
+  "temperature": 30,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:32.687Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c392b676baac6800e1d"
+  },
+  "temperature": 30,
+  "humidity": 71.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:37.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c3e2b676baac6800e1e"
+  },
+  "temperature": 30,
+  "humidity": 71.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:42.702Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c432b676baac6800e1f"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:47.702Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c482b676baac6800e20"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:52.714Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c4d2b676baac6800e21"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:27:57.665Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c522b676baac6800e22"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:02.726Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c592b676baac6800e23"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:09.717Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c5e2b676baac6800e24"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:14.749Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c632b676baac6800e25"
+  },
+  "temperature": 29.9,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:19.760Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c682b676baac6800e26"
+  },
+  "temperature": 30,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:24.770Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c6d2b676baac6800e27"
+  },
+  "temperature": 29.9,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:29.785Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c722b676baac6800e28"
+  },
+  "temperature": 29.9,
+  "humidity": 71.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:34.785Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ac78c772b676baac6800e29"
+  },
+  "temperature": 29.9,
+  "humidity": 71.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-08T12:28:39.737Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4aa0db37b71dcc89b631"
+  },
+  "temperature": 31,
+  "humidity": 74.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:04.471Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4aa5db37b71dcc89b632"
+  },
+  "temperature": 31,
+  "humidity": 74.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:09.382Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4aaadb37b71dcc89b633"
+  },
+  "temperature": 31,
+  "humidity": 75,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:14.391Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4aafdb37b71dcc89b634"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:19.390Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ab4db37b71dcc89b635"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:24.403Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ab9db37b71dcc89b636"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:29.407Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4abedb37b71dcc89b637"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:34.417Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ac3db37b71dcc89b638"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:39.468Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ac8db37b71dcc89b639"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:44.426Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4acddb37b71dcc89b63a"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:49.434Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ad2db37b71dcc89b63b"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:54.438Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ad7db37b71dcc89b63c"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:49:59.444Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4adcdb37b71dcc89b63d"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:04.450Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ae1db37b71dcc89b63e"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:09.514Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4ae6db37b71dcc89b63f"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:14.465Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4aebdb37b71dcc89b640"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:19.472Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4af0db37b71dcc89b641"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:24.481Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4af5db37b71dcc89b642"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:29.488Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4afadb37b71dcc89b643"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:34.495Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4affdb37b71dcc89b644"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:39.505Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b04db37b71dcc89b645"
+  },
+  "temperature": 31,
+  "humidity": 75.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:44.511Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b09db37b71dcc89b646"
+  },
+  "temperature": 31,
+  "humidity": 75.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:49.514Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b0edb37b71dcc89b647"
+  },
+  "temperature": 31.1,
+  "humidity": 85.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:54.576Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b13db37b71dcc89b648"
+  },
+  "temperature": 31.3,
+  "humidity": 95.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:50:59.575Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b18db37b71dcc89b649"
+  },
+  "temperature": 31.8,
+  "humidity": 99.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:51:04.611Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b1ddb37b71dcc89b64a"
+  },
+  "temperature": 32.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:51:09.540Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acc4b22db37b71dcc89b64b"
+  },
+  "temperature": 32.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T02:51:14.545Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5a2fd917a7b88c2afd4"
+  },
+  "temperature": 30.2,
+  "humidity": 64.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:25:38.695Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5a7fd917a7b88c2afd6"
+  },
+  "temperature": 30.2,
+  "humidity": 66.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:25:43.659Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5acfd917a7b88c2afd7"
+  },
+  "temperature": 30.2,
+  "humidity": 65.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:25:48.662Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5c8fd917a7b88c2afd8"
+  },
+  "temperature": 30.2,
+  "humidity": 65.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:16.680Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5cdfd917a7b88c2afd9"
+  },
+  "temperature": 30.2,
+  "humidity": 65.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:21.763Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5d2fd917a7b88c2afda"
+  },
+  "temperature": 30.2,
+  "humidity": 65.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:26.756Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5d7fd917a7b88c2afdb"
+  },
+  "temperature": 30.2,
+  "humidity": 65.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:31.789Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5dcfd917a7b88c2afdc"
+  },
+  "temperature": 30.2,
+  "humidity": 65.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:36.716Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5e1fd917a7b88c2afdd"
+  },
+  "temperature": 30.2,
+  "humidity": 65.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:41.776Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5e6fd917a7b88c2afde"
+  },
+  "temperature": 30.2,
+  "humidity": 65.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:46.794Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5ebfd917a7b88c2afdf"
+  },
+  "temperature": 30.2,
+  "humidity": 65.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:51.794Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5f0fd917a7b88c2afe0"
+  },
+  "temperature": 30.2,
+  "humidity": 65.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T10:26:56.745Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5f5fd917a7b88c2afe1"
+  },
+  "temperature": 30.2,
+  "humidity": 65.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T10:27:01.799Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb5fafd917a7b88c2afe2"
+  },
+  "temperature": 30.2,
+  "humidity": 65.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-12T10:27:06.816Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6accb601fd917a7b88c2afe3"
+  },
+  "temperature": 30.2,
+  "humidity": 65.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-12T10:27:13.826Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a0ecfde3dfbdef5b152"
+  },
+  "temperature": 30.1,
+  "humidity": 61.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:06:54.313Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a13cfde3dfbdef5b153"
+  },
+  "temperature": 30.1,
+  "humidity": 61.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:06:59.310Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a18cfde3dfbdef5b154"
+  },
+  "temperature": 30.1,
+  "humidity": 61.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:07:04.375Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a1fcfde3dfbdef5b155"
+  },
+  "temperature": 30.1,
+  "humidity": 61.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:07:11.336Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a24cfde3dfbdef5b156"
+  },
+  "temperature": 30.1,
+  "humidity": 61.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:07:16.346Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a29cfde3dfbdef5b157"
+  },
+  "temperature": 30.1,
+  "humidity": 61.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-14T07:07:21.366Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2a2ecfde3dfbdef5b158"
+  },
+  "temperature": 30.1,
+  "humidity": 61.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-14T07:07:26.352Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f46757631c50946168b"
+  },
+  "temperature": 29.2,
+  "humidity": 61.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:10.893Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f4b757631c50946168c"
+  },
+  "temperature": 29.2,
+  "humidity": 61.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:15.895Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f50757631c50946168d"
+  },
+  "temperature": 29.2,
+  "humidity": 61.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:20.990Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f55757631c50946168e"
+  },
+  "temperature": 29.2,
+  "humidity": 61.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:25.905Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f5a757631c50946168f"
+  },
+  "temperature": 29.2,
+  "humidity": 61.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:30.914Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f5f757631c509461690"
+  },
+  "temperature": 29.2,
+  "humidity": 61.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:35.922Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f64757631c509461691"
+  },
+  "temperature": 29.2,
+  "humidity": 61.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:40.924Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f69757631c509461692"
+  },
+  "temperature": 29.2,
+  "humidity": 61.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:45.965Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f6e757631c509461693"
+  },
+  "temperature": 29.2,
+  "humidity": 61.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:50.938Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f73757631c509461694"
+  },
+  "temperature": 32,
+  "humidity": 59.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:29:55.946Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f78757631c509461695"
+  },
+  "temperature": 33.9,
+  "humidity": 54.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:00.949Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f7d757631c509461696"
+  },
+  "temperature": 35.1,
+  "humidity": 55.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:05.968Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f82757631c509461697"
+  },
+  "temperature": 36.5,
+  "humidity": 50.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:10.962Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f88757631c509461698"
+  },
+  "temperature": 39.8,
+  "humidity": 43,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:16.051Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f8c757631c509461699"
+  },
+  "temperature": 42.1,
+  "humidity": 40.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:20.972Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f91757631c50946169a"
+  },
+  "temperature": 44.7,
+  "humidity": 34.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:25.980Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f96757631c50946169b"
+  },
+  "temperature": 48,
+  "humidity": 30.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:30.989Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2f9c757631c50946169c"
+  },
+  "temperature": 49.8,
+  "humidity": 28.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:36.052Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fa1757631c50946169d"
+  },
+  "temperature": 51.9,
+  "humidity": 27.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:41.003Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fa6757631c50946169e"
+  },
+  "temperature": 52.8,
+  "humidity": 33.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:46.005Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fab757631c50946169f"
+  },
+  "temperature": 52.8,
+  "humidity": 32.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:51.014Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fb0757631c5094616a0"
+  },
+  "temperature": 52.2,
+  "humidity": 27.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:30:56.097Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fb5757631c5094616a1"
+  },
+  "temperature": 51.3,
+  "humidity": 27.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:01.027Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fba757631c5094616a2"
+  },
+  "temperature": 50.6,
+  "humidity": 27.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:06.033Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fbf757631c5094616a3"
+  },
+  "temperature": 49.6,
+  "humidity": 28.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:11.151Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fc4757631c5094616a4"
+  },
+  "temperature": 48.6,
+  "humidity": 28.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:16.107Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fc9757631c5094616a5"
+  },
+  "temperature": 47.9,
+  "humidity": 29.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:21.053Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fce757631c5094616a6"
+  },
+  "temperature": 47,
+  "humidity": 30.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:26.055Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fd3757631c5094616a7"
+  },
+  "temperature": 46,
+  "humidity": 31.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:31.067Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fd8757631c5094616a8"
+  },
+  "temperature": 45.4,
+  "humidity": 32.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:36.121Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fdd757631c5094616a9"
+  },
+  "temperature": 44.5,
+  "humidity": 32.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:41.126Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fe2757631c5094616aa"
+  },
+  "temperature": 43.6,
+  "humidity": 33.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:46.078Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fe7757631c5094616ab"
+  },
+  "temperature": 43,
+  "humidity": 34.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:51.088Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf2fec757631c5094616ac"
+  },
+  "temperature": 42.2,
+  "humidity": 35.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T07:31:56.149Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf411d757631c5094616ad"
+  },
+  "temperature": 73,
+  "humidity": 15.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:45:17.920Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4121757631c5094616ae"
+  },
+  "temperature": 75.3,
+  "humidity": 14.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:45:21.676Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4126757631c5094616af"
+  },
+  "temperature": 76.4,
+  "humidity": 13.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:45:26.857Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf412b757631c5094616b0"
+  },
+  "temperature": 77.7,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:45:31.810Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4130757631c5094616b1"
+  },
+  "temperature": 78.7,
+  "humidity": 15.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:45:36.845Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf418ad4aeaab63ba673dc"
+  },
+  "temperature": 78.1,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:06.614Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf418fd4aeaab63ba673dd"
+  },
+  "temperature": 79.6,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:11.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4194d4aeaab63ba673de"
+  },
+  "temperature": 80.4,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:16.611Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4199d4aeaab63ba673df"
+  },
+  "temperature": 81.3,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:21.616Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf419ed4aeaab63ba673e0"
+  },
+  "temperature": 81.9,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:26.626Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41a3d4aeaab63ba673e1"
+  },
+  "temperature": 82.4,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:31.632Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41a8d4aeaab63ba673e2"
+  },
+  "temperature": 82.8,
+  "humidity": 11.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:36.630Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41add4aeaab63ba673e3"
+  },
+  "temperature": 83,
+  "humidity": 11.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:41.649Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41b2d4aeaab63ba673e4"
+  },
+  "temperature": 83.4,
+  "humidity": 11.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:46.651Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41b7d4aeaab63ba673e5"
+  },
+  "temperature": 83.6,
+  "humidity": 11.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:51.662Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41bcd4aeaab63ba673e6"
+  },
+  "temperature": 83.8,
+  "humidity": 11.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:47:56.655Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41c1d4aeaab63ba673e7"
+  },
+  "temperature": 84,
+  "humidity": 12,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:48:01.670Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf41c6d4aeaab63ba673e8"
+  },
+  "temperature": 84,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:48:06.673Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf428cd4aeaab63ba673e9"
+  },
+  "temperature": 29.8,
+  "humidity": 82.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:24.759Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4291d4aeaab63ba673ea"
+  },
+  "temperature": 60.4,
+  "humidity": 23.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:29.846Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4296d4aeaab63ba673eb"
+  },
+  "temperature": 65.4,
+  "humidity": 19.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:34.852Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf429bd4aeaab63ba673ec"
+  },
+  "temperature": 70,
+  "humidity": 21.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:39.855Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42a0d4aeaab63ba673ed"
+  },
+  "temperature": 72.2,
+  "humidity": 20.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:44.840Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42a5d4aeaab63ba673ee"
+  },
+  "temperature": 74.4,
+  "humidity": 19.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:49.874Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42aad4aeaab63ba673ef"
+  },
+  "temperature": 76,
+  "humidity": 18.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:54.890Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42afd4aeaab63ba673f0"
+  },
+  "temperature": 76.9,
+  "humidity": 18.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:51:59.878Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42b4d4aeaab63ba673f1"
+  },
+  "temperature": 77.9,
+  "humidity": 18.7,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-14T08:52:04.895Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42b9d4aeaab63ba673f2"
+  },
+  "temperature": 78.5,
+  "humidity": 18.5,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-14T08:52:09.900Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42bed4aeaab63ba673f3"
+  },
+  "temperature": 79.2,
+  "humidity": 18.5,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-14T08:52:14.901Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf42c3d4aeaab63ba673f4"
+  },
+  "temperature": 79.7,
+  "humidity": 17.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:52:19.906Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf432dd4aeaab63ba673f5"
+  },
+  "temperature": 32.4,
+  "humidity": 75.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:05.162Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4332d4aeaab63ba673f6"
+  },
+  "temperature": 32.2,
+  "humidity": 78.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:10.178Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4337d4aeaab63ba673f7"
+  },
+  "temperature": 54.5,
+  "humidity": 45.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:15.179Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf433cd4aeaab63ba673f8"
+  },
+  "temperature": 65.6,
+  "humidity": 23.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:20.194Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4341d4aeaab63ba673f9"
+  },
+  "temperature": 47.2,
+  "humidity": 35.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:25.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4347d4aeaab63ba673fa"
+  },
+  "temperature": 68.5,
+  "humidity": 18.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:31.808Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf434bd4aeaab63ba673fb"
+  },
+  "temperature": 70.2,
+  "humidity": 17,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:35.385Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4352d4aeaab63ba673fc"
+  },
+  "temperature": 52,
+  "humidity": 27.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:42.472Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4357d4aeaab63ba673fd"
+  },
+  "temperature": 51.6,
+  "humidity": 28.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:47.479Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf435cd4aeaab63ba673fe"
+  },
+  "temperature": 71.8,
+  "humidity": 17.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:52.482Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4361d4aeaab63ba673ff"
+  },
+  "temperature": 75.7,
+  "humidity": 16.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:54:57.466Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4366d4aeaab63ba67400"
+  },
+  "temperature": 77.3,
+  "humidity": 14.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:02.500Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf436bd4aeaab63ba67401"
+  },
+  "temperature": 78.7,
+  "humidity": 14.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:07.511Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4370d4aeaab63ba67402"
+  },
+  "temperature": 80.1,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:12.514Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4375d4aeaab63ba67403"
+  },
+  "temperature": 79.7,
+  "humidity": 13.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:17.512Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf437ad4aeaab63ba67404"
+  },
+  "temperature": 81.4,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:22.499Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf437fd4aeaab63ba67405"
+  },
+  "temperature": 82.2,
+  "humidity": 14.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:27.527Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4384d4aeaab63ba67406"
+  },
+  "temperature": 82.7,
+  "humidity": 14.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:32.539Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4389d4aeaab63ba67407"
+  },
+  "temperature": 83,
+  "humidity": 15.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:37.540Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf438ed4aeaab63ba67408"
+  },
+  "temperature": 83.2,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:42.369Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4393d4aeaab63ba67409"
+  },
+  "temperature": 83.5,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:47.563Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4398d4aeaab63ba6740a"
+  },
+  "temperature": 83.8,
+  "humidity": 11.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:52.572Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf439dd4aeaab63ba6740b"
+  },
+  "temperature": 84,
+  "humidity": 11.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:55:57.558Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43a2d4aeaab63ba6740c"
+  },
+  "temperature": 84.2,
+  "humidity": 11.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:02.534Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43a7d4aeaab63ba6740d"
+  },
+  "temperature": 84.5,
+  "humidity": 11.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:07.581Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43acd4aeaab63ba6740e"
+  },
+  "temperature": 84.7,
+  "humidity": 11.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:12.586Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43b1d4aeaab63ba6740f"
+  },
+  "temperature": 84.9,
+  "humidity": 11.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:17.589Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43b6d4aeaab63ba67410"
+  },
+  "temperature": 85.2,
+  "humidity": 11.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:22.591Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43bbd4aeaab63ba67411"
+  },
+  "temperature": 85.3,
+  "humidity": 11.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:27.605Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43c0d4aeaab63ba67412"
+  },
+  "temperature": 85.5,
+  "humidity": 11,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:32.612Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43c5d4aeaab63ba67413"
+  },
+  "temperature": 85.7,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:37.608Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43cad4aeaab63ba67414"
+  },
+  "temperature": 85.9,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:42.595Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43cfd4aeaab63ba67415"
+  },
+  "temperature": 86.1,
+  "humidity": 11.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:47.601Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43d4d4aeaab63ba67416"
+  },
+  "temperature": 86.2,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:52.613Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43d9d4aeaab63ba67417"
+  },
+  "temperature": 86.2,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:56:57.608Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43e0d4aeaab63ba67418"
+  },
+  "temperature": 86.1,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:04.664Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43e5d4aeaab63ba67419"
+  },
+  "temperature": 86.1,
+  "humidity": 10.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:09.640Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43ead4aeaab63ba6741a"
+  },
+  "temperature": 86.2,
+  "humidity": 11,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:14.659Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43f1d4aeaab63ba6741b"
+  },
+  "temperature": 86.4,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:21.694Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43f6d4aeaab63ba6741c"
+  },
+  "temperature": 86.4,
+  "humidity": 10.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:26.708Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf43fbd4aeaab63ba6741d"
+  },
+  "temperature": 86.5,
+  "humidity": 11,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:31.702Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4402d4aeaab63ba6741e"
+  },
+  "temperature": 86.7,
+  "humidity": 12.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:38.753Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4407d4aeaab63ba6741f"
+  },
+  "temperature": 86.6,
+  "humidity": 15.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:43.605Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf440cd4aeaab63ba67420"
+  },
+  "temperature": 86.3,
+  "humidity": 13.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:48.803Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4411d4aeaab63ba67421"
+  },
+  "temperature": 86,
+  "humidity": 11.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:53.802Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4416d4aeaab63ba67422"
+  },
+  "temperature": 86,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:57:58.821Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf441bd4aeaab63ba67423"
+  },
+  "temperature": 85.9,
+  "humidity": 11,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:58:03.818Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4422d4aeaab63ba67424"
+  },
+  "temperature": 85.9,
+  "humidity": 14,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:58:10.903Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4427d4aeaab63ba67425"
+  },
+  "temperature": 85.9,
+  "humidity": 14.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:58:15.868Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf442cd4aeaab63ba67426"
+  },
+  "temperature": 85.8,
+  "humidity": 11.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T08:58:20.878Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44a6d4aeaab63ba67427"
+  },
+  "temperature": 86.2,
+  "humidity": 11.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:22.775Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44abd4aeaab63ba67428"
+  },
+  "temperature": 86.5,
+  "humidity": 12,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:27.867Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44b0d4aeaab63ba67429"
+  },
+  "temperature": 86.9,
+  "humidity": 11.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:32.865Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44b5d4aeaab63ba6742a"
+  },
+  "temperature": 87.2,
+  "humidity": 10.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:37.872Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44bad4aeaab63ba6742b"
+  },
+  "temperature": 87.3,
+  "humidity": 11,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:42.882Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44bfd4aeaab63ba6742c"
+  },
+  "temperature": 87.4,
+  "humidity": 11.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:47.890Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44c4d4aeaab63ba6742d"
+  },
+  "temperature": 87.6,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:52.903Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44c9d4aeaab63ba6742e"
+  },
+  "temperature": 87.7,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:00:57.899Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44ced4aeaab63ba6742f"
+  },
+  "temperature": 87.7,
+  "humidity": 10.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:02.898Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44d3d4aeaab63ba67430"
+  },
+  "temperature": 87.7,
+  "humidity": 10.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:07.922Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44d8d4aeaab63ba67431"
+  },
+  "temperature": 87.7,
+  "humidity": 10.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:12.925Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44ddd4aeaab63ba67432"
+  },
+  "temperature": 87.8,
+  "humidity": 10.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:17.933Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44e2d4aeaab63ba67433"
+  },
+  "temperature": 87.8,
+  "humidity": 10.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:22.938Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44e7d4aeaab63ba67434"
+  },
+  "temperature": 87.8,
+  "humidity": 10.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:27.947Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44ecd4aeaab63ba67435"
+  },
+  "temperature": 87.9,
+  "humidity": 10.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:32.955Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44f1d4aeaab63ba67436"
+  },
+  "temperature": 87.9,
+  "humidity": 10.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:37.953Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44f6d4aeaab63ba67437"
+  },
+  "temperature": 88,
+  "humidity": 10.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:42.967Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf44fbd4aeaab63ba67438"
+  },
+  "temperature": 88,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:47.989Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4500d4aeaab63ba67439"
+  },
+  "temperature": 88,
+  "humidity": 11.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:52.911Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4505d4aeaab63ba6743a"
+  },
+  "temperature": 88,
+  "humidity": 10.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:01:57.970Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf450ad4aeaab63ba6743b"
+  },
+  "temperature": 88,
+  "humidity": 11.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:02:02.991Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4510d4aeaab63ba6743c"
+  },
+  "temperature": 88.1,
+  "humidity": 11.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:02:08.001Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4515d4aeaab63ba6743d"
+  },
+  "temperature": 88.1,
+  "humidity": 10.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:02:13.009Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf451ad4aeaab63ba6743e"
+  },
+  "temperature": 88,
+  "humidity": 10.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:02:18.008Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf451fd4aeaab63ba6743f"
+  },
+  "temperature": 86.1,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:02:23.026Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf4524d4aeaab63ba67440"
+  },
+  "temperature": 85.7,
+  "humidity": 14.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T09:02:28.019Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ebff3d169b49e560e65"
+  },
+  "temperature": 31.9,
+  "humidity": 61.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:51:43.340Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ec4f3d169b49e560e66"
+  },
+  "temperature": 62.4,
+  "humidity": 23.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:51:48.342Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ec9f3d169b49e560e67"
+  },
+  "temperature": 67.4,
+  "humidity": 21,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:51:53.349Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ecef3d169b49e560e68"
+  },
+  "temperature": 72,
+  "humidity": 16.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:51:58.193Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ed3f3d169b49e560e69"
+  },
+  "temperature": 74.1,
+  "humidity": 15.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:03.364Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ed8f3d169b49e560e6a"
+  },
+  "temperature": 76.3,
+  "humidity": 14.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:08.363Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5eddf3d169b49e560e6b"
+  },
+  "temperature": 77.9,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:13.186Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ee2f3d169b49e560e6c"
+  },
+  "temperature": 78.7,
+  "humidity": 13.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:18.374Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ee7f3d169b49e560e6d"
+  },
+  "temperature": 79.7,
+  "humidity": 12.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:23.385Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5eecf3d169b49e560e6e"
+  },
+  "temperature": 80.3,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:28.386Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ef1f3d169b49e560e6f"
+  },
+  "temperature": 80.9,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:33.214Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5ef6f3d169b49e560e70"
+  },
+  "temperature": 81.5,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:38.219Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5efbf3d169b49e560e71"
+  },
+  "temperature": 81.8,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:43.256Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf5f00f3d169b49e560e72"
+  },
+  "temperature": 82.3,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T10:52:48.418Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64aaee07ab6428752260"
+  },
+  "temperature": 30.3,
+  "humidity": 61.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:16:58.535Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64afee07ab6428752261"
+  },
+  "temperature": 30.8,
+  "humidity": 61.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:03.598Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64b4ee07ab6428752262"
+  },
+  "temperature": 61.4,
+  "humidity": 20.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:08.549Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64b9ee07ab6428752263"
+  },
+  "temperature": 66.3,
+  "humidity": 17.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:13.557Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64beee07ab6428752264"
+  },
+  "temperature": 70.8,
+  "humidity": 15.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:18.562Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64c3ee07ab6428752265"
+  },
+  "temperature": 73.5,
+  "humidity": 14.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:23.571Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64c8ee07ab6428752266"
+  },
+  "temperature": 74.8,
+  "humidity": 14.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:28.576Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf64cdee07ab6428752267"
+  },
+  "temperature": 76.3,
+  "humidity": 13.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:17:33.737Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf65c5ee07ab6428752268"
+  },
+  "temperature": 30.7,
+  "humidity": 60.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:21:41.681Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf65caee07ab6428752269"
+  },
+  "temperature": 31.2,
+  "humidity": 60.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:21:46.683Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf65cfee07ab642875226a"
+  },
+  "temperature": 58.3,
+  "humidity": 23.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:21:51.744Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf65d4ee07ab642875226b"
+  },
+  "temperature": 66.6,
+  "humidity": 17.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:21:56.700Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6acf65d9ee07ab642875226c"
+  },
+  "temperature": 69.8,
+  "humidity": 16,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-14T11:22:01.704Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add906e2ee3257f0a399136"
+  },
+  "temperature": 32.7,
+  "humidity": 79,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:26.010Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90732ee3257f0a399137"
+  },
+  "temperature": 61.7,
+  "humidity": 27.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:31.168Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90782ee3257f0a399138"
+  },
+  "temperature": 66.4,
+  "humidity": 22.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:36.006Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add907d2ee3257f0a399139"
+  },
+  "temperature": 70.8,
+  "humidity": 19.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:41.058Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90822ee3257f0a39913a"
+  },
+  "temperature": 73.5,
+  "humidity": 17.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:46.154Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90872ee3257f0a39913b"
+  },
+  "temperature": 74.9,
+  "humidity": 17.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:51.004Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add908c2ee3257f0a39913c"
+  },
+  "temperature": 76.4,
+  "humidity": 16.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:15:56.170Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90912ee3257f0a39913d"
+  },
+  "temperature": 77.2,
+  "humidity": 16,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:01.002Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90962ee3257f0a39913e"
+  },
+  "temperature": 78.2,
+  "humidity": 15.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:06.171Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add909b2ee3257f0a39913f"
+  },
+  "temperature": 79,
+  "humidity": 15.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:11.006Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90a02ee3257f0a399140"
+  },
+  "temperature": 79.5,
+  "humidity": 15.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:16.165Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90a52ee3257f0a399141"
+  },
+  "temperature": 80.1,
+  "humidity": 14.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:21.169Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90aa2ee3257f0a399142"
+  },
+  "temperature": 80.5,
+  "humidity": 14.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:26.164Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90af2ee3257f0a399143"
+  },
+  "temperature": 81,
+  "humidity": 14.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:31.166Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90b42ee3257f0a399144"
+  },
+  "temperature": 81.5,
+  "humidity": 14.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:36.162Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90b92ee3257f0a399145"
+  },
+  "temperature": 81.8,
+  "humidity": 14.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:41.166Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90be2ee3257f0a399146"
+  },
+  "temperature": 82.2,
+  "humidity": 14.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:46.004Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90c32ee3257f0a399147"
+  },
+  "temperature": 82.4,
+  "humidity": 13.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:51.169Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90c82ee3257f0a399148"
+  },
+  "temperature": 82.7,
+  "humidity": 13.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:16:56.163Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90cd2ee3257f0a399149"
+  },
+  "temperature": 83.1,
+  "humidity": 13.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:01.223Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90d22ee3257f0a39914a"
+  },
+  "temperature": 83.3,
+  "humidity": 13.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:06.172Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90d72ee3257f0a39914b"
+  },
+  "temperature": 83.5,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:11.093Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90e12ee3257f0a39914c"
+  },
+  "temperature": 83.9,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:21.165Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90e62ee3257f0a39914d"
+  },
+  "temperature": 84.2,
+  "humidity": 14.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:26.175Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90eb2ee3257f0a39914e"
+  },
+  "temperature": 84.3,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:31.143Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90f02ee3257f0a39914f"
+  },
+  "temperature": 84.4,
+  "humidity": 13.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:36.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90f52ee3257f0a399150"
+  },
+  "temperature": 84.6,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:41.004Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90fa2ee3257f0a399151"
+  },
+  "temperature": 84.7,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:46.164Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add90ff2ee3257f0a399152"
+  },
+  "temperature": 84.9,
+  "humidity": 13.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:51.167Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91042ee3257f0a399153"
+  },
+  "temperature": 85.1,
+  "humidity": 13.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:17:56.097Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91092ee3257f0a399154"
+  },
+  "temperature": 85.2,
+  "humidity": 13.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:18:01.253Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add910e2ee3257f0a399155"
+  },
+  "temperature": 85.2,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:18:06.048Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91132ee3257f0a399156"
+  },
+  "temperature": 85.2,
+  "humidity": 13.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:18:11.166Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91182ee3257f0a399157"
+  },
+  "temperature": 85.3,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:18:16.162Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add911d2ee3257f0a399158"
+  },
+  "temperature": 85.3,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:18:21.167Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91222ee3257f0a399159"
+  },
+  "temperature": 85.5,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:18:26.154Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91982ee3257f0a39915a"
+  },
+  "temperature": 36,
+  "humidity": 63.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:24.138Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add919d2ee3257f0a39915b"
+  },
+  "temperature": 64.6,
+  "humidity": 23.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:29.252Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91a22ee3257f0a39915c"
+  },
+  "temperature": 69.2,
+  "humidity": 20,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:34.260Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91a72ee3257f0a39915d"
+  },
+  "temperature": 73.3,
+  "humidity": 17.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:39.084Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91ac2ee3257f0a39915e"
+  },
+  "temperature": 75.8,
+  "humidity": 16.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:44.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91b12ee3257f0a39915f"
+  },
+  "temperature": 77,
+  "humidity": 16.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:49.086Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91b62ee3257f0a399160"
+  },
+  "temperature": 78.3,
+  "humidity": 15.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:54.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91bb2ee3257f0a399161"
+  },
+  "temperature": 79,
+  "humidity": 15.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:20:59.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91c02ee3257f0a399162"
+  },
+  "temperature": 79.8,
+  "humidity": 15.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:04.244Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91c52ee3257f0a399163"
+  },
+  "temperature": 80.5,
+  "humidity": 14.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:09.264Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91ca2ee3257f0a399164"
+  },
+  "temperature": 80.9,
+  "humidity": 14.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:14.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91cf2ee3257f0a399165"
+  },
+  "temperature": 81.4,
+  "humidity": 14.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:19.255Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91d42ee3257f0a399166"
+  },
+  "temperature": 81.7,
+  "humidity": 14.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:24.094Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91d92ee3257f0a399167"
+  },
+  "temperature": 82.1,
+  "humidity": 14.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:29.283Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91de2ee3257f0a399168"
+  },
+  "temperature": 82.5,
+  "humidity": 14.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:34.145Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91e32ee3257f0a399169"
+  },
+  "temperature": 82.7,
+  "humidity": 14.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:39.256Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91e82ee3257f0a39916a"
+  },
+  "temperature": 83,
+  "humidity": 13.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:44.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91ed2ee3257f0a39916b"
+  },
+  "temperature": 83.1,
+  "humidity": 13.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:49.381Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91f22ee3257f0a39916c"
+  },
+  "temperature": 83.4,
+  "humidity": 13.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:54.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91f72ee3257f0a39916d"
+  },
+  "temperature": 83.6,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:21:59.263Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add91fc2ee3257f0a39916e"
+  },
+  "temperature": 83.8,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:04.316Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92022ee3257f0a39916f"
+  },
+  "temperature": 83.9,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:10.787Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92062ee3257f0a399170"
+  },
+  "temperature": 84.1,
+  "humidity": 13.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:14.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add920b2ee3257f0a399171"
+  },
+  "temperature": 84.2,
+  "humidity": 13.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:19.277Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92102ee3257f0a399172"
+  },
+  "temperature": 84.4,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:24.256Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92152ee3257f0a399173"
+  },
+  "temperature": 84.5,
+  "humidity": 13.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:29.405Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add921a2ee3257f0a399174"
+  },
+  "temperature": 84.7,
+  "humidity": 13.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:34.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add921f2ee3257f0a399175"
+  },
+  "temperature": 84.8,
+  "humidity": 13.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:39.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92242ee3257f0a399176"
+  },
+  "temperature": 84.9,
+  "humidity": 13.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:44.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92292ee3257f0a399177"
+  },
+  "temperature": 85.1,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:49.240Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add922e2ee3257f0a399178"
+  },
+  "temperature": 85.2,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:54.308Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92332ee3257f0a399179"
+  },
+  "temperature": 85.2,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:22:59.244Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92382ee3257f0a39917a"
+  },
+  "temperature": 85.3,
+  "humidity": 13.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:04.084Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add923d2ee3257f0a39917b"
+  },
+  "temperature": 85.4,
+  "humidity": 13.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:09.267Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92422ee3257f0a39917c"
+  },
+  "temperature": 85.5,
+  "humidity": 13.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:14.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92472ee3257f0a39917d"
+  },
+  "temperature": 85.6,
+  "humidity": 12.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:19.253Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add924c2ee3257f0a39917e"
+  },
+  "temperature": 85.6,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:24.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92512ee3257f0a39917f"
+  },
+  "temperature": 85.7,
+  "humidity": 13,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:29.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92562ee3257f0a399180"
+  },
+  "temperature": 85.7,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:34.124Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add925b2ee3257f0a399181"
+  },
+  "temperature": 85.8,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:39.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92602ee3257f0a399182"
+  },
+  "temperature": 85.9,
+  "humidity": 12.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:44.240Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92652ee3257f0a399183"
+  },
+  "temperature": 85.9,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:49.266Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add926a2ee3257f0a399184"
+  },
+  "temperature": 86,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:54.258Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add926f2ee3257f0a399185"
+  },
+  "temperature": 86,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:23:59.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92742ee3257f0a399186"
+  },
+  "temperature": 86.1,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:04.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92792ee3257f0a399187"
+  },
+  "temperature": 86.1,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:09.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add927e2ee3257f0a399188"
+  },
+  "temperature": 86.2,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:14.244Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92842ee3257f0a399189"
+  },
+  "temperature": 86.2,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:20.630Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92882ee3257f0a39918a"
+  },
+  "temperature": 86.3,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:24.253Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add928d2ee3257f0a39918b"
+  },
+  "temperature": 86.3,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:29.087Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92922ee3257f0a39918c"
+  },
+  "temperature": 86.4,
+  "humidity": 12.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:34.240Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92972ee3257f0a39918d"
+  },
+  "temperature": 86.5,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:39.156Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add929c2ee3257f0a39918e"
+  },
+  "temperature": 86.5,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:44.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92a12ee3257f0a39918f"
+  },
+  "temperature": 86.5,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:49.263Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92a62ee3257f0a399190"
+  },
+  "temperature": 86.6,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:54.084Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92ab2ee3257f0a399191"
+  },
+  "temperature": 86.7,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:24:59.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92b02ee3257f0a399192"
+  },
+  "temperature": 86.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:04.240Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92b52ee3257f0a399193"
+  },
+  "temperature": 86.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:09.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92ba2ee3257f0a399194"
+  },
+  "temperature": 86.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:14.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92bf2ee3257f0a399195"
+  },
+  "temperature": 86.7,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:19.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92c42ee3257f0a399196"
+  },
+  "temperature": 86.8,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:24.081Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92c92ee3257f0a399197"
+  },
+  "temperature": 86.8,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:29.237Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92ce2ee3257f0a399198"
+  },
+  "temperature": 86.8,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:34.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92d32ee3257f0a399199"
+  },
+  "temperature": 86.9,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:39.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92d82ee3257f0a39919a"
+  },
+  "temperature": 86.9,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:44.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92dd2ee3257f0a39919b"
+  },
+  "temperature": 86.9,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:49.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92e22ee3257f0a39919c"
+  },
+  "temperature": 86.9,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:54.239Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92e72ee3257f0a39919d"
+  },
+  "temperature": 86.9,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:25:59.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92ec2ee3257f0a39919e"
+  },
+  "temperature": 87,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:04.267Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92f12ee3257f0a39919f"
+  },
+  "temperature": 87,
+  "humidity": 12.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:09.140Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92f62ee3257f0a3991a0"
+  },
+  "temperature": 87,
+  "humidity": 12.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:14.414Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add92fb2ee3257f0a3991a1"
+  },
+  "temperature": 87,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:19.242Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93002ee3257f0a3991a2"
+  },
+  "temperature": 87,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:24.242Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93052ee3257f0a3991a3"
+  },
+  "temperature": 87.1,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:29.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add930a2ee3257f0a3991a4"
+  },
+  "temperature": 87.1,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:34.253Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add930f2ee3257f0a3991a5"
+  },
+  "temperature": 87.1,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:39.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93142ee3257f0a3991a6"
+  },
+  "temperature": 87.2,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:44.323Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93192ee3257f0a3991a7"
+  },
+  "temperature": 87.2,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:49.238Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add931e2ee3257f0a3991a8"
+  },
+  "temperature": 87.2,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:54.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93232ee3257f0a3991a9"
+  },
+  "temperature": 87.3,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:26:59.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93282ee3257f0a3991aa"
+  },
+  "temperature": 87.2,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:04.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add932d2ee3257f0a3991ab"
+  },
+  "temperature": 87.3,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:09.269Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93322ee3257f0a3991ac"
+  },
+  "temperature": 87.3,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:14.241Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93372ee3257f0a3991ad"
+  },
+  "temperature": 87.2,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:19.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add933c2ee3257f0a3991ae"
+  },
+  "temperature": 87.2,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:24.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93412ee3257f0a3991af"
+  },
+  "temperature": 87.2,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:29.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93462ee3257f0a3991b0"
+  },
+  "temperature": 87.2,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:34.381Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add934b2ee3257f0a3991b1"
+  },
+  "temperature": 87.3,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:39.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93502ee3257f0a3991b2"
+  },
+  "temperature": 87.2,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:44.241Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93552ee3257f0a3991b3"
+  },
+  "temperature": 87.3,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:49.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add935a2ee3257f0a3991b4"
+  },
+  "temperature": 87.3,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:54.262Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add935f2ee3257f0a3991b5"
+  },
+  "temperature": 87.3,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:27:59.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93642ee3257f0a3991b6"
+  },
+  "temperature": 87.4,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:04.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add936a2ee3257f0a3991b7"
+  },
+  "temperature": 87.4,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:10.810Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add936e2ee3257f0a3991b8"
+  },
+  "temperature": 87.4,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:14.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93732ee3257f0a3991b9"
+  },
+  "temperature": 87.4,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:19.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93782ee3257f0a3991ba"
+  },
+  "temperature": 87.5,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:24.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add937d2ee3257f0a3991bb"
+  },
+  "temperature": 87.5,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:29.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93822ee3257f0a3991bc"
+  },
+  "temperature": 87.5,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:34.272Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93872ee3257f0a3991bd"
+  },
+  "temperature": 87.5,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:39.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add938c2ee3257f0a3991be"
+  },
+  "temperature": 87.5,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:44.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93912ee3257f0a3991bf"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:49.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93962ee3257f0a3991c0"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:54.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add939b2ee3257f0a3991c1"
+  },
+  "temperature": 87.6,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:28:59.241Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93a02ee3257f0a3991c2"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:04.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93a52ee3257f0a3991c3"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:09.085Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93aa2ee3257f0a3991c4"
+  },
+  "temperature": 87.6,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:14.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93af2ee3257f0a3991c5"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:19.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93b42ee3257f0a3991c6"
+  },
+  "temperature": 87.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:24.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93b92ee3257f0a3991c7"
+  },
+  "temperature": 87.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:29.256Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93be2ee3257f0a3991c8"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:34.301Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93c32ee3257f0a3991c9"
+  },
+  "temperature": 87.7,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:39.244Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93c82ee3257f0a3991ca"
+  },
+  "temperature": 87.7,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:44.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93cd2ee3257f0a3991cb"
+  },
+  "temperature": 87.7,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:49.314Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93d22ee3257f0a3991cc"
+  },
+  "temperature": 87.7,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:54.240Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93d72ee3257f0a3991cd"
+  },
+  "temperature": 87.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:29:59.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93dc2ee3257f0a3991ce"
+  },
+  "temperature": 87.7,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:04.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93e12ee3257f0a3991cf"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:09.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93e62ee3257f0a3991d0"
+  },
+  "temperature": 87.7,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:14.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93eb2ee3257f0a3991d1"
+  },
+  "temperature": 87.7,
+  "humidity": 12.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:19.239Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93f02ee3257f0a3991d2"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:24.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93f52ee3257f0a3991d3"
+  },
+  "temperature": 87.7,
+  "humidity": 12,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:29.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93fa2ee3257f0a3991d4"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:34.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add93ff2ee3257f0a3991d5"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:39.252Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94042ee3257f0a3991d6"
+  },
+  "temperature": 87.6,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:44.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94092ee3257f0a3991d7"
+  },
+  "temperature": 87.6,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:49.092Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add940e2ee3257f0a3991d8"
+  },
+  "temperature": 87.6,
+  "humidity": 12.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:54.241Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94132ee3257f0a3991d9"
+  },
+  "temperature": 87.7,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:30:59.287Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94182ee3257f0a3991da"
+  },
+  "temperature": 87.6,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:04.263Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add941d2ee3257f0a3991db"
+  },
+  "temperature": 87.6,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:09.248Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94222ee3257f0a3991dc"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:14.236Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94272ee3257f0a3991dd"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:19.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add942c2ee3257f0a3991de"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:24.251Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94312ee3257f0a3991df"
+  },
+  "temperature": 87.7,
+  "humidity": 11.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:29.266Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94362ee3257f0a3991e0"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:34.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add943b2ee3257f0a3991e1"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:39.259Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94402ee3257f0a3991e2"
+  },
+  "temperature": 87.7,
+  "humidity": 12.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:44.239Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94452ee3257f0a3991e3"
+  },
+  "temperature": 87.7,
+  "humidity": 12,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:49.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add944a2ee3257f0a3991e4"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:54.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add944f2ee3257f0a3991e5"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:31:59.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94542ee3257f0a3991e6"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:04.243Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94592ee3257f0a3991e7"
+  },
+  "temperature": 87.8,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:09.239Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add945e2ee3257f0a3991e8"
+  },
+  "temperature": 87.7,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:14.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94632ee3257f0a3991e9"
+  },
+  "temperature": 87.8,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:19.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94682ee3257f0a3991ea"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:24.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add946d2ee3257f0a3991eb"
+  },
+  "temperature": 87.8,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:29.244Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94722ee3257f0a3991ec"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:34.238Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94772ee3257f0a3991ed"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:39.252Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add947c2ee3257f0a3991ee"
+  },
+  "temperature": 87.7,
+  "humidity": 12.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:44.246Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add94822ee3257f0a3991ef"
+  },
+  "temperature": 87.8,
+  "humidity": 12.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T05:32:50.814Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96dc2ee3257f0a3991f0"
+  },
+  "temperature": 31.9,
+  "humidity": 68.8,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:42:52.123Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96e12ee3257f0a3991f1"
+  },
+  "temperature": 31.9,
+  "humidity": 69.5,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:42:57.140Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96e62ee3257f0a3991f2"
+  },
+  "temperature": 31.9,
+  "humidity": 69.4,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:02.252Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96eb2ee3257f0a3991f3"
+  },
+  "temperature": 31.9,
+  "humidity": 69.8,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:07.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96f02ee3257f0a3991f4"
+  },
+  "temperature": 31.9,
+  "humidity": 69.6,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:12.247Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96f52ee3257f0a3991f5"
+  },
+  "temperature": 31.9,
+  "humidity": 70.1,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:17.255Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96fa2ee3257f0a3991f6"
+  },
+  "temperature": 31.9,
+  "humidity": 70,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:22.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add96ff2ee3257f0a3991f7"
+  },
+  "temperature": 31.9,
+  "humidity": 69.2,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:27.090Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6add97042ee3257f0a3991f8"
+  },
+  "temperature": 31.9,
+  "humidity": 68.8,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T05:43:32.090Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda957ad81dda19ad87e19"
+  },
+  "temperature": 30.6,
+  "humidity": 62.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:01:43.563Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda95cad81dda19ad87e1a"
+  },
+  "temperature": 30.6,
+  "humidity": 62.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:01:48.562Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda961ad81dda19ad87e1b"
+  },
+  "temperature": 30.6,
+  "humidity": 62.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:01:53.725Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda966ad81dda19ad87e1c"
+  },
+  "temperature": 30.6,
+  "humidity": 62.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:01:58.563Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda9e4ad81dda19ad87e1d"
+  },
+  "temperature": 30.7,
+  "humidity": 62.9,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:04.929Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda9e9ad81dda19ad87e1e"
+  },
+  "temperature": 30.7,
+  "humidity": 64.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:09.922Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda9f3ad81dda19ad87e1f"
+  },
+  "temperature": 30.7,
+  "humidity": 64.1,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:19.979Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda9f8ad81dda19ad87e20"
+  },
+  "temperature": 30.7,
+  "humidity": 63.8,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:24.922Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6adda9fdad81dda19ad87e21"
+  },
+  "temperature": 30.7,
+  "humidity": 63.6,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:29.927Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaa02ad81dda19ad87e22"
+  },
+  "temperature": 30.7,
+  "humidity": 63.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:34.975Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaa07ad81dda19ad87e23"
+  },
+  "temperature": 30.7,
+  "humidity": 63.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:39.978Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaa0cad81dda19ad87e24"
+  },
+  "temperature": 30.7,
+  "humidity": 63.5,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:44.978Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaa11ad81dda19ad87e25"
+  },
+  "temperature": 30.7,
+  "humidity": 63.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:04:49.981Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addac94ad81dda19ad87e26"
+  },
+  "temperature": 30.8,
+  "humidity": 64.7,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:15:32.176Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addac99ad81dda19ad87e27"
+  },
+  "temperature": 30.8,
+  "humidity": 64.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:15:37.331Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addac9ead81dda19ad87e28"
+  },
+  "temperature": 30.8,
+  "humidity": 64.3,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T07:15:42.332Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaca3ad81dda19ad87e29"
+  },
+  "temperature": 30.8,
+  "humidity": 64.3,
+  "water_leak": true,
+  "timestamp": {
+    "$date": "2026-10-25T07:15:47.334Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaca8ad81dda19ad87e2a"
+  },
+  "temperature": 30.8,
+  "humidity": 64.3,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:15:52.335Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacadad81dda19ad87e2b"
+  },
+  "temperature": 30.8,
+  "humidity": 64.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:15:57.340Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacb2ad81dda19ad87e2c"
+  },
+  "temperature": 30.8,
+  "humidity": 67.4,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:02.337Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacb7ad81dda19ad87e2d"
+  },
+  "temperature": 30.9,
+  "humidity": 84.2,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:07.332Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacbcad81dda19ad87e2e"
+  },
+  "temperature": 34.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:12.334Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacc1ad81dda19ad87e2f"
+  },
+  "temperature": 34.7,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:17.334Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacc6ad81dda19ad87e30"
+  },
+  "temperature": 34.8,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:22.334Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addaccbad81dda19ad87e31"
+  },
+  "temperature": 35.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:27.333Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacd0ad81dda19ad87e32"
+  },
+  "temperature": 35.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:32.403Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacd5ad81dda19ad87e33"
+  },
+  "temperature": 35.1,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:37.337Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacdaad81dda19ad87e34"
+  },
+  "temperature": 34.3,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:42.335Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addacdfad81dda19ad87e35"
+  },
+  "temperature": 33.6,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:47.339Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6addace4ad81dda19ad87e36"
+  },
+  "temperature": 33,
+  "humidity": 100,
+  "water_leak": false,
+  "timestamp": {
+    "$date": "2026-10-25T07:16:52.337Z"
+  },
+  "__v": 0
+}]
