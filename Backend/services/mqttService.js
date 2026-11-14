@@ -1,11 +1,12 @@
 const mqtt = require('mqtt');
+const config = require('../config/env');
 const SensorData = require('../models/SensorData');
 const { evaluateRules } = require('./ruleEngine');
 
 const initMQTT = () => {
-    const mqttClient = mqtt.connect('mqtts://lca2a2a6.ala.asia-southeast1.emqxsl.com:8883', {
-        username: 'tien',
-        password: '123456789',
+    const mqttClient = mqtt.connect(config.MQTT_URL, {
+        username: config.MQTT_USER,
+        password: config.MQTT_PASS,
         clientId: 'nodejs_backend_' + Math.random().toString(16).substr(2, 8)
     });
 

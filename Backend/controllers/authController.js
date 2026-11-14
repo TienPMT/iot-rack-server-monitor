@@ -2,7 +2,7 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-const SECRET_KEY = 'iot_rack_monitor_secret_key';
+const config = require('../config/env');
 
 const register = async (req, res) => {
     try {
@@ -45,7 +45,7 @@ const login = async (req, res) => {
 
         const token = jwt.sign(
             { userId: user._id, role: user.role },
-            SECRET_KEY,
+            config.JWT_SECRET,
             { expiresIn: '1h' }
         );
 
@@ -55,4 +55,4 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { register, login, SECRET_KEY };
+module.exports = { register, login };

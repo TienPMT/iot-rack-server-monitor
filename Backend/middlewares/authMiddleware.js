@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { SECRET_KEY } = require('../controllers/authController');
+const config = require('../config/env');
 
 const verifyToken = (req, res, next) => {
     const token = req.header('Authorization');
@@ -10,7 +10,7 @@ const verifyToken = (req, res, next) => {
 
     try {
         const tokenWithoutBearer = token.replace('Bearer ', '');
-        const verified = jwt.verify(tokenWithoutBearer, SECRET_KEY);
+        const verified = jwt.verify(tokenWithoutBearer, config.JWT_SECRET);
         req.user = verified;
         next();
     } catch (error) {
