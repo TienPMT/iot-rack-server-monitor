@@ -2,6 +2,7 @@ const mqtt = require('mqtt');
 const config = require('../config/env');
 const SensorData = require('../models/SensorData');
 const { evaluateRules } = require('./ruleEngine');
+const { setControlClient } = require('./controlPublisher');
 
 const initMQTT = () => {
     const mqttClient = mqtt.connect(config.MQTT_URL, {
@@ -9,6 +10,8 @@ const initMQTT = () => {
         password: config.MQTT_PASS,
         clientId: 'nodejs_backend_' + Math.random().toString(16).substr(2, 8)
     });
+
+    setControlClient(mqttClient);
 
     mqttClient.on('connect', () => {
         console.log('Backend Node.js da ket noi EMQX Cloud!');
@@ -36,10 +39,10 @@ const initMQTT = () => {
                 console.log('Da luu thanh cong vao CSDL!');
 
                 // Kích hoạt Rule Engine ngay sau khi có dữ liệu mới
-                await evaluateRules(payload, mqttClient);
+                await evaluateRules(payload);
 
             } catch (error) {
-                console.error('Loi xu ly du lieu:', error);
+                console.error('Loi xu ly du lieu:', error.message);
             }
         }
     });
