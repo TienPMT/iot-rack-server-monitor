@@ -6,7 +6,7 @@ const connectDB = async () => {
         await mongoose.connect(config.MONGO_URI);
         console.log('🟢 Đã kết nối MongoDB thành công!');
     } catch (err) {
-        console.error('🔴 Lỗi kết nối CSDL:', err);
+        console.error('🔴 Lỗi kết nối CSDL:', err.message);
         process.exit(1);
     }
 };
