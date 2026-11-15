@@ -74,6 +74,9 @@ const fakeClient = () => {
     return { calls, publish: (topic, payload, opts, cb) => { calls.push({ topic, payload: JSON.parse(payload), opts }); cb(null); } };
 };
 
+// cmd_id/sent_at (U7) đổi theo từng lần gửi nên so sánh riêng phần lệnh
+const withoutTracking = ({ cmd_id, sent_at, ...commands }) => commands;
+
 test('publishControl publishes first command with qos 1 and retain', () => {
     const client = fakeClient();
     const { publishControl } = createControlPublisher(() => client);
@@ -83,7 +86,7 @@ test('publishControl publishes first command with qos 1 and retain', () => {
     assert.equal(client.calls.length, 1);
     assert.equal(client.calls[0].topic, CONTROL_TOPIC);
     assert.deepEqual(client.calls[0].opts, { qos: 1, retain: true });
-    assert.deepEqual(client.calls[0].payload, { fan: 'ON', alarm: 'OFF', power: 'ON' });
+    assert.deepEqual(withoutTracking(client.calls[0].payload), { fan: 'ON', alarm: 'OFF', power: 'ON' });
 });
 
 test('publishControl does not republish identical commands but publishes changed ones', () => {
@@ -105,7 +108,7 @@ test('publishControl merges partial manual commands with the last known state', 
 
     publishControl({ fan: 'OFF' }, 'manual');
 
-    assert.deepEqual(client.calls[1].payload, { fan: 'OFF', alarm: 'ON', power: 'OFF' });
+    assert.deepEqual(withoutTracking(client.calls[1].payload), { fan: 'OFF', alarm: 'ON', power: 'OFF' });
 });
 
 test('publishControl retries after a publish error and returns false without a client', () => {

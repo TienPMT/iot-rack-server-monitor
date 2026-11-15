@@ -2,7 +2,10 @@ const mqtt = require('mqtt');
 const config = require('../config/env');
 const SensorData = require('../models/SensorData');
 const { evaluateRules } = require('./ruleEngine');
+const { recordAck } = require('./latencyService');
 const { setControlClient } = require('./controlPublisher');
+
+const ACK_TOPIC = 'rack01/ack';
 
 const initMQTT = () => {
     const mqttClient = mqtt.connect(config.MQTT_URL, {
@@ -16,6 +19,7 @@ const initMQTT = () => {
     mqttClient.on('connect', () => {
         console.log('Backend Node.js da ket noi EMQX Cloud!');
         mqttClient.subscribe('rack01/telemetry');
+        mqttClient.subscribe(ACK_TOPIC);
     });
 
     // Không in toàn bộ lỗi để tránh lộ thông tin kết nối; chỉ in message
@@ -24,6 +28,15 @@ const initMQTT = () => {
     });
 
     mqttClient.on('message', async (topic, message) => {
+        if (topic === ACK_TOPIC) {
+            try {
+                await recordAck(JSON.parse(message.toString()));
+            } catch (error) {
+                console.warn('Bo qua ack khong phai JSON:', error.message);
+            }
+            return;
+        }
+
         if (topic === 'rack01/telemetry') {
             try {
                 const payload = JSON.parse(message.toString());

@@ -1,3 +1,6 @@
+const crypto = require('crypto');
+const { recordSent } = require('./latencyService');
+
 const CONTROL_TOPIC = 'rack01/control';
 const PUBLISH_OPTIONS = { qos: 1, retain: true };
 const DEFAULT_COMMANDS = { fan: 'OFF', alarm: 'OFF', power: 'ON' };
@@ -11,11 +14,11 @@ const sameCommands = (a, b) => COMMAND_KEYS.every((key) => a[key] === b[key]);
  * Chỉ publish khi lệnh khác lệnh đã gửi gần nhất; lệnh retain nên thiết bị mới kết nối vẫn nhận trạng thái cuối.
  * cmds có thể thiếu trường (điều khiển tay chỉ gửi fan/alarm): trường thiếu giữ giá trị lệnh gần nhất.
  */
-const createControlPublisher = (getClient) => {
+const createControlPublisher = (getClient, { now = Date.now, newId = crypto.randomUUID, onSent = () => {} } = {}) => {
     let lastCommands = null;
 
-    // Điểm mở rộng: U7 thêm cmd_id, sent_at tại đây (không đưa vào so sánh cache).
-    const buildPayload = (commands, source) => ({ ...commands });
+    // cmd_id, sent_at chỉ nằm trong payload gửi đi, không nằm trong lastCommands nên không ảnh hưởng so sánh cache.
+    const buildPayload = (commands) => ({ ...commands, cmd_id: newId(), sent_at: now() });
 
     const publishControl = (cmds, source = 'auto') => {
         const client = getClient();
@@ -29,7 +32,9 @@ const createControlPublisher = (getClient) => {
 
         const previous = lastCommands;
         lastCommands = commands;
-        client.publish(CONTROL_TOPIC, JSON.stringify(buildPayload(commands, source)), PUBLISH_OPTIONS, (err) => {
+        const payload = buildPayload(commands);
+        onSent({ cmd_id: payload.cmd_id, source, sent_at: payload.sent_at });
+        client.publish(CONTROL_TOPIC, JSON.stringify(payload), PUBLISH_OPTIONS, (err) => {
             if (!err) return;
             // Gửi lỗi thì quên cache để lần sau thử lại
             lastCommands = previous;
@@ -44,7 +49,7 @@ const createControlPublisher = (getClient) => {
 };
 
 let mqttClient = null;
-const defaultPublisher = createControlPublisher(() => mqttClient);
+const defaultPublisher = createControlPublisher(() => mqttClient, { onSent: recordSent });
 
 const setControlClient = (client) => { mqttClient = client; };
 

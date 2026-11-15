@@ -1,0 +1,120 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+Object.assign(process.env, {
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test',
+    JWT_SECRET: 'test-secret',
+    MQTT_URL: 'mqtts://127.0.0.1:1',
+    MQTT_USER: 'u',
+    MQTT_PASS: 'p'
+});
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const app = require('../app');
+const LatencySample = require('../models/LatencySample');
+const { computeLatencyStats } = require('../utils/latencyStats');
+const { createControlPublisher, CONTROL_TOPIC } = require('../services/controlPublisher');
+const { recordAck } = require('../services/latencyService');
+
+test.before(async () => { await mongoose.connect(process.env.MONGO_URI); });
+test.after(async () => { await mongoose.disconnect(); });
+test.afterEach(async () => { await LatencySample.deleteMany({}); });
+
+// ---- thống kê thuần ----
+test('stats of empty list has count 0 and null metrics', () => {
+    assert.deepEqual(computeLatencyStats([]), { count: 0, avg: null, p50: null, p95: null, max: null });
+});
+
+test('stats of one sample equals that sample', () => {
+    assert.deepEqual(computeLatencyStats([120]), { count: 1, avg: 120, p50: 120, p95: 120, max: 120 });
+});
+
+test('stats compute nearest-rank percentiles on unsorted input without mutating it', () => {
+    const input = Array.from({ length: 20 }, (_, i) => (20 - i) * 10); // 200..10
+    const stats = computeLatencyStats(input);
+    assert.deepEqual(stats, { count: 20, avg: 105, p50: 100, p95: 190, max: 200 });
+    assert.equal(input[0], 200);
+});
+
+// ---- publisher ----
+const fakeClient = () => {
+    const published = [];
+    return { published, publish: (topic, body, opts, cb) => { published.push({ topic, body: JSON.parse(body) }); cb(); } };
+};
+
+test('publisher adds cmd_id and sent_at from injected generators', () => {
+    const client = fakeClient();
+    const sent = [];
+    let n = 0;
+    const { publishControl } = createControlPublisher(() => client, {
+        now: () => 1000, newId: () => `id-${++n}`, onSent: (s) => sent.push(s)
+    });
+    publishControl({ fan: 'ON' }, 'manual');
+    assert.equal(client.published[0].topic, CONTROL_TOPIC);
+    assert.deepEqual(client.published[0].body, { fan: 'ON', alarm: 'OFF', power: 'ON', cmd_id: 'id-1', sent_at: 1000 });
+    assert.deepEqual(sent, [{ cmd_id: 'id-1', source: 'manual', sent_at: 1000 }]);
+});
+
+test('publisher still skips identical commands even though cmd_id would differ', () => {
+    const client = fakeClient();
+    let n = 0;
+    const { publishControl } = createControlPublisher(() => client, { newId: () => `id-${++n}` });
+    assert.equal(publishControl({ fan: 'ON' }), true);
+    assert.equal(publishControl({ fan: 'ON' }), false);
+    assert.equal(client.published.length, 1);
+});
+
+// ---- ack ----
+test('recordAck stores latency = ack time - sent_at', async () => {
+    await LatencySample.create({ cmd_id: 'a1', source: 'auto', sent_at: 1000 });
+    assert.equal(await recordAck({ cmd_id: 'a1' }, () => 1250), 250);
+    const sample = await LatencySample.findOne({ cmd_id: 'a1' }).lean();
+    assert.equal(sample.acked_at, 1250);
+    assert.equal(sample.latency_ms, 250);
+});
+
+test('recordAck ignores invalid, unknown and duplicate acks', async () => {
+    await LatencySample.create({ cmd_id: 'a2', sent_at: 1000 });
+    assert.equal(await recordAck(null, () => 1), null);
+    assert.equal(await recordAck({}, () => 1), null);
+    assert.equal(await recordAck({ cmd_id: 42 }, () => 1), null);
+    assert.equal(await recordAck({ cmd_id: 'unknown' }, () => 1), null);
+    assert.equal(await recordAck({ cmd_id: 'a2' }, () => 1100), 100);
+    assert.equal(await recordAck({ cmd_id: 'a2' }, () => 9999), null);
+    assert.equal((await LatencySample.findOne({ cmd_id: 'a2' }).lean()).latency_ms, 100);
+});
+
+// ---- API ----
+const start = async (t) => {
+    const server = app.listen(0);
+    t.after(() => server.close());
+    return `http://127.0.0.1:${server.address().port}/api/metrics/latency`;
+};
+const headers = { Authorization: `Bearer ${jwt.sign({ userId: 'x', role: 'user' }, process.env.JWT_SECRET)}` };
+
+test('GET /metrics/latency returns 401 without token', async (t) => {
+    assert.equal((await fetch(await start(t))).status, 401);
+});
+
+test('GET /metrics/latency returns 400 for bad range', async (t) => {
+    const res = await fetch(`${await start(t)}?range=1y`, { headers });
+    assert.equal(res.status, 400);
+});
+
+test('GET /metrics/latency returns empty stats by default range', async (t) => {
+    const res = await fetch(await start(t), { headers });
+    assert.deepEqual(await res.json(), { range: '24h', count: 0, avg: null, p50: null, p95: null, max: null, lost: 0 });
+});
+
+test('GET /metrics/latency aggregates acked samples and counts old unacked as lost', async (t) => {
+    const now = Date.now();
+    await LatencySample.create([
+        { cmd_id: 'b1', sent_at: now - 5000, acked_at: now - 4900, latency_ms: 100 },
+        { cmd_id: 'b2', sent_at: now - 6000, acked_at: now - 5700, latency_ms: 300 },
+        { cmd_id: 'b3', sent_at: now - 60000 },            // mất ack
+        { cmd_id: 'b4', sent_at: now - 1000 },             // vừa gửi, chưa tính mất
+        { cmd_id: 'b5', sent_at: now - 2 * 3600 * 1000 }   // ngoài range 1h
+    ]);
+    const body = await (await fetch(`${await start(t)}?range=1h`, { headers })).json();
+    assert.deepEqual(body, { range: '1h', count: 2, avg: 200, p50: 100, p95: 300, max: 300, lost: 1 });
+});
