@@ -3,11 +3,18 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const config = require('../config/env');
+const { validateRegistration, isNonEmptyString } = require('../utils/credentialValidator');
 
 const register = async (req, res) => {
     try {
-        const { username, password, role } = req.body;
-        
+        // Bỏ qua role từ body: tài khoản tự đăng ký luôn là user
+        const { username, password } = req.body;
+
+        const validationError = validateRegistration({ username, password });
+        if (validationError) {
+            return res.status(400).json({ message: validationError });
+        }
+
         const existingUser = await User.findOne({ username });
         if (existingUser) {
             return res.status(400).json({ message: 'Tài khoản đã tồn tại' });
@@ -19,7 +26,7 @@ const register = async (req, res) => {
         const newUser = new User({
             username,
             password: hashedPassword,
-            role: role || 'user'
+            role: 'user'
         });
 
         await newUser.save();
@@ -32,7 +39,10 @@ const register = async (req, res) => {
 const login = async (req, res) => {
     try {
         const { username, password } = req.body;
-        
+        if (!isNonEmptyString(username) || !isNonEmptyString(password)) {
+            return res.status(400).json({ message: 'Sai tài khoản hoặc mật khẩu' });
+        }
+
         const user = await User.findOne({ username });
         if (!user) {
             return res.status(400).json({ message: 'Sai tài khoản hoặc mật khẩu' });

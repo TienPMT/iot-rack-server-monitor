@@ -15,6 +15,11 @@ const initMQTT = () => {
         mqttClient.subscribe('rack01/telemetry');
     });
 
+    // Không in toàn bộ lỗi để tránh lộ thông tin kết nối; chỉ in message
+    mqttClient.on('error', (error) => {
+        console.error('Loi MQTT:', error.message);
+    });
+
     mqttClient.on('message', async (topic, message) => {
         if (topic === 'rack01/telemetry') {
             try {
