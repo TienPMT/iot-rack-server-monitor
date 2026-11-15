@@ -49,10 +49,30 @@ const int MQTT_SOCKET_TIMEOUT_S = 5;
 const uint16_t MQTT_BUFFER_BYTES = 256;           // lenh co cmd_id + sent_at ~130 byte
 const size_t ACK_BUFFER_BYTES = 96;
 
+// Hieu chuan DHT22 (docs/hieu-chuan-cam-bien.md): gia tri gui di = gia tri tho + offset.
+// Do song song voi nhiet am ke chuan, lay do lech trung binh (chuan - tho) dien vao day.
+const float TEMP_OFFSET_C = 0.0;
+const float HUM_OFFSET_PCT = 0.0;
+const float HUM_MIN_PCT = 0.0;
+const float HUM_MAX_PCT = 100.0;
+
 unsigned long lastWifiAttempt = 0;
 unsigned long lastMqttAttempt = 0;
 unsigned long lastMqttUpMs = 0;  // lan cuoi MQTT con ket noi (0 = tinh tu luc khoi dong)
 bool fallbackLogged = false;
+
+// Chi loai gia tri khong the co (NaN, do am ngoai 0-100%); nhiet do cao khi test nung nong van giu
+bool isValidReading(float temp, float hum) {
+  return !isnan(temp) && !isnan(hum) && hum >= HUM_MIN_PCT && hum <= HUM_MAX_PCT;
+}
+
+float calibratedTemperature(float rawTemp) {
+  return round((rawTemp + TEMP_OFFSET_C) * 10.0) / 10.0;
+}
+
+float calibratedHumidity(float rawHum) {
+  return round(constrain(rawHum + HUM_OFFSET_PCT, HUM_MIN_PCT, HUM_MAX_PCT) * 10.0) / 10.0;
+}
 
 void setRelay(bool on) {
   digitalWrite(PIN_RELAY, on ? RELAY_ON : RELAY_OFF);
@@ -183,15 +203,15 @@ void loop() {
     int waterState = digitalRead(PIN_WATER);
     bool leak = (waterState == LOW);
 
-    if (isnan(hum) || isnan(temp)) {
-      Serial.println("LOI: Khong doc duoc DHT22! Kiem tra lai day cam.");
+    if (!isValidReading(temp, hum)) {
+      Serial.println("LOI: DHT22 tra ve gia tri khong hop le! Kiem tra lai day cam.");
       // Van giu luat ro nuoc khi mat MQTT (NAN > nguong luon false nen chi xet leak)
-      if (mqttOfflineTooLong(now)) applyOfflineFallback(temp, leak);
+      if (mqttOfflineTooLong(now)) applyOfflineFallback(NAN, leak);
       return;
     }
 
-    temp = round(temp * 10.0) / 10.0;
-    hum = round(hum * 10.0) / 10.0;
+    temp = calibratedTemperature(temp);
+    hum = calibratedHumidity(hum);
 
     StaticJsonDocument<200> doc;
     doc["temperature"] = temp;
