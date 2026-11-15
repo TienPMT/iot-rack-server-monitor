@@ -3,9 +3,11 @@ const config = require('../config/env');
 const SensorData = require('../models/SensorData');
 const { evaluateRules } = require('./ruleEngine');
 const { recordAck } = require('./latencyService');
+const { recordStatus } = require('./deviceStatus');
 const { setControlClient } = require('./controlPublisher');
 
 const ACK_TOPIC = 'rack01/ack';
+const STATUS_TOPIC = 'rack01/status';
 
 const initMQTT = () => {
     const mqttClient = mqtt.connect(config.MQTT_URL, {
@@ -20,6 +22,7 @@ const initMQTT = () => {
         console.log('Backend Node.js da ket noi EMQX Cloud!');
         mqttClient.subscribe('rack01/telemetry');
         mqttClient.subscribe(ACK_TOPIC);
+        mqttClient.subscribe(STATUS_TOPIC);
     });
 
     // Không in toàn bộ lỗi để tránh lộ thông tin kết nối; chỉ in message
@@ -33,6 +36,15 @@ const initMQTT = () => {
                 await recordAck(JSON.parse(message.toString()));
             } catch (error) {
                 console.warn('Bo qua ack khong phai JSON:', error.message);
+            }
+            return;
+        }
+
+        if (topic === STATUS_TOPIC) {
+            try {
+                await recordStatus(message.toString());
+            } catch (error) {
+                console.error('Loi luu trang thai thiet bi:', error.message);
             }
             return;
         }

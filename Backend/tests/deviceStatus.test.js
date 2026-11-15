@@ -1,0 +1,93 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+Object.assign(process.env, {
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test',
+    JWT_SECRET: 'test-secret',
+    MQTT_URL: 'mqtts://127.0.0.1:1',
+    MQTT_USER: 'u',
+    MQTT_PASS: 'p'
+});
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const app = require('../app');
+const DeviceStatusEvent = require('../models/DeviceStatusEvent');
+const { buildStatusEvent, recordStatus } = require('../services/deviceStatus');
+
+test.before(async () => { await mongoose.connect(process.env.MONGO_URI); });
+test.after(async () => { await mongoose.disconnect(); });
+test.afterEach(async () => { await DeviceStatusEvent.deleteMany({}); });
+
+const T0 = new Date('2026-11-15T10:00:00Z');
+const at = (ms) => new Date(T0.getTime() + ms);
+
+// ---- hàm thuần ----
+test('first online event has no offline duration', () => {
+    assert.deepEqual(buildStatusEvent(null, 'online', T0), { status: 'online', at: T0, offline_duration_ms: null });
+});
+
+test('online after offline computes duration from the offline event', () => {
+    const event = buildStatusEvent({ status: 'offline', at: T0 }, 'online', at(65000));
+    assert.equal(event.offline_duration_ms, 65000);
+});
+
+test('offline event has no duration', () => {
+    const event = buildStatusEvent({ status: 'online', at: T0 }, 'offline', at(1000));
+    assert.equal(event.offline_duration_ms, null);
+});
+
+test('duplicate status is ignored', () => {
+    assert.equal(buildStatusEvent({ status: 'online', at: T0 }, 'online', at(1000)), null);
+});
+
+test('invalid status payloads are ignored', () => {
+    for (const bad of ['', 'ONLINE', 'reboot', null, undefined, 42]) {
+        assert.equal(buildStatusEvent(null, bad, T0), null);
+    }
+});
+
+test('negative duration from clock skew is clamped to 0', () => {
+    assert.equal(buildStatusEvent({ status: 'offline', at: at(5000) }, 'online', T0).offline_duration_ms, 0);
+});
+
+// ---- DB ----
+test('recordStatus stores offline then online with duration and skips duplicates', async () => {
+    assert.ok(await recordStatus('offline', T0));
+    assert.equal(await recordStatus('offline', at(1000)), null);
+    const online = await recordStatus('online', at(60000));
+    assert.equal(online.offline_duration_ms, 60000);
+    assert.equal(await DeviceStatusEvent.countDocuments(), 2);
+});
+
+test('recordStatus ignores invalid payload without writing', async () => {
+    assert.equal(await recordStatus('garbage', T0), null);
+    assert.equal(await DeviceStatusEvent.countDocuments(), 0);
+});
+
+// ---- API ----
+const start = async (t) => {
+    const server = app.listen(0);
+    t.after(() => server.close());
+    return `http://127.0.0.1:${server.address().port}/api/device/status`;
+};
+const headers = { Authorization: `Bearer ${jwt.sign({ userId: 'x', role: 'user' }, process.env.JWT_SECRET)}` };
+
+test('GET /device/status returns 401 without token', async (t) => {
+    assert.equal((await fetch(await start(t))).status, 401);
+});
+
+test('GET /device/status is unknown when there are no events', async (t) => {
+    const body = await (await fetch(await start(t), { headers })).json();
+    assert.deepEqual(body, { status: 'unknown', since: null, events: [] });
+});
+
+test('GET /device/status returns latest status and at most 10 newest events', async (t) => {
+    for (let i = 0; i < 12; i++) {
+        await DeviceStatusEvent.create({ status: i % 2 === 0 ? 'offline' : 'online', at: at(i * 1000) });
+    }
+    const body = await (await fetch(await start(t), { headers })).json();
+    assert.equal(body.status, 'online');
+    assert.equal(body.since, at(11000).toISOString());
+    assert.equal(body.events.length, 10);
+    assert.equal(body.events[0].at, at(11000).toISOString());
+});
