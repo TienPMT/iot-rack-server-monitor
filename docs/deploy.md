@@ -1,0 +1,257 @@
+# Deploy backend lên AWS chạy 24/7
+
+Viết ngày 2026-11-14. Mục tiêu: backend nhận MQTT và ghi DB **liên tục ≥7 ngày trước buổi bảo vệ** (đề bài mục 2.4). Nếu bảo vệ 26/11 thì phải chạy ổn định muộn nhất từ **18–19/11**.
+
+Kiến trúc sau khi deploy:
+
+```
+ESP32 (nhà một bạn, sạc điện thoại 5V) --MQTT/TLS--> EMQX Cloud (Singapore)
+                                                        |
+AWS EC2 Singapore: Caddy (HTTPS :443) -> Node backend :3000 --> MongoDB Atlas M0 (AWS Singapore)
+                         \-> phục vụ luôn Frontend (cùng domain)
+```
+
+ESP32 không nói chuyện với server, chỉ với EMQX. Vì vậy deploy **không cần sửa firmware**, chỉ cần đổi Wi-Fi nếu đặt mạch ở chỗ khác.
+
+## 0. Điều kiện trước khi deploy (phải làm trong code)
+
+Code hiện tại **chưa deploy được an toàn**, vì cấu hình bị viết cứng. Muốn đưa mật khẩu Atlas vào thì phải sửa code, mà sửa thế thì lộ mật khẩu lên GitHub. Cần xong trước:
+
+1. **Task U1 của plan** (`docs/superpowers/plans/2026-11-13-be-fe-hardening.md`): backend đọc `MONGO_URI`, `JWT_SECRET`, `MQTT_URL`, `MQTT_USER`, `MQTT_PASS`, `PORT` từ biến môi trường.
+2. **Backend phục vụ luôn thư mục `Frontend/`** (`express.static`). Frontend gọi API bằng đường dẫn tương đối `/api` thay vì `http://localhost:3000/api` (hiện ở `Frontend/login.html:89`). Cùng domain thì không lo CORS hay "mixed content".
+3. Code đã được **push lên GitHub**, nhánh dùng để deploy đã merge.
+
+> Đã làm (2026-11-15): U1 xong, nhánh `feat/be-fe-hardening` đã push. Khi chưa merge vào `master` thì deploy từ nhánh này (xem bước 4).
+
+## 1. Chi phí với credit 100$
+
+Giá tham khảo (vùng Singapore, có thể đổi, kiểm tra lại trong AWS Pricing Calculator):
+
+| Thứ | Khoảng/tháng |
+|---|---|
+| EC2 `t3.micro` chạy 24/7 | ~10$ |
+| Ổ EBS gp3 8–20GB | ~1–2$ |
+| IP công khai (Elastic IP), AWS tính phí IPv4 từ 2024 | ~3.6$ |
+| MongoDB Atlas M0 | 0$ |
+| **Tổng** | **~15$/tháng** |
+
+100$ đủ chạy khoảng **6 tháng**, dư cho 3 tuần còn lại của môn. Cần kiểm tra:
+
+- **Billing → Credits:** xem **ngày hết hạn** của credit (credit thường có hạn dùng).
+- **Billing → Budgets → Create budget:** đặt ngân sách **20$** và gửi email cảnh báo khi vượt 50% và 80%. Để khỏi bất ngờ nếu quên tắt.
+- Tài khoản mới đăng ký theo **Free plan** thì chỉ dùng được một số loại máy. `t3.micro` thuộc loại được dùng.
+
+## 2. Tạo MongoDB Atlas M0 (miễn phí)
+
+1. Vào mongodb.com/atlas → tạo cluster **M0 Free**. Provider **AWS**, region **Singapore (ap-southeast-1)**, cùng vùng với EC2 và EMQX cho nhanh.
+2. **Database Access:** tạo user riêng cho backend (ví dụ `rack_backend`), quyền `readWrite`. Mật khẩu tạo ngẫu nhiên và **không dán vào chat, Zalo hay commit**.
+3. **Network Access:**
+   - Thêm **Elastic IP của EC2** (tạo ở bước 3) dạng `x.x.x.x/32`.
+   - Thêm IP hiện tại của máy bạn nếu muốn dùng Compass. **Không** mở `0.0.0.0/0`.
+4. **Connect → Drivers:** lấy chuỗi `mongodb+srv://...`, thêm tên DB `rack_server_monitor` vào sau dấu `/`. Đây là `MONGO_URI`.
+
+## 3. Tạo máy EC2
+
+Trong AWS Console, góc phải trên chọn region **Asia Pacific (Singapore) ap-southeast-1**.
+
+1. **EC2 → Launch instance:**
+   - Name: `rack-monitor`
+   - AMI: **Ubuntu Server 24.04 LTS**
+   - Instance type: **t3.micro**
+   - **Key pair → Create:** loại ED25519, định dạng `.pem`. Tải về và chuyển vào `~/.ssh/rack-monitor.pem`, rồi chạy `chmod 600 ~/.ssh/rack-monitor.pem`. **Tuyệt đối không bỏ file này vào repo.**
+   - **Nếu báo `not authorized to perform: ec2:CreateKeyPair ... explicit deny in a service control policy`** (tài khoản trong AWS Organization bị chặn): tạo key ở máy mình rồi import.
+     ```bash
+     ssh-keygen -t ed25519 -f ~/.ssh/rack-monitor -C rack-monitor
+     cat ~/.ssh/rack-monitor.pub
+     ```
+     Rồi **EC2 → Key Pairs → Actions → Import key pair**, dán nội dung `.pub`. Sau đó SSH bằng `ssh -i ~/.ssh/rack-monitor ubuntu@EIP`. Nếu import cũng bị chặn thì dán public key vào **User data** (`#cloud-config` + `ssh_authorized_keys`) và chọn "Proceed without a key pair", hoặc dùng EC2 Instance Connect trên trình duyệt.
+   - Storage: 20GB gp3.
+2. **Security group (tường lửa):**
+
+   | Cổng | Nguồn | Để làm gì |
+   |---|---|---|
+   | 22 (SSH) | **My IP** | chỉ máy bạn SSH vào được |
+   | 80 (HTTP) | Anywhere | Caddy lấy chứng chỉ và chuyển sang HTTPS |
+   | 443 (HTTPS) | Anywhere | dashboard và API |
+
+   **Không mở cổng 3000** ra ngoài: backend chỉ đi qua Caddy.
+3. **Elastic IPs → Allocate → Associate** vào máy `rack-monitor`. Như vậy IP không đổi khi khởi động lại máy. Ghi lại IP này, gọi là `EIP` ở dưới. Thêm `EIP/32` vào Network Access của Atlas (bước 2.3).
+
+## 4. Cài đặt trên server
+
+SSH vào máy:
+
+```bash
+ssh -i ~/.ssh/rack-monitor.pem ubuntu@EIP
+```
+
+Cài Node 24 LTS và git, rồi lấy code:
+
+```bash
+sudo apt update && sudo apt -y upgrade
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs git
+node -v        # phải ra v24.x
+
+git clone https://github.com/TienPMT/iot-rack-server-monitor.git
+cd iot-rack-server-monitor
+npm install --omit=dev
+```
+
+Khi `feat/be-fe-hardening` chưa merge vào `master`, `git clone` mặc định (nhận `master`) sẽ thiếu `Backend/config`. Clone đúng nhánh: `git clone -b feat/be-fe-hardening <url>`. Nếu đã clone `master`: `git fetch origin && git checkout feat/be-fe-hardening && npm install --omit=dev`.
+
+Repo để **private** thì `git clone` sẽ hỏi đăng nhập. Khi đó tạo **Deploy key** (chỉ đọc) trong GitHub repo → Settings → Deploy keys.
+
+`t3.micro` chỉ có 1GB RAM. Nếu `npm install` bị "Killed" thì tạo 1GB swap:
+
+```bash
+sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+## 5. File cấu hình bí mật (chỉ nằm trên server)
+
+```bash
+sudo mkdir -p /etc/rack-monitor
+sudo nano /etc/rack-monitor/env
+```
+
+Nội dung, thay bằng giá trị thật (gõ trực tiếp trên server, không lưu vào repo):
+
+```
+NODE_ENV=production
+PORT=3000
+MONGO_URI=mongodb+srv://<user>:<mật khẩu>@<cluster>/rack_server_monitor?retryWrites=true&w=majority
+JWT_SECRET=<chuỗi ngẫu nhiên, tạo bằng: openssl rand -hex 32>
+MQTT_URL=mqtts://<host EMQX>:8883
+MQTT_USER=<user MQTT của backend>
+MQTT_PASS=<mật khẩu MQTT>
+```
+
+Khoá quyền đọc:
+
+```bash
+sudo chmod 600 /etc/rack-monitor/env && sudo chown root:root /etc/rack-monitor/env
+```
+
+**Lỗi hay gặp ở bước này:**
+- Các `<...>` trong mẫu chỉ là chỗ trống: **không giữ dấu `<` `>`** (ví dụ `JWT_SECRET=<abc>` sai, đúng là `JWT_SECRET=abc`).
+- `MONGO_URI` chứa `&`, nên **đừng nạp file bằng `source` / `. file` trong bash** (dấu `&` cắt dòng lệnh và biến không được gán). systemd đọc file này bình thường. Để chạy script một lần với file env, dùng `sudo node --env-file=/etc/rack-monitor/env ...`.
+- Backend không in lỗi MQTT. Nếu log không có dòng `Backend Node.js da ket noi EMQX Cloud!` thì MQTT chưa kết nối: kiểm tra `MQTT_URL` (`mqtts://<host>:8883`), user và mật khẩu `rack_device`.
+- Secret đã lỡ dán vào chat hay commit thì tạo lại bằng `openssl rand -hex 32`.
+
+## 6. Chạy backend như một dịch vụ (tự chạy lại khi lỗi hoặc khởi động lại máy)
+
+```bash
+sudo nano /etc/systemd/system/rack-monitor.service
+```
+
+```ini
+[Unit]
+Description=Rack monitor backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/iot-rack-server-monitor
+EnvironmentFile=/etc/rack-monitor/env
+ExecStart=/usr/bin/node Backend/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now rack-monitor
+sudo systemctl status rack-monitor        # phải thấy "active (running)"
+journalctl -u rack-monitor -f             # xem log trực tiếp, Ctrl+C để thoát
+```
+
+Mất kết nối Atlas thì backend tự thoát (`process.exit(1)`), sau 5 giây systemd chạy lại.
+
+## 7. HTTPS bằng Caddy (miễn phí, tự gia hạn chứng chỉ)
+
+Không có tên miền thì dùng **sslip.io**: `EIP` dạng `13.250.1.2` sẽ có tên `13-250-1-2.sslip.io`, trỏ sẵn về IP đó.
+
+```bash
+sudo apt install -y caddy
+sudo nano /etc/caddy/Caddyfile
+```
+
+```
+13-250-1-2.sslip.io {
+    reverse_proxy localhost:3000
+}
+```
+
+```bash
+sudo systemctl reload caddy
+```
+
+Mở `https://13-250-1-2.sslip.io/login.html`. Có ổ khoá là xong. Đăng nhập qua HTTPS cũng là **một biện pháp bảo mật** để ghi vào chương 5 của báo cáo.
+
+## 8. Đưa dữ liệu cũ lên Atlas
+
+File `data/rack_server_monitor.sensordatas.json` chứa 877 bản ghi thật, tháng 10/2026. Cách dễ nhất là dùng **MongoDB Compass** trên laptop:
+
+1. Kết nối Compass bằng `MONGO_URI` (IP laptop phải có trong Network Access).
+2. DB `rack_server_monitor` → collection `sensordatas` → **Add data → Import JSON**.
+
+Hoặc dùng dòng lệnh (cần cài MongoDB Database Tools):
+
+```bash
+mongoimport --uri "$MONGO_URI" --collection sensordatas --jsonArray --file data/rack_server_monitor.sensordatas.json
+```
+
+Không cài thêm công cụ, chạy ngay trên EC2 từ thư mục repo (lệnh một dòng, giữ nguyên `_id`, chạy lại không nhân đôi bản ghi):
+
+```bash
+cd ~/iot-rack-server-monitor && sudo node --env-file=/etc/rack-monitor/env -e 'const{MongoClient}=require("mongodb");const{EJSON}=require("bson");const fs=require("fs");(async()=>{const docs=EJSON.parse(fs.readFileSync("data/rack_server_monitor.sensordatas.json","utf8"));const c=await MongoClient.connect(process.env.MONGO_URI);const col=c.db().collection("sensordatas");let n=0;try{n=(await col.insertMany(docs,{ordered:false})).insertedCount}catch(e){n=e.result?.insertedCount??0}console.log("inserted",n,"of",docs.length);console.log("tong trong collection:",await col.countDocuments());await c.close()})().catch(e=>{console.error("ERR:",e.message);process.exit(1)})'
+```
+
+## 9. Kiểm tra hệ thống chạy đủ 7 ngày
+
+- **Mỗi ngày một lần:**
+  - `journalctl -u rack-monitor --since "1 hour ago" | tail`: phải thấy dữ liệu đến đều.
+  - Trên Atlas (Collections), sắp xếp theo `timestamp` giảm dần: bản ghi mới nhất phải cách hiện tại vài giây.
+- Mỗi giờ khoảng **720 bản ghi** (5 giây một bản ghi). Thấp hơn nhiều là ESP32 mất Wi-Fi hoặc mất điện.
+- ESP32 đặt ở nhà một bạn: cắm **sạc điện thoại 5V vào cổng Micro USB** (an toàn như cắm laptop). Không dùng adapter 12V và LM2596 cho việc chạy 24/7.
+
+**Lưu ý khi dev ở máy cá nhân:** backend trên laptop vẫn nối vào cùng broker. Nó vẫn **gửi lệnh relay** và ghi vào **Mongo local**. Đây là lý do plan có task "chỉ gửi lệnh khi trạng thái đổi". Khi demo, chỉ để backend trên server chạy.
+
+## 10. Cập nhật code mới lên server
+
+```bash
+ssh -i ~/.ssh/rack-monitor.pem ubuntu@EIP
+cd iot-rack-server-monitor && git pull && npm install --omit=dev
+sudo systemctl restart rack-monitor && journalctl -u rack-monitor -n 30
+```
+
+Dữ liệu trong Atlas giữ nguyên khi cập nhật code. Chỉ **thêm** trường mới, không đổi hay xoá trường cũ, để dữ liệu 7 ngày vẫn đọc được.
+
+Nếu trên server có sửa tay `Frontend/app.js` (user/mật khẩu MQTT của frontend), `git pull` sẽ báo xung đột. Dùng `git stash && git pull && git stash pop`.
+
+## 11. Bảo mật và dọn dẹp
+
+- Không commit: file `.pem`, `/etc/rack-monitor/env`, `.env`, chuỗi `MONGO_URI`.
+- Mật khẩu MQTT hiện đang nằm trong code trên GitHub. Nên **đổi mật khẩu MQTT trong EMQX**, rồi chỉ đặt mật khẩu mới vào file env của server.
+- Sau khi bảo vệ xong:
+  - **Terminate** máy EC2 và **Release** Elastic IP (IP vẫn bị tính tiền nếu chỉ dừng máy mà không release).
+  - Xoá cluster Atlas nếu không dùng nữa.
+
+## 12. Lỗi thường gặp
+
+| Triệu chứng | Nguyên nhân hay gặp |
+|---|---|
+| Log báo `MongoServerSelectionError` | Chưa thêm `EIP/32` vào Atlas Network Access, hoặc sai mật khẩu trong `MONGO_URI` |
+| SSH báo `Connection timed out` | IP nhà bạn đã đổi, cập nhật luật cổng 22 về **My IP** mới |
+| Caddy không cấp được HTTPS | Cổng 80 hoặc 443 chưa mở, hoặc sai tên `...sslip.io` |
+| Web mở được nhưng đăng nhập lỗi | Frontend còn gọi `http://localhost:3000/api` (xem bước 0.2) |
+| Dashboard không có số realtime | Frontend nối thẳng EMQX qua `wss:8084`. Kiểm tra EMQX còn chạy và tài khoản MQTT của frontend |
+| Backend chạy nhưng không có dòng `da ket noi EMQX Cloud!` | MQTT sai user/mật khẩu hoặc URL. Backend không in lỗi MQTT; thử kết nối riêng bằng `node --env-file=... -e` như ở bước 5 |
+| Dữ liệu không đến dù server chạy | ESP32 chưa nạp lại firmware với host và tài khoản EMQX mới. Sửa file `.ino` không đổi firmware trong chip, phải bấm Upload |
+| `EC2 CreateKeyPair ... explicit deny` | Xem bước 3 (import key hoặc user data) |
