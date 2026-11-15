@@ -5,17 +5,22 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const { validateRegistration } = require('../utils/credentialValidator');
 
-// Tạo admin hoặc nâng quyền user đã có; idempotent, không in mật khẩu
+const SALT_ROUNDS = 10;
+const hashPassword = async (password) => bcrypt.hash(password, await bcrypt.genSalt(SALT_ROUNDS));
+
+// Tạo admin hoặc nâng quyền user đã có; idempotent, không in mật khẩu.
+// Khi nâng quyền thì đặt lại mật khẩu theo ADMIN_PASSWORD: /api/register công khai nên
+// người khác có thể đã tự đăng ký trước username này với mật khẩu của họ.
 const ensureAdmin = async (username, password) => {
     const existing = await User.findOne({ username });
     if (existing) {
         if (existing.role === 'admin') return 'unchanged';
         existing.role = 'admin';
+        existing.password = await hashPassword(password);
         await existing.save();
         return 'promoted';
     }
-    const hashedPassword = await bcrypt.hash(password, await bcrypt.genSalt(10));
-    await User.create({ username, password: hashedPassword, role: 'admin' });
+    await User.create({ username, password: await hashPassword(password), role: 'admin' });
     return 'created';
 };
 

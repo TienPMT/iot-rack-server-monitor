@@ -59,6 +59,17 @@ test('recordStatus stores offline then online with duration and skips duplicates
     assert.equal(await DeviceStatusEvent.countDocuments(), 2);
 });
 
+test('concurrent offline then online are both recorded in order', async () => {
+    await DeviceStatusEvent.create({ status: 'online', at: T0, offline_duration_ms: null });
+
+    await Promise.all([recordStatus('offline', at(1000)), recordStatus('online', at(4000))]);
+
+    const latest = await DeviceStatusEvent.findOne().sort({ at: -1 }).lean();
+    assert.equal(await DeviceStatusEvent.countDocuments(), 3);
+    assert.equal(latest.status, 'online');
+    assert.equal(latest.offline_duration_ms, 3000);
+});
+
 test('recordStatus ignores invalid payload without writing', async () => {
     assert.equal(await recordStatus('garbage', T0), null);
     assert.equal(await DeviceStatusEvent.countDocuments(), 0);

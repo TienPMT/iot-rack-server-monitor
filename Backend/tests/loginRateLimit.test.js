@@ -73,6 +73,50 @@ test('successful login resets the failure counter', () => {
     assert.equal(attempt(limiter).statusCode, 429);
 });
 
+// Gọi middleware nhưng chưa trả response (mô phỏng bcrypt đang chạy); gọi finish(status) để kết thúc
+const startPending = (limiter, { username = 'alice', ip = '1.1.1.1' } = {}) => {
+    const res = new EventEmitter();
+    res.statusCode = 200;
+    res.set = () => {};
+    res.status = (code) => { res.statusCode = code; return res; };
+    res.json = () => { res.emit('finish'); return res; };
+    let passed = false;
+    limiter({ ip, body: { username } }, res, () => { passed = true; });
+    return { passed, finish: (status) => res.status(status).json({}) };
+};
+
+test('counts in-flight attempts so a parallel burst cannot bypass the limit', () => {
+    const limiter = createLoginRateLimiter({ now: makeClock().now });
+    const pending = Array.from({ length: 5 }, () => startPending(limiter));
+
+    assert.ok(pending.every((p) => p.passed));
+    assert.equal(attempt(limiter).statusCode, 429);
+});
+
+test('server error does not count as a failed attempt', () => {
+    const limiter = createLoginRateLimiter({ now: makeClock().now });
+    for (let i = 0; i < 5; i++) attempt(limiter, { status: 500 });
+
+    assert.equal(attempt(limiter).statusCode, 400);
+});
+
+test('very long usernames sharing a prefix count against the same key', () => {
+    const limiter = createLoginRateLimiter({ now: makeClock().now });
+    const prefix = 'x'.repeat(64);
+    for (let i = 0; i < 5; i++) attempt(limiter, { username: `${prefix}${'y'.repeat(i + 1000)}` });
+
+    assert.equal(attempt(limiter, { username: `${prefix}z` }).statusCode, 429);
+});
+
+test('evicts tracked keys beyond the cap', () => {
+    const limiter = createLoginRateLimiter({ now: makeClock().now, maxTrackedKeys: 2 });
+    for (let i = 0; i < 5; i++) attempt(limiter, { username: 'alice' });
+    attempt(limiter, { username: 'bob' });
+    attempt(limiter, { username: 'carol' });
+
+    assert.equal(attempt(limiter, { username: 'alice' }).statusCode, 400);
+});
+
 test('validateRegistration rejects short username, long username and short password', () => {
     assert.ok(validateRegistration({ username: 'ab', password: 'password1' }));
     assert.ok(validateRegistration({ username: 'a'.repeat(33), password: 'password1' }));

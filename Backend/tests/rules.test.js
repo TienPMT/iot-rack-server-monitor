@@ -12,8 +12,12 @@ const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const app = require('../app');
 const RuleConfig = require('../models/RuleConfig');
+const { getRuleConfig } = require('../services/ruleEngine');
 
-test.before(async () => { await mongoose.connect(process.env.MONGO_URI); });
+test.before(async () => {
+    await mongoose.connect(process.env.MONGO_URI);
+    await RuleConfig.init();
+});
 test.after(async () => { await mongoose.disconnect(); });
 test.afterEach(async () => { await RuleConfig.deleteMany({}); });
 
@@ -89,4 +93,22 @@ test('PUT /rules lets admin update, merges partial updates and keeps exactly one
     assert.equal(stored.humidity_alert_threshold, 70);
     assert.equal(stored.fan_rule_enabled, false);
     assert.equal(stored.critical_temp_threshold, 80);
+});
+
+test('concurrent first calls to getRuleConfig create exactly one document', async () => {
+    const configs = await Promise.all(Array.from({ length: 10 }, () => getRuleConfig()));
+
+    assert.equal(await RuleConfig.countDocuments(), 1);
+    assert.ok(configs.every((c) => c._id.equals(configs[0]._id)));
+});
+
+test('getRuleConfig adopts a legacy document without the singleton key and keeps its thresholds', async () => {
+    await RuleConfig.collection.insertOne({ fan_temp_threshold: 40, critical_temp_threshold: 48 });
+
+    const config = await getRuleConfig();
+
+    assert.equal(config.fan_temp_threshold, 40);
+    assert.equal(await RuleConfig.countDocuments(), 1);
+    assert.equal((await RuleConfig.collection.findOne()).singleton, RuleConfig.RULE_CONFIG_SINGLETON);
+    assert.equal((await getRuleConfig())._id.toString(), config._id.toString());
 });

@@ -11,6 +11,7 @@ Object.assign(process.env, {
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const app = require('../app');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { ensureAdmin } = require('../scripts/createAdmin');
 
@@ -82,6 +83,14 @@ test('login returns 429 after 5 wrong passwords', async (t) => {
     assert.equal(blocked.status, 429);
 });
 
+test('register and login return 400 for a non-JSON body', async (t) => {
+    const base = await start(t);
+    const sendText = (path) => fetch(`${base}/${path}`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'x' });
+
+    assert.equal((await sendText('register')).status, 400);
+    assert.equal((await sendText('login')).status, 400);
+});
+
 test('/history returns 401 without token, with bad token, and without Bearer prefix', async (t) => {
     const base = await start(t);
     const valid = jwt.sign({ userId: 'x', role: 'user' }, process.env.JWT_SECRET);
@@ -102,6 +111,9 @@ test('ensureAdmin creates, promotes and is idempotent without duplicates', async
 
     assert.equal(await ensureAdmin('plainuser', 'password1'), 'promoted');
 
-    assert.equal((await User.findOne({ username: 'plainuser' })).role, 'admin');
+    const promoted = await User.findOne({ username: 'plainuser' });
+    assert.equal(promoted.role, 'admin');
+    // Mật khẩu cũ (có thể do người khác tự đăng ký) bị thay bằng ADMIN_PASSWORD
+    assert.ok(await bcrypt.compare('password1', promoted.password));
     assert.equal(await User.countDocuments({ username: 'rootadmin' }), 1);
 });

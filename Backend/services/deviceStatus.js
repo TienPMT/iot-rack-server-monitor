@@ -18,8 +18,7 @@ const buildStatusEvent = (last, rawStatus, at) => {
     return { status, at, offline_duration_ms: offlineDuration };
 };
 
-// Ghi sự kiện; trả về document đã lưu hoặc null nếu bị bỏ qua.
-const recordStatus = async (rawStatus, at = new Date()) => {
+const persistStatus = async (rawStatus, at) => {
     const last = await DeviceStatusEvent.findOne().sort({ at: -1, _id: -1 }).lean();
     const event = buildStatusEvent(last, rawStatus, at);
     if (!event) {
@@ -27,6 +26,16 @@ const recordStatus = async (rawStatus, at = new Date()) => {
         return null;
     }
     return DeviceStatusEvent.create(event);
+};
+
+// Các message MQTT được xử lý song song; xếp hàng để mỗi lần ghi đọc đúng sự kiện trước nó
+let statusQueue = Promise.resolve();
+
+// Ghi sự kiện; trả về document đã lưu hoặc null nếu bị bỏ qua.
+const recordStatus = (rawStatus, at = new Date()) => {
+    const run = statusQueue.then(() => persistStatus(rawStatus, at));
+    statusQueue = run.catch(() => {}); // lỗi vẫn trả về cho người gọi qua `run`, không chặn hàng đợi
+    return run;
 };
 
 module.exports = { buildStatusEvent, recordStatus, STATUS_ONLINE, STATUS_OFFLINE };

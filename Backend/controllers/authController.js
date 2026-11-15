@@ -8,7 +8,8 @@ const { validateRegistration, isNonEmptyString } = require('../utils/credentialV
 const register = async (req, res) => {
     try {
         // Bỏ qua role từ body: tài khoản tự đăng ký luôn là user
-        const { username, password } = req.body;
+        // req.body là undefined khi request không phải JSON (Express 5)
+        const { username, password } = req.body ?? {};
 
         const validationError = validateRegistration({ username, password });
         if (validationError) {
@@ -38,7 +39,7 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password } = req.body ?? {};
         if (!isNonEmptyString(username) || !isNonEmptyString(password)) {
             return res.status(400).json({ message: 'Sai tài khoản hoặc mật khẩu' });
         }

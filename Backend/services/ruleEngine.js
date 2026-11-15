@@ -23,7 +23,31 @@ const decideCommands = (payload, config) => {
     };
 };
 
-const getRuleConfig = async () => (await RuleConfig.findOne()) || RuleConfig.create({});
+const DUPLICATE_KEY_ERROR = 11000;
+const SINGLETON_FILTER = { singleton: RuleConfig.RULE_CONFIG_SINGLETON };
+
+const findOrCreateRuleConfig = async () => {
+    const existing = await RuleConfig.findOne(SINGLETON_FILTER);
+    if (existing) return existing;
+    // Document tạo trước khi có trường singleton: nhận làm bản chính để giữ ngưỡng đã lưu
+    const adopted = await RuleConfig.findOneAndUpdate(
+        { singleton: { $exists: false } },
+        { $set: SINGLETON_FILTER },
+        { sort: { _id: 1 }, returnDocument: 'after' }
+    );
+    if (adopted) return adopted;
+    return RuleConfig.findOneAndUpdate(SINGLETON_FILTER, {}, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
+};
+
+// Upsert theo unique index nên gọi đồng thời không tạo 2 document; bên thua (E11000) đọc lại bản đã tạo
+const getRuleConfig = async () => {
+    try {
+        return await findOrCreateRuleConfig();
+    } catch (error) {
+        if (error.code !== DUPLICATE_KEY_ERROR) throw error;
+        return RuleConfig.findOne(SINGLETON_FILTER);
+    }
+};
 
 const evaluateRules = async (payload) => {
     try {
