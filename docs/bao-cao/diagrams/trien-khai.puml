@@ -1,0 +1,26 @@
+@startuml
+!include common.iuml
+top to bottom direction
+node "Thiết bị ESP32" as N1 {
+  component "Firmware Arduino\n(PubSubClient)" as FW
+}
+node "EMQX Cloud" as N2 {
+  component "Broker MQTT" as BR
+}
+node "AWS EC2 (Singapore)" as N3 {
+  component "Caddy\nreverse proxy HTTPS" as CADDY
+  component "Dịch vụ systemd\nNode.js :3000" as NODE
+}
+node "MongoDB Atlas (M0)" as N4 {
+  database "CSDL rack" as DB
+}
+node "Trình duyệt người dùng" as N5 {
+  component "Web dashboard\n(HTML, JS)" as WEB
+}
+FW <--> BR : MQTT/TLS\ncổng 8883
+NODE <--> BR : MQTT/TLS\ncổng 8883
+NODE <--> DB : giao thức MongoDB\n(TLS)
+CADDY --> NODE : HTTP nội bộ\ncổng 3000
+WEB --> CADDY : HTTPS 443
+BR --> WEB : WSS 8084
+@enduml

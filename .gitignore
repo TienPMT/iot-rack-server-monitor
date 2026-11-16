@@ -16,3 +16,6 @@ yarn-error.log*
 # Các file rác của hệ điều hành
 .DS_Store
 Thumbs.db
+# Ảnh chụp gốc cho báo cáo (có thể chứa host broker), chỉ commit bản đã cắt trong diagrams/
+docs/bao-cao/Image/
+__pycache__/

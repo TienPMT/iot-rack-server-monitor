@@ -1,0 +1,359 @@
+#! Phụ lục
+
+<!-- owner: tien -->
+##! Phụ lục A: Bảng BOM đầy đủ
+
+[Tiến viết: bảng linh kiện, số lượng, đơn giá, nguồn mua.]
+
+<!-- owner: tien -->
+##! Phụ lục B: Ảnh quá trình làm
+
+[Tiến viết: ảnh các bước lắp ráp và thử nghiệm.]
+
+##! Phụ lục C: Nhật ký công việc theo tuần
+
+[điền sau: nhật ký từng tuần]
+
+##! Phụ lục D: Phiếu đánh giá chéo
+
+[điền sau: phiếu đánh giá chéo]
+
+##! Phụ lục E: Khai báo sử dụng AI
+
+Phần này khai báo việc dùng trợ lý AI của Trí. Mỗi thành viên khác tự khai báo phần của mình ở cuối phụ lục.
+
+Trí dùng một trợ lý AI lập trình (Claude Code của Anthropic) trong quá trình làm bài. Các phần việc có dùng và cách nhóm kiểm chứng như sau.
+
+- Mã backend: AI gợi ý cấu trúc, viết nháp hàm và test, rà soát mã để tìm lỗi. Nhóm đọc lại từng thay đổi, chạy toàn bộ test tự động và tự thử trên hệ thống thật. Các lỗi tìm được ở Bảng 4.3 và Bảng G.5 đều có test tái hiện.
+- Tài liệu và báo cáo: AI soạn nháp, gợi ý cách diễn đạt, soát chính tả và dấu câu. Nhóm đối chiếu mọi số liệu và mọi khẳng định kỹ thuật với mã nguồn, test hoặc log. Chỗ chưa có số đo được ghi `[điền sau]`, không điền số ước đoán.
+- Sơ đồ: AI viết mã PlantUML cho sơ đồ khối, triển khai, tuần tự và ERD. Nhóm đối chiếu sơ đồ với mã, ví dụ ERD đối chiếu với năm model Mongoose.
+- Triển khai: AI gợi ý lệnh và cấu hình systemd, Caddy. Nhóm tự chạy trên máy chủ và kiểm tra kết quả.
+
+Nhóm không dùng AI để tạo số liệu đo, kết quả kiểm thử hay ảnh chụp. Mọi số liệu trong báo cáo đến từ phép đo hoặc từ mã nguồn của nhóm. Nhóm chịu trách nhiệm về nội dung của báo cáo, kể cả các phần có AI hỗ trợ.
+
+[Tiến viết: khai báo AI của Tiến, nếu có.]
+
+[Tuấn viết: khai báo AI của Tuấn, nếu có.]
+
+[Nam viết: khai báo AI của Nam, nếu có.]
+
+##! Phụ lục F: Liên kết mã nguồn và clip
+
+- Mã nguồn: https://github.com/TienPMT/iot-rack-server-monitor
+- Clip demo: [điền sau: link clip]
+
+##! Phụ lục G: Chi tiết kỹ thuật
+
+Phụ lục này chứa các chi tiết kỹ thuật được chuyển khỏi thân báo cáo để thân gọn hơn: bảng đầy đủ, sơ đồ phụ, đoạn mã và các bước triển khai. Nội dung và số liệu giữ nguyên như đã viết, mỗi phần có chỉ dẫn từ chương liên quan.
+
+###! G.1 Ánh xạ các lớp IoT vào hệ thống
+
+Bảng G.1 tóm tắt cách bốn lớp IoT ở mục 2.1 ánh xạ vào hệ thống.
+
+Bảng G.1: Ánh xạ các lớp IoT vào hệ thống của nhóm
+
+| Lớp | Thành phần trong hệ thống | Nhiệm vụ |
+|---|---|---|
+| Cảm nhận | ESP32, DHT22, cảm biến mưa và nước, relay | Đo nhiệt độ, độ ẩm, phát hiện rò nước và đóng cắt tải |
+| Mạng | Wi-Fi, MQTT trên TLS (cổng 8883), WSS (cổng 8084), HTTPS | Đưa dữ liệu và lệnh qua Internet có mã hóa |
+| Nền tảng | EMQX Cloud, backend Node.js (rule engine, REST API), MongoDB Atlas | Chuyển tin, kiểm tra dữ liệu, ra quyết định, lưu trữ |
+| Ứng dụng | Web dashboard | Hiển thị, xem lịch sử, cấu hình luật, điều khiển tay |
+
+###! G.2 So sánh MQTT và HTTP
+
+Để chọn MQTT cho telemetry, nhóm so sánh với HTTP ở Bảng G.2.
+
+Bảng G.2: So sánh MQTT và HTTP cho dữ liệu cảm biến
+
+| Tiêu chí | MQTT | HTTP |
+|---|---|---|
+| Mô hình | Publish/subscribe, một gửi nhiều nhận | Yêu cầu và phản hồi, một đối một |
+| Đẩy dữ liệu từ server xuống thiết bị | Có sẵn, thiết bị giữ kết nối và nhận ngay | Phải hỏi liên tục (polling) |
+| Tiêu đề mỗi bản tin | Rất nhỏ | Lớn hơn nhiều |
+| Phát hiện thiết bị chết | Có LWT | Phải tự viết cơ chế heartbeat |
+| Khôi phục trạng thái | Có retained | Phải tự lưu và truy vấn |
+| Độ phổ biến trên trình duyệt | Cần WebSocket | Hỗ trợ trực tiếp |
+
+Với bài toán của nhóm, thiết bị cần nhận lệnh từ cloud và nhiều bên cần xem cùng một luồng dữ liệu, nên MQTT phù hợp hơn. HTTP vẫn được dùng ở nơi nó mạnh, tức là API đăng nhập, lịch sử và cấu hình.
+
+###! G.3 Chi tiết các nền tảng
+
+EMQX Cloud được chọn thay vì tự dựng broker vì không phải cài đặt, vá lỗi hay tự cấp chứng chỉ TLS, và có sẵn cổng WSS cho trình duyệt. Đánh đổi là phụ thuộc vào nhà cung cấp và bị giới hạn theo gói. Nhóm dùng gói Serverless (EMQX v5) ở khu vực châu Á Thái Bình Dương, với hạn mức chi tiêu 0 USD nên chỉ dùng trong phần miễn phí. Hình G.1 cho thấy giới hạn của gói và mức sử dụng thực tế. Theo tính toán của nhóm, 3 phiên kết nối chạy liên tục cả tháng tốn khoảng 129.600 session-minutes (tổng số phút các phiên được duy trì), tức khoảng 13% phần miễn phí.
+
+![Hình G.1: Giới hạn gói EMQX Serverless và mức sử dụng](emqx-usage.png)
+
+AWS EC2 là máy ảo chạy backend Node.js. Nhóm dùng loại `t3.micro` đặt tại Singapore, cùng vùng với broker và cơ sở dữ liệu để giảm độ trễ. Backend chạy dưới systemd, là trình quản lý dịch vụ của Linux, nên tự khởi động lại khi lỗi hoặc khi máy chủ khởi động. Phía trước backend là Caddy, một máy chủ web đóng vai trò reverse proxy. Caddy tự xin và tự gia hạn chứng chỉ HTTPS miễn phí, nên nhóm không phải cấu hình chứng chỉ thủ công. Cổng 3000 của backend không mở ra ngoài, mọi yêu cầu đều đi qua Caddy ở cổng 443. Đánh đổi là chi phí máy chủ chạy liên tục, khoảng 10 USD mỗi tháng theo tính toán của nhóm, và chỉ có một máy ở một vùng. Tính đến lúc viết báo cáo, trang Billing của AWS ghi chi phí thực tế trong tháng là 0,32 USD, gồm EC2, VPC và ổ đĩa đi kèm. Nếu máy hoặc vùng này lỗi thì hệ thống ngừng. Máy `t3.micro` chỉ có 1 GB bộ nhớ nên khi cài gói phải thêm vùng swap.
+
+MongoDB Atlas là dịch vụ cơ sở dữ liệu MongoDB trên đám mây, nhóm dùng gói M0 miễn phí. MongoDB lưu dữ liệu dạng tài liệu JSON, khớp với bản tin MQTT nên ít phải chuyển đổi. Thêm trường mới như mã lệnh cũng không cần sửa cấu trúc bảng. Điểm quan trọng nhất là TTL index (Time To Live): MongoDB tự xóa tài liệu cũ sau một thời gian cấu hình, nhóm dùng 90 ngày cho số đo và 30 ngày cho mẫu độ trễ. Nhờ vậy không cần viết tác vụ dọn dữ liệu. Đánh đổi là gói M0 có giới hạn dung lượng (512 MB) và hiệu năng, cụm chỉ có một vùng, và phải cho phép địa chỉ của máy EC2 truy cập. Với dữ liệu chuỗi thời gian lớn hơn, cơ sở dữ liệu chuyên dụng như InfluxDB hay TimescaleDB sẽ nén và gom theo thời gian hiệu quả hơn. Nhóm không chọn vì khối lượng của đề tài còn nhỏ, khoảng 17 280 bản ghi mỗi ngày.
+
+Hình G.2 cho thấy cụm M0 chạy MongoDB 8.0 dạng bộ bản sao (replica set) 3 nút ở vùng Singapore. Dữ liệu hiện chiếm 1,80 MB trên 512 MB.
+
+![Hình G.2: Cụm MongoDB Atlas M0 và dung lượng đã dùng](atlas-usage.png)
+
+###! G.4 Ca sử dụng
+
+Hệ thống có ba tác nhân. Người dùng (user) xem dữ liệu. Quản trị viên (admin) có mọi quyền của người dùng và thêm quyền thay đổi cấu hình, điều khiển tay. Thiết bị ESP32 là tác nhân phi con người, nó gửi số đo, nhận lệnh và báo trạng thái. Hình G.3 tóm tắt các ca sử dụng.
+
+![Hình G.3: Sơ đồ use case](use-case.png)
+
+Nhóm người dùng có bảy ca sử dụng: đăng ký, đăng nhập, xem số đo thời gian thực, xem lịch sử, xem cấu hình luật, xem độ trễ lệnh và xem trạng thái thiết bị. Các ca xem dữ liệu đều cần đăng nhập. Quản trị viên có thêm hai ca: chỉnh ngưỡng, bật tắt luật, chọn chế độ, và điều khiển quạt, còi bằng tay. Hai ca này bị chặn ở phía server nếu tài khoản không phải admin.
+
+Thiết bị có ba ca. Ca gửi telemetry chạy mỗi 5 giây. Ca nhận lệnh gồm đóng cắt relay rồi gửi ack. Ca báo trạng thái đưa tin online khi kết nối và để broker phát tin offline khi mất kết nối.
+
+###! G.5 Luồng khi mất kết nối
+
+Hình G.4 mô tả điều gì xảy ra khi ESP32 mất mạng. Lúc kết nối, ESP32 đăng ký một LWT (Last Will and Testament, tin di chúc) với nội dung `offline`, QoS 1, cờ retained bật. Ngay sau khi kết nối thành công, ESP32 tự publish `online` lên cùng topic `rack01/status` cũng với retained. Nếu thiết bị mất kết nối mà không báo trước, broker tự phát tin `offline` thay cho thiết bị. Nhờ cờ retained, bất kỳ bên nào đăng ký sau cũng thấy ngay trạng thái mới nhất.
+
+Backend nhận tin trạng thái và lưu thành một sự kiện. Sự kiện trùng với trạng thái liền trước bị bỏ qua. Khi thiết bị nối lại, sự kiện `online` mang thêm trường `offline_duration_ms`, bằng khoảng thời gian từ lúc `offline` đến lúc `online`.
+
+Trong lúc mất kết nối, firmware không đứng chờ. Relay luôn tắt khi khởi động. Wi-Fi được thử lại mỗi 10 giây, MQTT mỗi 5 giây. Nếu mất MQTT quá 30 giây, firmware chuyển sang luật dự phòng tại chỗ, trình bày ở mục rule engine. Khi nối lại, broker gửi lại lệnh retained gần nhất, relay làm theo lệnh đó và ESP32 gửi ack.
+
+![Hình G.4: Luồng khi thiết bị mất kết nối](seq-mat-ket-noi.png)
+
+###! G.6 Lưu trữ và API: chi tiết
+
+Phần lưu trữ. Mẫu được lưu thẳng, không tiền xử lý. Lý do giữ số đo 90 ngày ghi ngay trong mã nguồn: dữ liệu nhập từ tháng 10 phải còn đến buổi bảo vệ. Khi cửa sổ thời gian có hơn 500 bản ghi, backend đếm số bản ghi rồi gom theo khoảng thời gian bằng `aggregate`. Kích thước mỗi khoảng bằng độ dài cửa sổ chia cho 499, làm tròn lên, tính bằng mili giây. Chia cho 499 thay vì 500 vì các khoảng căn theo mốc thời gian chuẩn nên khoảng đầu có thể bị cắt thêm một khoảng. Trạng thái rò nước lấy giá trị lớn nhất, nghĩa là chỉ cần một lần rò trong khoảng thì cả khoảng báo rò. `RuleConfig` được thiết kế là singleton, nghĩa là cả hệ thống chỉ có đúng một document. Trường `singleton` luôn mang giá trị cố định và có chỉ mục duy nhất. Chỉ mục này là partial, chỉ áp dụng cho document có trường đó, để document cũ tạo trước khi có trường này không làm hỏng việc tạo chỉ mục. Backend tạo cấu hình bằng upsert. Nếu hai yêu cầu cùng tạo, bên thua nhận lỗi trùng khóa rồi đọc lại bản đã được tạo. Nhóm vẫn chọn MongoDB thường thay vì cơ sở dữ liệu chuỗi thời gian vì cùng một cơ sở dữ liệu lưu được cả tài khoản và cấu hình. Đây là điểm có thể cải tiến.
+
+Phần API. Bảng G.3 ghi đầy đủ mục đích của chín endpoint ở Bảng 3.6.
+
+Bảng G.3: Danh sách REST API
+
+| HTTP | Đường dẫn | Quyền | Mục đích |
+|---|---|---|---|
+| POST | `/api/register` | không | Đăng ký tài khoản. Vai trò luôn là user, trường `role` gửi lên bị bỏ qua |
+| POST | `/api/login` | không, có giới hạn đăng nhập sai | Đăng nhập, trả token và vai trò |
+| GET | `/api/health` | không | Kiểm tra backend còn chạy |
+| GET | `/api/history` | JWT | Lịch sử số đo, tham số `range` là 1h, 24h hoặc 7d. Không có `range` thì trả 50 bản ghi mới nhất |
+| GET | `/api/rules` | JWT | Đọc cấu hình luật hiện hành |
+| PUT | `/api/rules` | admin | Cập nhật một phần cấu hình luật |
+| POST | `/api/control` | admin | Điều khiển tay quạt và còi, chỉ ở chế độ manual |
+| GET | `/api/metrics/latency` | JWT | Thống kê độ trễ: số mẫu, trung bình, p50, p95, lớn nhất, số lệnh mất |
+| GET | `/api/device/status` | JWT | Trạng thái thiết bị và tối đa 10 sự kiện gần nhất |
+
+Các endpoint ghi kiểm tra đầu vào ở biên. `PUT /api/rules` chỉ nhận ba ngưỡng là số trong khoảng 0 đến 100, bốn cờ boolean và chế độ auto hoặc manual. Trường lạ bị từ chối để lỗi gõ sai tên không bị bỏ qua âm thầm. Ngưỡng quạt phải nhỏ hơn ngưỡng nguy hiểm, kiểm tra sau khi gộp phần cập nhật với cấu hình hiện có. `POST /api/control` chỉ nhận `fan` và `alarm`, mỗi trường đúng một trong hai giá trị ON hoặc OFF. Tham số `range` của lịch sử chỉ nhận chuỗi nằm trong ba giá trị cho phép. Mã 429 tính theo cặp nguồn truy cập và tên đăng nhập. Bộ đếm đăng nhập sai nằm trong bộ nhớ nên mất khi khởi động lại. Chỉ số `lost` của độ trễ là số lệnh chưa có ack sau hơn 10 giây. Các phân vị p50 và p95 là giá trị mà 50 phần trăm và 95 phần trăm số lệnh có độ trễ không vượt quá.
+
+###! G.7 Công cụ, thư viện và cấu trúc mã backend
+
+Bảng G.4 liệt kê công cụ chính và phiên bản.
+
+Bảng G.4: Công cụ và thư viện sử dụng
+
+| Thành phần | Phiên bản | Vai trò |
+|---|---|---|
+| Node.js | 24 LTS trên máy chủ, tối thiểu 20.19 | Chạy backend |
+| Express | 5.2 | REST API và phục vụ file tĩnh của giao diện |
+| Mongoose | 9.11 | Mô hình dữ liệu cho MongoDB |
+| mqtt (mqtt.js) | 5.16 | Backend kết nối EMQX Cloud qua MQTT/TLS |
+| jsonwebtoken, bcryptjs | 9.0, 3.0 | Cấp token JWT và băm mật khẩu |
+| node:test | có sẵn trong Node.js | 123 test tự động, không cần thư viện thêm |
+| Arduino IDE | bản AppImage trên Ubuntu | Biên dịch và nạp firmware cho board ESP32 Dev Module |
+| PubSubClient, ArduinoJson 6, DHT sensor library | PubSubClient từ 2.8 | MQTT, đóng gói JSON, đọc DHT22 |
+
+Cây thư mục của backend như sau.
+
+```
+Backend/
+  server.js       khởi động: Mongo, MQTT, rồi mở cổng
+  app.js          tạo app Express, không kèm DB hay MQTT
+  config/         đọc và kiểm tra biến môi trường, kết nối Mongo
+  controllers/    auth, data, rules, control, metrics, device
+  middlewares/    kiểm tra JWT, quyền admin, giới hạn đăng nhập
+  models/         5 model: User, SensorData, RuleConfig,
+                  LatencySample, DeviceStatusEvent
+  routes/         bảng định tuyến /api
+  services/       mqttService, ruleEngine, controlPublisher,
+                  latencyService, deviceStatus
+  scripts/        createAdmin.js
+  utils/          hàm thuần: kiểm tra dữ liệu, thời gian, thống kê
+  tests/          11 file test (node:test)
+```
+
+Bộ test gồm 11 file (node:test), tổng hợp ở chương 6.
+
+###! G.8 Các đoạn mã then chốt khác
+
+Đoạn thứ hai nằm trong `controlPublisher`. Backend nhận telemetry mỗi 5 giây, nhưng chỉ publish khi lệnh khác lệnh đã gửi gần nhất. Lệnh gửi với QoS 1 và cờ retained để thiết bị nối lại vẫn nhận được lệnh cuối. Nếu publish báo lỗi, hàm trả cache về giá trị cũ để lần sau thử lại. Nhóm thêm điều kiện `lastCmdId`, vì một lỗi đến muộn không được xóa mất lệnh mới hơn (xem Bảng 4.3).
+
+```js
+const commands = { ...DEFAULT_COMMANDS, ...(lastCommands || {}),
+                   ...cmds };
+if (lastCommands && sameCommands(lastCommands, commands))
+  return false;
+const previous = lastCommands;
+lastCommands = commands;
+const payload = buildPayload(commands); // thêm cmd_id, sent_at
+lastCmdId = payload.cmd_id;
+client.publish(CONTROL_TOPIC, JSON.stringify(payload),
+  { qos: 1, retain: true }, (err) => {
+    if (!err) return;
+    if (lastCmdId !== payload.cmd_id) return; // đã có lệnh mới hơn
+    lastCommands = previous; // lỗi thật thì gửi lại lần sau
+  });
+```
+
+Đoạn thứ ba kiểm tra telemetry trước khi lưu. Bản tin sai kiểu hoặc ngoài dải đo của DHT22 bị bỏ, không vào cơ sở dữ liệu và không kích rule engine. Hàm chỉ trả danh sách lỗi, không in lại giá trị thô.
+
+```js
+const checkRange = (value, field, min, max, errors) => {
+  if (!isFiniteNumber(value)) {
+    errors.push(`${field} phai la so huu han`);
+  } else if (value < min || value > max) {
+    errors.push(`${field} ngoai khoang ${min}..${max}`);
+  }
+};
+// ...
+checkRange(payload.temperature, 'temperature', -40, 80, errors);
+checkRange(payload.humidity, 'humidity', 0, 100, errors);
+if (typeof payload.water_leak !== 'boolean') {
+  errors.push('water_leak phai la boolean');
+}
+```
+
+Đoạn thứ tư là phần gom điểm của API lịch sử. Khi một khoảng thời gian có hơn 500 bản ghi, backend gom theo bucket thời gian để biểu đồ không phải vẽ hàng chục nghìn điểm. Nhiệt độ và độ ẩm lấy trung bình. Cờ rò nước lấy giá trị lớn nhất, nghĩa là bucket có ít nhất một lần rò thì coi là có rò. Kích thước bucket bằng `ceil(range / 499)` để kết quả không vượt 500 điểm.
+
+```js
+SensorData.aggregate([
+  { $match: { timestamp: { $gte: since } } },
+  { $group: {
+      _id: { $subtract: [ts, { $mod: [ts, size] }] },
+      temperature: { $avg: '$temperature' },
+      humidity: { $avg: '$humidity' },
+      water_leak: { $max: { $cond: [
+        { $eq: ['$water_leak', true] }, 1, 0] } }
+  } },
+  { $sort: { _id: 1 } }
+])
+```
+
+Đoạn cuối xử lý trạng thái thiết bị. Hàm thuần `buildStatusEvent` bỏ qua trạng thái sai hoặc trùng với sự kiện trước. Khi thiết bị trở lại `online` sau `offline`, hàm tính luôn thời gian mất kết nối. Bản tin trạng thái có thể đến sát nhau, nên hàm ghi `recordStatus` xếp chúng vào một hàng đợi để mỗi lần ghi đọc đúng sự kiện trước nó.
+
+```js
+const buildStatusEvent = (last, rawStatus, at) => {
+  const status = typeof rawStatus === 'string'
+    ? rawStatus.trim() : '';
+  if (!VALID_STATUSES.includes(status)) return null;
+  if (last && last.status === status) return null;
+  let offlineDuration = null;
+  if (status === STATUS_ONLINE && last
+      && last.status === STATUS_OFFLINE) {
+    offlineDuration = Math.max(0,
+      at.getTime() - new Date(last.at).getTime());
+  }
+  return { status, at, offline_duration_ms: offlineDuration };
+};
+```
+
+Phía firmware. Hàm `maintainMqtt` thử kết nối với một tin LWT (Last Will and Testament, tin "di chúc" mà broker tự phát khi thiết bị mất kết nối đột ngột). Tin này có nội dung `offline`, QoS 1 và cờ retained. Khi kết nối thành công, thiết bị publish `online` và đăng ký lại topic điều khiển.
+
+```cpp
+void maintainMqtt(unsigned long now) {
+  if (client.connected()) { lastMqttUpMs = now; return; }
+  if (WiFi.status() != WL_CONNECTED) return;
+  if (now - lastMqttAttempt < MQTT_RETRY_MS) return;
+  lastMqttAttempt = now;
+  if (client.connect("ESP32_Rack01", mqtt_user, mqtt_pass,
+                     topic_status, 1, true, "offline")) {
+    client.publish(topic_status, "online", true);
+    client.subscribe(topic_control); // nhận lại lệnh retained
+    lastMqttUpMs = now;
+  }
+}
+```
+
+Dòng `client.subscribe(topic_control)` có tác dụng lớn. Lệnh điều khiển cuối cùng được lưu retained trên broker, nên ngay sau khi nối lại, ESP32 nhận lệnh đó và đưa relay về đúng trạng thái backend muốn. Sau khi đặt relay, hàm `callback` gọi `sendAck` để gửi lại `cmd_id` trên topic ack. Backend dùng bản tin này để tính độ trễ lệnh.
+
+Khi mất MQTT quá 30 giây, firmware tự quyết định bằng luật dự phòng. Relay bật nếu nhiệt độ vượt 45 °C hoặc có rò nước. Nếu DHT22 đọc lỗi thì chỉ xét rò nước. Relay luôn ở trạng thái tắt khi vừa khởi động, rồi mới nhận lệnh retained.
+
+###! G.9 Triển khai chi tiết
+
+Backend chạy như một dịch vụ systemd. File dịch vụ nạp biến môi trường bằng `EnvironmentFile` và bật `Restart=always`. Nếu backend thoát vì lỗi, chẳng hạn không nối được Atlas lúc khởi động, systemd chạy lại sau 5 giây. Máy khởi động lại cũng tự chạy dịch vụ.
+
+```ini
+[Service]
+User=ubuntu
+WorkingDirectory=<thư-mục-dự-án>
+EnvironmentFile=/etc/rack-monitor/env
+ExecStart=/usr/bin/node Backend/server.js
+Restart=always
+RestartSec=5
+```
+
+Caddy đứng trước backend làm reverse proxy (máy chủ trung gian nhận request rồi chuyển vào Node.js). Caddy tự xin và gia hạn chứng chỉ HTTPS miễn phí. Nhóm không có tên miền riêng, nên dùng một dịch vụ DNS miễn phí trả về địa chỉ IP có sẵn trong tên miền. Cấu hình chỉ cần hai dòng có nghĩa.
+
+```
+<tên-miền> {
+    reverse_proxy localhost:3000
+}
+```
+
+MongoDB Atlas dùng gói M0 miễn phí. Nhóm tạo một tài khoản riêng cho backend với quyền đọc ghi trên một cơ sở dữ liệu, và chỉ cho phép địa chỉ IP của máy EC2 trong danh sách truy cập mạng. Không mở `0.0.0.0/0`.
+
+Tài khoản admin đầu tiên không thể tạo qua `/api/register`, vì API này luôn tạo vai trò `user`. Nhóm tạo admin bằng script `createAdmin.js`, chạy trên máy chủ. Vì máy chủ không có file `.env`, lệnh phải nạp file môi trường của systemd bằng cờ `--env-file`. Tên và mật khẩu admin được đặt ngay trước lệnh nên chỉ tồn tại cho lệnh đó. Script chạy lại nhiều lần vẫn an toàn, vì nó báo `unchanged` khi tài khoản đã đúng.
+
+```
+sudo ADMIN_USERNAME=<tên> ADMIN_PASSWORD='<mật khẩu>' \
+  node --env-file=/etc/rack-monitor/env Backend/scripts/createAdmin.js
+```
+
+Cập nhật mã mới gồm bốn bước: `git pull`, `npm install --omit=dev`, `systemctl restart` rồi xem log bằng `journalctl`. Dữ liệu trong Atlas giữ nguyên. Nhóm chỉ thêm trường mới và không đổi hay xóa trường cũ, để dữ liệu đã thu vẫn đọc được.
+
+###! G.10 Hiệu chuẩn: phương pháp chi tiết
+
+Phương pháp gồm bốn bước:
+
+- Nạp firmware với offset bằng 0. Đặt DHT22 sát nhiệt ẩm kế điện tử chuẩn, tránh gió, nắng và tay người, rồi chờ 15 phút cho ổn định.
+- Ghi 10 cặp số, mỗi phút một cặp, gồm số của thiết bị chuẩn và số của DHT22.
+- Tính độ lệch mỗi lần bằng giá trị chuẩn trừ giá trị DHT22. Lấy trung bình 10 lần, làm tròn 0,1, đó là offset.
+- Điền offset vào firmware và nạp lại. Đo thêm 3 lần để xác nhận độ lệch còn không quá 0,3 °C và 2 %RH.
+
+Nếu chưa có ẩm kế chuẩn, nhóm dùng cách hũ muối cho độ ẩm. Không khí trong hũ kín chứa muối ẩm giữ khoảng 75 %RH ở nhiệt độ phòng. Khi đó `HUM_OFFSET_PCT` bằng 75 trừ số DHT22 đọc được. Với cảm biến nước, module chỉ báo có hoặc không có nước, nên hiệu chuẩn là chỉnh ngưỡng bằng biến trở trên module. Nhóm thử 5 lần khô và ướt rồi ghi số lần đúng.
+
+###! G.11 Lỗi đã gặp: các vấn đề còn lại
+
+Bảng G.5 bổ sung năm vấn đề không nằm ở Bảng 4.3.
+
+Bảng G.5: Vấn đề gặp phải và cách khắc phục (tiếp)
+
+| Vấn đề | Nguyên nhân | Cách khắc phục |
+|---|---|---|
+| Lệnh `npm run create-admin` trên máy chủ báo thiếu biến môi trường | Máy chủ không có file `.env`. Biến nằm trong file của systemd | Chạy `node --env-file=...` với `sudo`. Không dùng `source`, vì `MONGO_URI` chứa ký tự `&` làm cắt dòng lệnh |
+| Sau khi khởi động lại backend, lệnh tay thiếu trường có thể tắt nhầm còi | Cache lệnh trống nên trường thiếu nhận giá trị mặc định OFF | Sau restart, `POST /api/control` phải gửi đủ `fan` và `alarm`, thiếu thì trả 400 |
+| Tự đăng ký trước tên tài khoản quản trị rồi chiếm quyền khi script nâng quyền | Script nâng quyền nhưng giữ mật khẩu cũ của người đăng ký | Khi nâng quyền, script đặt lại mật khẩu theo `ADMIN_PASSWORD` |
+| Body request không phải JSON trả lỗi 500 | Express 5 để `req.body` là `undefined` | Dùng `req.body ?? {}` nên trả 400 |
+| Hai sự kiện online và offline đến sát nhau, một cái bị coi là trùng | Hai handler chạy song song cùng đọc sự kiện trước | Xếp việc ghi vào hàng đợi, ghi lần lượt |
+
+###! G.12 Kiểm thử: chi tiết
+
+Bảng G.6 ghi nội dung kiểm tra của từng nhóm test ở Bảng 6.1.
+
+Bảng G.6: Nội dung kiểm tra của từng nhóm test
+
+| Nhóm chức năng | Kiểm tra gì |
+|---|---|
+| Rule engine | Bốn luật, ngưỡng bằng thì chưa vượt, cờ bật tắt từng luật, chế độ manual, publish QoS 1 retain, không gửi lại lệnh trùng, thử lại khi lỗi, kiểm tra dữ liệu đổi cấu hình |
+| Cấu hình luật | `GET` và `PUT /api/rules`, quyền admin, đổi một phần, chỉ một document cấu hình dù gọi đồng thời |
+| Điều khiển tay | `POST /api/control`: 401, 403, 400, 409 khi đang auto, gộp lệnh còn thiếu, 503 khi MQTT lỗi |
+| Độ trễ lệnh | Phân vị nearest-rank, `cmd_id` và `sent_at`, ghi ack, bỏ qua ack lạ hoặc lặp, đếm lệnh mất, lệnh lỗi đến muộn không xóa lệnh mới hơn |
+| Trạng thái thiết bị | Sự kiện online và offline, tính thời gian mất kết nối, bỏ qua bản tin trùng hoặc sai, ghi tuần tự, `GET /api/device/status` |
+| Xác thực | Đăng ký, đăng nhập, bỏ qua `role` từ client, 429 sau 5 lần sai, tạo và nâng quyền admin không trùng |
+| Giới hạn đăng nhập | Cửa sổ 15 phút, đếm cả request đang chạy song song, giới hạn số khóa lưu trong bộ nhớ, kiểm tra tên và mật khẩu đăng ký |
+| Kiểm tra telemetry | Dải nhiệt độ và độ ẩm, kiểu dữ liệu, `water_leak` phải là boolean, thông báo lỗi không lộ giá trị gốc, chỉ mục TTL 90 ngày |
+| Lịch sử | Tham số `range`, cửa sổ thời gian theo đồng hồ giả, gom điểm khi quá 500 điểm |
+| Cấu hình môi trường | Báo đúng tên biến bị thiếu hoặc rỗng, giá trị mặc định của `PORT` |
+| Ứng dụng | Phục vụ `login.html` và `/api/health` khi không có cơ sở dữ liệu |
+
+Bảng G.7 liệt kê dữ liệu hệ thống tự thu thập trong đợt chạy 7 ngày.
+
+Bảng G.7: Dữ liệu thu thập trong đợt chạy 7 ngày
+
+| Dữ liệu | Collection | Tần suất | Thời gian giữ |
+|---|---|---|---|
+| Nhiệt độ, độ ẩm, rò nước (`SensorData`) | `sensordatas` | 5 giây một bản tin | 90 ngày |
+| Sự kiện online, offline của thiết bị (`DeviceStatusEvent`) | `devicestatusevents` | Khi trạng thái đổi | 30 ngày |
+| Mẫu độ trễ lệnh (`LatencySample`) | `latencysamples` | Khi lệnh đổi | 30 ngày |
+
+###! G.13 Phân quyền trên broker
+
+Hình G.5 là cấu hình phân quyền trên broker sau khi sửa, tên tài khoản đã được thay bằng vai trò. Trên gói Serverless, giao diện vẫn ghi chế độ blacklist vì gói này không có nút chuyển chế độ. Theo tài liệu của EMQX, luật cấm `#` ở mục All Users là cách tạo hành vi whitelist cho gói Serverless.
+
+![Hình G.5: Phân quyền ba tài khoản trên EMQX Cloud theo nguyên tắc quyền tối thiểu](emqx-acl.png)

@@ -1,20 +1,20 @@
 const jwt = require('jsonwebtoken');
-const { SECRET_KEY } = require('../controllers/authController');
+const config = require('../config/env');
+
+const BEARER_PREFIX = 'Bearer ';
 
 const verifyToken = (req, res, next) => {
-    const token = req.header('Authorization');
-    
-    if (!token) {
+    const header = req.header('Authorization');
+
+    if (!header || !header.startsWith(BEARER_PREFIX)) {
         return res.status(401).json({ message: 'Từ chối truy cập. Không có token.' });
     }
 
     try {
-        const tokenWithoutBearer = token.replace('Bearer ', '');
-        const verified = jwt.verify(tokenWithoutBearer, SECRET_KEY);
-        req.user = verified;
+        req.user = jwt.verify(header.slice(BEARER_PREFIX.length), config.JWT_SECRET);
         next();
     } catch (error) {
-        res.status(400).json({ message: 'Token không hợp lệ.' });
+        res.status(401).json({ message: 'Token không hợp lệ.' });
     }
 };
 

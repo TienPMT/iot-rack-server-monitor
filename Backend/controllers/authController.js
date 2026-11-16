@@ -2,12 +2,20 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-const SECRET_KEY = 'iot_rack_monitor_secret_key';
+const config = require('../config/env');
+const { validateRegistration, isNonEmptyString } = require('../utils/credentialValidator');
 
 const register = async (req, res) => {
     try {
-        const { username, password, role } = req.body;
-        
+        // Bỏ qua role từ body: tài khoản tự đăng ký luôn là user
+        // req.body là undefined khi request không phải JSON (Express 5)
+        const { username, password } = req.body ?? {};
+
+        const validationError = validateRegistration({ username, password });
+        if (validationError) {
+            return res.status(400).json({ message: validationError });
+        }
+
         const existingUser = await User.findOne({ username });
         if (existingUser) {
             return res.status(400).json({ message: 'Tài khoản đã tồn tại' });
@@ -19,20 +27,24 @@ const register = async (req, res) => {
         const newUser = new User({
             username,
             password: hashedPassword,
-            role: role || 'user'
+            role: 'user'
         });
 
         await newUser.save();
         res.status(201).json({ message: 'Tạo tài khoản thành công' });
     } catch (error) {
+        console.error('Loi dang ky:', error.message);
         res.status(500).json({ message: 'Lỗi server' });
     }
 };
 
 const login = async (req, res) => {
     try {
-        const { username, password } = req.body;
-        
+        const { username, password } = req.body ?? {};
+        if (!isNonEmptyString(username) || !isNonEmptyString(password)) {
+            return res.status(400).json({ message: 'Sai tài khoản hoặc mật khẩu' });
+        }
+
         const user = await User.findOne({ username });
         if (!user) {
             return res.status(400).json({ message: 'Sai tài khoản hoặc mật khẩu' });
@@ -45,14 +57,15 @@ const login = async (req, res) => {
 
         const token = jwt.sign(
             { userId: user._id, role: user.role },
-            SECRET_KEY,
+            config.JWT_SECRET,
             { expiresIn: '1h' }
         );
 
         res.json({ message: 'Đăng nhập thành công', token, role: user.role });
     } catch (error) {
+        console.error('Loi dang nhap:', error.message);
         res.status(500).json({ message: 'Lỗi server' });
     }
 };
 
-module.exports = { register, login, SECRET_KEY };
+module.exports = { register, login };

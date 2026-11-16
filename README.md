@@ -60,3 +60,83 @@ Khởi chạy máy chủ Backend:
 node Backend/server.js
 \`\`\`
 Sau khi Terminal báo kết nối MongoDB và MQTT thành công, mở file `Frontend/login.html` bằng trình duyệt (hoặc Live Server) để bắt đầu sử dụng.
+
+> Ghi chú (bổ sung): biến broker trong `.env` thực tế là `MQTT_URL` (xem `.env.example`), không phải `MQTT_HOST` như khối ở trên; `dotenv` cũng là thư viện bắt buộc (đã khai báo trong `package.json`, nên chỉ cần `npm install`). Giao diện nên mở qua `http://localhost:3000/login.html` (backend phục vụ file tĩnh), không mở trực tiếp file HTML. Phiên bản Node.js cần **≥ 20.19** (Mongoose 9 yêu cầu `node >=20.19.0`, Express 5 yêu cầu `>= 18`), không phải v16 như dòng ở mục yêu cầu.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    ESP[ESP32 + DHT22 + cảm biến nước] -- "MQTT/TLS rack01/telemetry" --> EMQX[EMQX Cloud]
+    EMQX --> BE[Backend Node.js]
+    BE --> DB[(MongoDB)]
+    BE -- "rack01/control (fan/alarm/power)" --> EMQX
+    EMQX --> ESP
+    EMQX -- "WebSocket TLS (dữ liệu realtime)" --> WEB[Dashboard]
+    WEB -- "REST /api (JWT)" --> BE
+```
+
+Cứ 5 giây ESP32 gửi `{temperature, humidity, water_leak}`; backend lưu vào MongoDB, chạy rule engine rồi gửi lệnh điều khiển về cho ESP32. Trạng thái thiết bị nằm ở topic `rack01/status` (LWT `online`/`offline`).
+
+## Cài đặt tái lập
+
+1. Sao chép cấu hình: `cp .env.example .env`, rồi điền giá trị thật (không commit `.env`).
+2. Cài thư viện: `npm install`.
+3. Chạy MongoDB cục bộ bằng Docker: `docker run -d --name rack-mongo -p 27017:27017 mongo:7` (đặt `MONGO_URI=mongodb://127.0.0.1:27017/rack_server_monitor`).
+4. Chạy kiểm thử: `npm test`.
+5. Chạy backend: `npm start` (cổng theo `PORT`, mặc định 3000).
+6. Mở `http://localhost:3000/login.html`.
+7. Tạo tài khoản admin: `ADMIN_USERNAME=<tên> ADMIN_PASSWORD=<mật khẩu> npm run create-admin`.
+
+## Nạp firmware
+
+1. Mở `esp32/esp32.ino` bằng Arduino IDE, chọn board **ESP32 Dev Module**, tốc độ Serial 115200.
+2. Cài thư viện (Library Manager): PubSubClient 2.8, ArduinoJson 6.x (sketch dùng API v6, không dùng v7), DHT sensor library, Adafruit Unified Sensor.
+3. Điền thông tin Wi-Fi và MQTT broker ngay trong sketch (không đưa thông tin thật lên git). ESP32 chỉ kết nối được Wi-Fi 2.4 GHz.
+4. Rút nguồn 12 V trước khi cắm USB để nạp (xem `docs/huong-dan-phan-cung.md`).
+
+## API
+
+| Method | Đường dẫn | Xác thực | Mục đích |
+|---|---|---|---|
+| POST | `/api/register` | không | Đăng ký tài khoản |
+| POST | `/api/login` | không (có giới hạn số lần thử) | Đăng nhập, nhận JWT |
+| GET | `/api/health` | không | Kiểm tra trạng thái backend |
+| GET | `/api/history` | JWT | Lịch sử cảm biến (lọc theo khoảng thời gian) |
+| GET | `/api/rules` | JWT | Xem ngưỡng của rule engine |
+| PUT | `/api/rules` | JWT + admin | Cập nhật ngưỡng |
+| POST | `/api/control` | JWT + admin | Điều khiển thủ công thiết bị |
+| GET | `/api/metrics/latency` | JWT | Số đo độ trễ |
+| GET | `/api/device/status` | JWT | Trạng thái online/offline của thiết bị |
+
+Đặc tả đầy đủ (body, mã lỗi, bảo mật) nằm ở `docs/api/openapi.json` (OpenAPI 3.0.3), được test `Backend/tests/openapi.test.js` đối chiếu với router. Xem bằng cách import file vào Postman (Import > File) hoặc dán nội dung vào https://editor.swagger.io. Hướng dẫn làm bộ test Postman: `docs/api/HUONG-DAN-POSTMAN.md`.
+
+## Dữ liệu
+
+Bộ dữ liệu cảm biến thu thập thật được mô tả tại [`data/README.md`](data/README.md).
+
+## Clip demo
+
+Link: (cập nhật sau)
+
+## Giấy phép
+
+Mã nguồn của dự án theo giấy phép MIT, xem file [`LICENSE`](LICENSE). Thư viện bên thứ ba chính (giữ giấy phép riêng của từng thư viện):
+
+| Thư viện | Giấy phép |
+|---|---|
+| express, mongoose, mqtt, jsonwebtoken, cors | MIT |
+| bcryptjs | BSD-3-Clause |
+| dotenv | BSD-2-Clause |
+| PubSubClient | MIT |
+| ArduinoJson | MIT |
+| DHT sensor library | MIT |
+| Adafruit Unified Sensor | Apache-2.0 |
+
+## Tài liệu
+
+* [`docs/huong-dan-phan-cung.md`](docs/huong-dan-phan-cung.md): đấu nối phần cứng.
+* [`docs/deploy.md`](docs/deploy.md): deploy backend lên AWS.
+* [`docs/hieu-chuan-cam-bien.md`](docs/hieu-chuan-cam-bien.md): hiệu chuẩn cảm biến.
+* [`docs/fault-tolerance.md`](docs/fault-tolerance.md): chịu lỗi mất mạng.
+* [`docs/latency.md`](docs/latency.md): đo độ trễ.

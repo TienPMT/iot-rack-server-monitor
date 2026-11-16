@@ -1,0 +1,45 @@
+!pragma layout smetana
+skinparam dpi 150
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam monochrome false
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundCorner 6
+skinparam ArrowColor #333333
+skinparam ArrowFontSize 11
+skinparam DefaultTextAlignment center
+skinparam node {
+  BackgroundColor #F2F2F2
+  BorderColor #333333
+}
+skinparam rectangle {
+  BackgroundColor #F2F2F2
+  BorderColor #333333
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F2F2
+  ParticipantBorderColor #333333
+  LifeLineBorderColor #666666
+  GroupBackgroundColor #FFFFFF
+}
+skinparam note {
+  BackgroundColor #FFFFE0
+  BorderColor #666666
+}

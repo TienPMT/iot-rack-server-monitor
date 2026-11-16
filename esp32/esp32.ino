@@ -22,7 +22,7 @@ const char* ssid = "S21 của Phan Minh Tiến";
 const char* password = "12345678";
 
 // Cau hinh EMQX Cloud
-const char* mqtt_server = "lca2a2a6.ala.asia-southeast1.emqxsl.com";
+const char* mqtt_server = "h7ed17af.ala.asia-southeast1.emqxsl.com";
 const int mqtt_port = 8883;
 const char* mqtt_user = "tien";
 const char* mqtt_pass = "123456789";
@@ -35,18 +35,104 @@ const char* topic_control = "rack01/control";
 WiFiClientSecure espClient;
 PubSubClient client(espClient);
 
+const char* topic_ack = "rack01/ack";
+
 unsigned long lastMsgTime = 0;
 const long interval = 5000;
 
-void setup_wifi() {
-  Serial.print("Dang ket noi Wi-Fi...");
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
+// Chiu loi mat mang (U9): moi lan thu lai deu khong chan, dua tren millis()
+const unsigned long WIFI_RETRY_MS = 10000;
+const unsigned long MQTT_RETRY_MS = 5000;
+const unsigned long OFFLINE_FALLBACK_MS = 30000;  // mat MQTT lau hon moc nay thi dung luat tai cho
+const float FALLBACK_FAN_TEMP_C = 45.0;           // trung voi nguong quat mac dinh cua Backend
+const int MQTT_SOCKET_TIMEOUT_S = 5;
+const uint16_t MQTT_BUFFER_BYTES = 256;           // lenh co cmd_id + sent_at ~130 byte
+const size_t ACK_BUFFER_BYTES = 96;
+
+// Hieu chuan DHT22 (docs/hieu-chuan-cam-bien.md): gia tri gui di = gia tri tho + offset.
+// Do song song voi nhiet am ke chuan, lay do lech trung binh (chuan - tho) dien vao day.
+const float TEMP_OFFSET_C = 0.0;
+const float HUM_OFFSET_PCT = 0.0;
+const float HUM_MIN_PCT = 0.0;
+const float HUM_MAX_PCT = 100.0;
+
+unsigned long lastWifiAttempt = 0;
+unsigned long lastMqttAttempt = 0;
+unsigned long lastMqttUpMs = 0;  // lan cuoi MQTT con ket noi (0 = tinh tu luc khoi dong)
+bool fallbackLogged = false;
+
+// Chi loai gia tri khong the co (NaN, do am ngoai 0-100%); nhiet do cao khi test nung nong van giu
+bool isValidReading(float temp, float hum) {
+  return !isnan(temp) && !isnan(hum) && hum >= HUM_MIN_PCT && hum <= HUM_MAX_PCT;
+}
+
+float calibratedTemperature(float rawTemp) {
+  return round((rawTemp + TEMP_OFFSET_C) * 10.0) / 10.0;
+}
+
+float calibratedHumidity(float rawHum) {
+  return round(constrain(rawHum + HUM_OFFSET_PCT, HUM_MIN_PCT, HUM_MAX_PCT) * 10.0) / 10.0;
+}
+
+void setRelay(bool on) {
+  digitalWrite(PIN_RELAY, on ? RELAY_ON : RELAY_OFF);
+}
+
+void sendAck(const char* cmdId) {
+  StaticJsonDocument<ACK_BUFFER_BYTES> ack;
+  ack["cmd_id"] = cmdId;
+  char buf[ACK_BUFFER_BYTES];
+  serializeJson(ack, buf);
+  client.publish(topic_ack, buf);
+}
+
+bool mqttOfflineTooLong(unsigned long now) {
+  return !client.connected() && (now - lastMqttUpMs >= OFFLINE_FALLBACK_MS);
+}
+
+// Luat tai cho khi mat MQTT lau: nong -> quat, ro nuoc -> coi; cung mot relay
+void applyOfflineFallback(float temp, bool leak) {
+  bool needRelay = (temp > FALLBACK_FAN_TEMP_C) || leak;
+  setRelay(needRelay);
+  if (!fallbackLogged) {
+    Serial.println("MAT MQTT lau: dung luat du phong tai cho");
+    fallbackLogged = true;
   }
-  Serial.println("\nDa ket noi Wi-Fi!");
-  espClient.setInsecure();
+  Serial.print("-> Relay du phong: ");
+  Serial.println(needRelay ? "ON" : "OFF");
+}
+
+// Khong chan: chi goi begin/reconnect moi WIFI_RETRY_MS
+void maintainWifi(unsigned long now) {
+  if (WiFi.status() == WL_CONNECTED) return;
+  if (now - lastWifiAttempt < WIFI_RETRY_MS) return;
+  lastWifiAttempt = now;
+  Serial.println("Wi-Fi chua ket noi, thu lai...");
+  WiFi.disconnect();
+  WiFi.begin(ssid, password);
+}
+
+// Khong chan: chi thu ket noi MQTT moi MQTT_RETRY_MS va chi khi da co Wi-Fi
+void maintainMqtt(unsigned long now) {
+  if (client.connected()) {
+    lastMqttUpMs = now;
+    return;
+  }
+  if (WiFi.status() != WL_CONNECTED) return;
+  if (now - lastMqttAttempt < MQTT_RETRY_MS) return;
+  lastMqttAttempt = now;
+
+  Serial.print("Dang ket noi MQTT...");
+  if (client.connect("ESP32_Rack01", mqtt_user, mqtt_pass, topic_status, 1, true, "offline")) {
+    Serial.println("Thanh cong!");
+    client.publish(topic_status, "online", true);
+    client.subscribe(topic_control);  // lenh retained se khoi phuc trang thai relay
+    lastMqttUpMs = now;
+    fallbackLogged = false;
+  } else {
+    Serial.print("That bai, ma loi: ");
+    Serial.println(client.state());
+  }
 }
 
 // Nhan lenh tu Rule Engine tren Backend va dong/cat Relay
@@ -61,36 +147,20 @@ void callback(char* topic, byte* payload, unsigned int length) {
   Serial.println(message);
 
   // Boc tach JSON tu rack01/control: {"fan":"ON","alarm":"OFF","power":"ON"}
-  StaticJsonDocument<200> doc;
+  StaticJsonDocument<384> doc;  // du cho 5 truong + cmd_id (chuoi duoc sao chep)
   DeserializationError error = deserializeJson(doc, message);
   if (!error) {
     const char* fan = doc["fan"];
     const char* alarm = doc["alarm"];
 
     // Bat Relay khi co lenh bat Quat (qua nhiet) hoac bat Coi/Den (ro ri nuoc)
-    if ((fan && strcmp(fan, "ON") == 0) || (alarm && strcmp(alarm, "ON") == 0)) {
-      digitalWrite(PIN_RELAY, RELAY_ON);
-      Serial.println("-> Trang thai Relay: ON (Bat Quat/Den)");
-    } else {
-      digitalWrite(PIN_RELAY, RELAY_OFF);
-      Serial.println("-> Trang thai Relay: OFF (Tat Quat/Den)");
-    }
-  }
-}
+    bool relayOn = (fan && strcmp(fan, "ON") == 0) || (alarm && strcmp(alarm, "ON") == 0);
+    setRelay(relayOn);
+    Serial.println(relayOn ? "-> Trang thai Relay: ON (Bat Quat/Den)" : "-> Trang thai Relay: OFF (Tat Quat/Den)");
 
-void reconnect() {
-  while (!client.connected()) {
-    Serial.print("Dang ket noi MQTT...");
-    if (client.connect("ESP32_Rack01", mqtt_user, mqtt_pass, topic_status, 1, true, "offline")) {
-      Serial.println("Thanh cong!");
-      client.publish(topic_status, "online", true);
-      client.subscribe(topic_control);
-    } else {
-      Serial.print("That bai, ma loi: ");
-      Serial.print(client.state());
-      Serial.println(". Thu lai sau 5 giay...");
-      delay(5000);
-    }
+    // Ack ngay sau khi dat relay (docs/latency.md); lenh cu khong co cmd_id thi khong ack
+    const char* cmdId = doc["cmd_id"];
+    if (cmdId) sendAck(cmdId);
   }
 }
 
@@ -106,18 +176,24 @@ void setup() {
   pinMode(PIN_WATER, INPUT);
   delay(2000);
 
-  setup_wifi();
+  // Khong cho Wi-Fi o day: loop() tu noi lai, cam bien van doc khi mat mang
+  espClient.setInsecure();
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  lastWifiAttempt = millis();
+  client.setBufferSize(MQTT_BUFFER_BYTES);
+  client.setSocketTimeout(MQTT_SOCKET_TIMEOUT_S);
   client.setServer(mqtt_server, mqtt_port);
   client.setCallback(callback);
 }
 
 void loop() {
-  if (!client.connected()) {
-    reconnect();
-  }
+  unsigned long now = millis();
+  maintainWifi(now);
+  maintainMqtt(now);
   client.loop();
 
-  unsigned long now = millis();
+  now = millis();
   if (now - lastMsgTime >= interval) {
     lastMsgTime = now;
 
@@ -125,25 +201,37 @@ void loop() {
     delay(10);
     float temp = dht.readTemperature();
     int waterState = digitalRead(PIN_WATER);
+    bool leak = (waterState == LOW);
 
-    if (isnan(hum) || isnan(temp)) {
-      Serial.println("LOI: Khong doc duoc DHT22! Kiem tra lai day cam.");
+    if (!isValidReading(temp, hum)) {
+      Serial.println("LOI: DHT22 tra ve gia tri khong hop le! Kiem tra lai day cam.");
+      // Van giu luat ro nuoc khi mat MQTT (NAN > nguong luon false nen chi xet leak)
+      if (mqttOfflineTooLong(now)) applyOfflineFallback(NAN, leak);
       return;
     }
 
-    temp = round(temp * 10.0) / 10.0;
-    hum = round(hum * 10.0) / 10.0;
+    temp = calibratedTemperature(temp);
+    hum = calibratedHumidity(hum);
 
     StaticJsonDocument<200> doc;
     doc["temperature"] = temp;
     doc["humidity"] = hum;
-    doc["water_leak"] = (waterState == LOW) ? true : false;
+    doc["water_leak"] = leak;
 
     char jsonBuffer[256];
     serializeJson(doc, jsonBuffer);
 
-    Serial.print("Gui len Cloud: ");
-    Serial.println(jsonBuffer);
-    client.publish(topic_telemetry, jsonBuffer);
+    if (client.connected()) {
+      Serial.print("Gui len Cloud: ");
+      Serial.println(jsonBuffer);
+      client.publish(topic_telemetry, jsonBuffer);
+    } else {
+      Serial.print("OFFLINE, so do: ");
+      Serial.println(jsonBuffer);
+    }
+
+    if (mqttOfflineTooLong(now)) {
+      applyOfflineFallback(temp, leak);
+    }
   }
 }

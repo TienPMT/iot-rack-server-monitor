@@ -1,0 +1,34 @@
+@startuml
+!include common.iuml
+skinparam sequenceMessageAlign center
+participant "ESP32" as E
+participant "EMQX" as B
+participant "Backend" as S
+database "MongoDB" as D
+participant "Trình duyệt" as W
+== Kết nối ==
+E -> B : CONNECT, LWT rack01/status = "offline"\n(QoS 1, retained)
+E -> B : publish rack01/status = "online" (retained)
+B -> S : status "online"
+S -> D : lưu DeviceStatusEvent\n(bỏ qua nếu trùng trạng thái trước)
+== Mất kết nối ==
+E -x B : mất Wi-Fi hoặc MQTT
+B -> S : phát LWT status "offline" (retained)
+S -> D : lưu DeviceStatusEvent offline
+W -> S : GET /api/device/status
+S --> W : {status, since, events}
+note over E
+  Firmware (sau 30 giây mất MQTT):
+  relay ON nếu nhiệt độ > 45 °C hoặc có rò nước,
+  ngược lại relay OFF.
+  Wi-Fi thử lại mỗi 10 s, MQTT mỗi 5 s.
+end note
+== Nối lại ==
+E -> B : CONNECT lại
+B -> E : gửi lại lệnh retained cuối cùng
+E -> E : đặt relay theo lệnh đó
+E -> B : publish rack01/ack {cmd_id}
+E -> B : publish rack01/status = "online" (retained)
+B -> S : status "online"
+S -> D : lưu DeviceStatusEvent online\n(kèm offline_duration_ms)
+@enduml

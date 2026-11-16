@@ -1,0 +1,25 @@
+@startuml
+!include common.iuml
+top to bottom direction
+rectangle "Tủ rack (phần cứng)" as RACK {
+  rectangle "DHT22\nnhiệt độ, độ ẩm\n(GPIO23)" as DHT
+  rectangle "Cảm biến mưa/nước\nngõ DO (GPIO34)" as RAIN
+  rectangle "ESP32" as ESP
+  rectangle "Relay (GPIO26)" as RLY
+  rectangle "Quạt / đèn còi 12 V" as LOAD
+}
+rectangle "EMQX Cloud\nbroker MQTT" as EMQX
+rectangle "AWS EC2\nCaddy (HTTPS)\nBackend Node.js\nrule engine + REST API" as EC2
+database "MongoDB Atlas" as ATLAS
+rectangle "Web dashboard\n(trình duyệt)" as WEB
+
+DHT --> ESP
+RAIN --> ESP
+ESP --> RLY
+RLY --> LOAD
+ESP <--> EMQX : MQTT/TLS 8883
+EC2 <--> EMQX : MQTT/TLS 8883
+EC2 <--> ATLAS : Mongoose
+WEB --> EC2 : HTTPS 443\nđăng nhập, lịch sử, luật, điều khiển
+WEB <-- EMQX : WSS 8084\ntelemetry thời gian thực
+@enduml

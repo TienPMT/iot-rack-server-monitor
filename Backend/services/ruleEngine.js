@@ -1,49 +1,62 @@
 const RuleConfig = require('../models/RuleConfig');
+const { publishControl } = require('./controlPublisher');
 
-const evaluateRules = async (payload, mqttClient) => {
+/**
+ * Hàm thuần: từ số đo và cấu hình trả về lệnh {fan, alarm, power}.
+ * Trả null ở chế độ manual (rule engine không can thiệp). So sánh dùng ">" nên bằng ngưỡng chưa tính là vượt.
+ */
+const decideCommands = (payload, config) => {
+    if (config.mode === 'manual') return null;
+
+    const { temperature, humidity, water_leak: leak } = payload;
+    const isLeak = Boolean(leak);
+
+    const fanOn = config.fan_rule_enabled && temperature > config.fan_temp_threshold;
+    const leakAlarm = config.leak_alarm_enabled && isLeak;
+    const humidityAlarm = config.humidity_alarm_enabled && humidity > config.humidity_alert_threshold;
+    const powerOff = config.critical_power_enabled && isLeak && temperature > config.critical_temp_threshold;
+
+    return {
+        fan: fanOn ? 'ON' : 'OFF',
+        alarm: leakAlarm || humidityAlarm ? 'ON' : 'OFF',
+        power: powerOff ? 'OFF' : 'ON'
+    };
+};
+
+const DUPLICATE_KEY_ERROR = 11000;
+const SINGLETON_FILTER = { singleton: RuleConfig.RULE_CONFIG_SINGLETON };
+
+const findOrCreateRuleConfig = async () => {
+    const existing = await RuleConfig.findOne(SINGLETON_FILTER);
+    if (existing) return existing;
+    // Document tạo trước khi có trường singleton: nhận làm bản chính để giữ ngưỡng đã lưu
+    const adopted = await RuleConfig.findOneAndUpdate(
+        { singleton: { $exists: false } },
+        { $set: SINGLETON_FILTER },
+        { sort: { _id: 1 }, returnDocument: 'after' }
+    );
+    if (adopted) return adopted;
+    return RuleConfig.findOneAndUpdate(SINGLETON_FILTER, {}, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
+};
+
+// Upsert theo unique index nên gọi đồng thời không tạo 2 document; bên thua (E11000) đọc lại bản đã tạo
+const getRuleConfig = async () => {
     try {
-        let config = await RuleConfig.findOne();
-        if (!config) {
-            config = new RuleConfig();
-            await config.save();
-        }
-
-        const { temperature, water_leak } = payload;
-        
-        let fanCommand = 'OFF';
-        let alarmCommand = 'OFF';
-        let systemPower = 'ON';
-
-        // Nhiệt độ vượt ngưỡng cảnh báo -> Bật quạt tản nhiệt
-        if (temperature > config.fan_temp_threshold) {
-            fanCommand = 'ON';
-            console.log(`Phat hien nhiet do cao (${temperature}C). Da ra lenh bat Quat.`);
-        }
-
-        // Có nước rò rỉ -> Bật đèn báo động
-        if (water_leak) {
-            alarmCommand = 'ON';
-            console.log('Phat hien ro ri nuoc. Da ra lenh bat den bao dong.');
-        }
-
-        // Nhiệt độ cực cao và có nước -> Ngắt toàn bộ điện tủ rack
-        if (temperature > config.critical_temp_threshold && water_leak) {
-            systemPower = 'OFF';
-            console.log('NGUY HIEM: Qua nhiet va ngap nuoc! Ra lenh ngat toan bo dien he thong.');
-        }
-
-        // Đóng gói lệnh điều khiển và Publish xuống mạch ESP32
-        const controlPayload = JSON.stringify({
-            fan: fanCommand,
-            alarm: alarmCommand,
-            power: systemPower
-        });
-
-        mqttClient.publish('rack01/control', controlPayload);
-
+        return await findOrCreateRuleConfig();
     } catch (error) {
-        console.error('Loi thuc thi Rule Engine:', error);
+        if (error.code !== DUPLICATE_KEY_ERROR) throw error;
+        return RuleConfig.findOne(SINGLETON_FILTER);
     }
 };
 
-module.exports = { evaluateRules };
+const evaluateRules = async (payload) => {
+    try {
+        const config = await getRuleConfig();
+        const cmds = decideCommands(payload, config);
+        if (cmds) publishControl(cmds, 'auto');
+    } catch (error) {
+        console.error('Loi thuc thi Rule Engine:', error.message);
+    }
+};
+
+module.exports = { evaluateRules, decideCommands, getRuleConfig };

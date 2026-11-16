@@ -1,0 +1,1159 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API giám sát rack server",
+    "version": "1.0.0",
+    "description": "REST API của backend Node.js (Express 5). Tiền tố /api. Thông điệp lỗi do server trả bằng tiếng Việt (một số thông điệp không dấu). Tài liệu được đối chiếu tự động với router bằng Backend/tests/openapi.test.js."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api",
+      "description": "Chạy cục bộ"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Xác thực"
+    },
+    {
+      "name": "Dữ liệu"
+    },
+    {
+      "name": "Luật và điều khiển"
+    },
+    {
+      "name": "Giám sát"
+    }
+  ],
+  "paths": {
+    "/register": {
+      "post": {
+        "tags": [
+          "Xác thực"
+        ],
+        "summary": "Đăng ký tài khoản (vai trò luôn là user)",
+        "description": "Trường role trong body bị bỏ qua, tài khoản tự đăng ký luôn có vai trò user. Không có giới hạn tần suất.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo tài khoản thành công.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                },
+                "example": {
+                  "message": "Tạo tài khoản thành công"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Tên đăng nhập 3 đến 32 ký tự, mật khẩu ít nhất 8 ký tự, hoặc tài khoản đã tồn tại (code trả 400 chứ không phải 409).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Tài khoản đã tồn tại"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lỗi server"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [
+          "Xác thực"
+        ],
+        "summary": "Đăng nhập, nhận JWT và vai trò",
+        "description": "Giới hạn đăng nhập sai: tối đa 5 lần thất bại (400 hoặc 401) trong 15 phút cho mỗi cặp địa chỉ IP và tên đăng nhập, lần thứ 6 trả 429. Đăng nhập thành công xóa bộ đếm. Bộ đếm nằm trong bộ nhớ nên mất khi khởi động lại server.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đăng nhập thành công.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "example": {
+                  "message": "Đăng nhập thành công",
+                  "token": "<jwt>",
+                  "role": "user"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Thiếu trường, sai tài khoản hoặc sai mật khẩu (cùng một thông điệp để không lộ tài khoản có tồn tại).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Sai tài khoản hoặc mật khẩu"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Đăng nhập sai quá nhiều lần.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau."
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây còn lại đến khi lần thử cũ nhất hết hạn khỏi cửa sổ 15 phút.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lỗi server"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Giám sát"
+        ],
+        "summary": "Kiểm tra backend còn chạy",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Backend đang hoạt động.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "OK",
+                  "message": "Backend Node.js đang hoạt động!"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/history": {
+      "get": {
+        "tags": [
+          "Dữ liệu"
+        ],
+        "summary": "Lịch sử số đo cảm biến",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Không có range: trả 50 bản ghi mới nhất, sắp theo thời gian giảm dần, là document MongoDB đầy đủ (có thêm _id và __v). Có range: trả các điểm trong cửa sổ, sắp theo thời gian tăng dần, không có _id. Nếu cửa sổ có hơn 500 bản ghi thì server gom theo bucket và trả tối đa 500 điểm là trung bình (làm tròn 0,1) của temperature, humidity, còn water_leak là true nếu có ít nhất một lần rò trong bucket.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "Khoảng thời gian tính từ hiện tại. Chỉ nhận chuỗi 1h, 24h hoặc 7d, giá trị khác (kể cả mảng/đối tượng như range[]=1h) bị từ chối với 400.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1h",
+                "24h",
+                "7d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mảng điểm đo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SensorReading"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "range không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "range chi nhan 1h, 24h hoac 7d."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Lỗi truy xuất CSDL"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rules": {
+      "get": {
+        "tags": [
+          "Luật và điều khiển"
+        ],
+        "summary": "Đọc cấu hình luật hiện hành",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Cấu hình là một document duy nhất, tự tạo với giá trị mặc định nếu chưa có. Mọi tài khoản đã đăng nhập đều đọc được.",
+        "responses": {
+          "200": {
+            "description": "Cấu hình luật.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lỗi truy xuất cấu hình luật."
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Luật và điều khiển"
+        ],
+        "summary": "Cập nhật một phần cấu hình luật (chỉ admin)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Cần token của tài khoản có vai trò admin. Cập nhật một phần: chỉ các trường gửi lên được đổi, rồi kiểm tra fan_temp_threshold < critical_temp_threshold trên cấu hình đã gộp. Trường lạ bị từ chối với 400. Body phải là object có ít nhất một trường.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleUpdateRequest"
+              },
+              "example": {
+                "fan_temp_threshold": 40,
+                "mode": "manual"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cấu hình sau khi cập nhật.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ, errors liệt kê từng lỗi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "message": "Dữ liệu không hợp lệ.",
+                  "errors": [
+                    "fan_temp_threshold phải nhỏ hơn critical_temp_threshold."
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lỗi cập nhật cấu hình luật."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/control": {
+      "post": {
+        "tags": [
+          "Luật và điều khiển"
+        ],
+        "summary": "Điều khiển tay quạt và còi (chỉ admin, chế độ manual)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Cần token admin. Chỉ nhận fan và alarm, power cố ý không được phép. Từ chối 409 khi cấu hình đang ở mode auto vì rule engine sẽ ghi đè lệnh tay sau mỗi bản tin (khoảng 5 giây). Trường gửi thiếu được gộp với lệnh gần nhất. Sau khi backend khởi động lại và chưa có lệnh nào, phải gửi đủ cả fan và alarm.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlRequest"
+              },
+              "example": {
+                "fan": "ON",
+                "alarm": "OFF"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lệnh đã publish lên MQTT (hoặc không đổi so với lệnh trước thì trả lại cmd_id cũ).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlResponse"
+                },
+                "example": {
+                  "commands": {
+                    "fan": "ON",
+                    "alarm": "OFF",
+                    "power": "ON"
+                  },
+                  "cmd_id": "<id>"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body sai (trường lạ, giá trị khác ON/OFF, body rỗng) hoặc chưa có lệnh nào từ khi khởi động mà thiếu fan hoặc alarm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "message": "Dữ liệu không hợp lệ.",
+                  "errors": [
+                    "Trường không hợp lệ: power"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Đang ở chế độ auto.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Đang ở chế độ tự động. Hãy chuyển sang chế độ thủ công trước khi điều khiển tay."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lỗi gửi lệnh điều khiển."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend chưa kết nối MQTT hoặc publish lỗi. Thông điệp: \"Chưa kết nối MQTT, không gửi được lệnh.\" hoặc \"Không gửi được lệnh tới broker MQTT.\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Chưa kết nối MQTT, không gửi được lệnh."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics/latency": {
+      "get": {
+        "tags": [
+          "Giám sát"
+        ],
+        "summary": "Thống kê độ trễ lệnh điều khiển",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Thống kê trên các lệnh có ack trong khoảng range. Khi không có mẫu nào, count là 0 và avg, p50, p95, max là null. lost là số lệnh chưa có ack sau hơn 10 giây. Đơn vị mili giây.",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "Khoảng thời gian tính từ hiện tại. Chỉ nhận chuỗi 1h, 24h hoặc 7d, giá trị khác (kể cả mảng/đối tượng như range[]=1h) bị từ chối với 400. Mặc định 24h.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1h",
+                "24h",
+                "7d"
+              ],
+              "default": "24h"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thống kê độ trễ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatencyStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "range không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "range chi nhan 1h, 24h hoac 7d."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/device/status": {
+      "get": {
+        "tags": [
+          "Giám sát"
+        ],
+        "summary": "Trạng thái online/offline của thiết bị và 10 sự kiện gần nhất",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Khi chưa có sự kiện nào: status là \"unknown\", since là null, events rỗng.",
+        "responses": {
+          "200": {
+            "description": "Trạng thái thiết bị.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT lấy từ POST /login, chứa userId và role, hết hạn sau 1 giờ. Header: Authorization: Bearer <token>."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": [
+          "message",
+          "errors"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 32,
+            "example": "ten_dang_nhap"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "format": "password",
+            "example": "<mat-khau>"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "example": "ten_dang_nhap"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "format": "password",
+            "example": "<mat-khau>"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "token",
+          "role"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "admin"
+            ]
+          }
+        }
+      },
+      "SensorReading": {
+        "type": "object",
+        "required": [
+          "temperature",
+          "humidity",
+          "water_leak",
+          "timestamp"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string",
+            "description": "Chỉ có khi không truyền range."
+          },
+          "__v": {
+            "type": "integer",
+            "description": "Chỉ có khi không truyền range."
+          },
+          "temperature": {
+            "type": "number"
+          },
+          "humidity": {
+            "type": "number"
+          },
+          "water_leak": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RuleConfig": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "fan_temp_threshold": {
+            "type": "number",
+            "default": 45
+          },
+          "critical_temp_threshold": {
+            "type": "number",
+            "default": 50
+          },
+          "humidity_alert_threshold": {
+            "type": "number",
+            "default": 85
+          },
+          "fan_rule_enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "leak_alarm_enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "humidity_alarm_enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "critical_power_enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "default": "auto"
+          },
+          "singleton": {
+            "type": "string",
+            "example": "main"
+          },
+          "__v": {
+            "type": "integer"
+          }
+        }
+      },
+      "RuleUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Cập nhật một phần. Sau khi gộp, fan_temp_threshold phải nhỏ hơn critical_temp_threshold.",
+        "properties": {
+          "fan_temp_threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "critical_temp_threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "humidity_alert_threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "fan_rule_enabled": {
+            "type": "boolean"
+          },
+          "leak_alarm_enabled": {
+            "type": "boolean"
+          },
+          "humidity_alarm_enabled": {
+            "type": "boolean"
+          },
+          "critical_power_enabled": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          }
+        }
+      },
+      "ControlRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "fan": {
+            "type": "string",
+            "enum": [
+              "ON",
+              "OFF"
+            ]
+          },
+          "alarm": {
+            "type": "string",
+            "enum": [
+              "ON",
+              "OFF"
+            ]
+          }
+        }
+      },
+      "ControlResponse": {
+        "type": "object",
+        "required": [
+          "commands",
+          "cmd_id"
+        ],
+        "properties": {
+          "commands": {
+            "type": "object",
+            "properties": {
+              "fan": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              },
+              "alarm": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              },
+              "power": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ],
+                "description": "Firmware bỏ qua trường này."
+              }
+            }
+          },
+          "cmd_id": {
+            "type": "string"
+          }
+        }
+      },
+      "LatencyStats": {
+        "type": "object",
+        "required": [
+          "range",
+          "count",
+          "avg",
+          "p50",
+          "p95",
+          "max",
+          "lost"
+        ],
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "1h",
+              "24h",
+              "7d"
+            ]
+          },
+          "count": {
+            "type": "integer"
+          },
+          "avg": {
+            "type": "number",
+            "nullable": true
+          },
+          "p50": {
+            "type": "number",
+            "nullable": true
+          },
+          "p95": {
+            "type": "number",
+            "nullable": true
+          },
+          "max": {
+            "type": "number",
+            "nullable": true
+          },
+          "lost": {
+            "type": "integer"
+          }
+        }
+      },
+      "DeviceStatus": {
+        "type": "object",
+        "required": [
+          "status",
+          "since",
+          "events"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline",
+              "unknown"
+            ]
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "events": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "online",
+                    "offline"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "offline_duration_ms": {
+                  "type": "number",
+                  "nullable": true,
+                  "description": "Chỉ có giá trị ở sự kiện online sau một lần offline."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
