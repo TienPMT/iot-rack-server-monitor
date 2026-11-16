@@ -11,7 +11,9 @@ Chỉ dùng thư viện chuẩn. Cú pháp nguồn: xem README.md cùng thư m�
 from __future__ import annotations
 
 import argparse
-import datetime as dt
+import hashlib
+import io
+import json
 import re
 import struct
 import sys
@@ -27,6 +29,13 @@ DIAGRAMS = BAOCAO / "diagrams"
 TEMPLATE = REPO / "CNTT-KLCN175_PhungTheBao_KhoaLuan.docx"
 FULL_OUT = BAOCAO / "IoT_GiamSatTuRackMayChu_BaoCao.docx"
 MEMBER_DIR = BAOCAO / "phan-viec"
+FULL_NAME = FULL_OUT.name
+MEMBER_SUBDIR = MEMBER_DIR.name
+HASH_FILE = BAOCAO / "build" / ".build-hashes.json"
+# Mốc thời gian cố định cho zip và core.xml: build lại không đổi byte.
+FIXED_DATE_TIME = (1980, 1, 1, 0, 0, 0)
+FIXED_ISO_TIME = "1980-01-01T00:00:00Z"
+ZIP_FILE_ATTR = 0o644 << 16
 
 MEMBERS = {"tri": "Trí", "tien": "Tiến", "tuan": "Tuấn", "nam": "Nam"}
 FILE_SUFFIX = {"tien": "Tien", "tuan": "Tuan", "nam": "Nam"}
@@ -699,7 +708,7 @@ def split_top_level(body: str) -> list[str]:
     return items
 
 
-def build(member: str | None, out_path: Path, template: Path) -> list[str]:
+def build(member: str | None, template: Path) -> tuple[bytes, list[str]]:
     files = sorted(SRC.glob("*.md"))
     if not files:
         raise SystemExit(f"không có nguồn trong {SRC}")
@@ -778,14 +787,21 @@ def build(member: str | None, out_path: Path, template: Path) -> list[str]:
         '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
         "<Application>Microsoft Office Word</Application></Properties>").encode("utf-8")
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     order = [n for n in names if n in parts]
-    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as z:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
         for n in order:
-            z.writestr(n, parts[n])
+            write_entry(z, n, parts[n])
         for _, name, src in media.files:
-            z.writestr(name, src.read_bytes())
-    return warns
+            write_entry(z, name, src.read_bytes())
+    return buf.getvalue(), warns
+
+
+def write_entry(z: zipfile.ZipFile, name: str, data: bytes) -> None:
+    info = zipfile.ZipInfo(name, FIXED_DATE_TIME)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = ZIP_FILE_ATTR
+    z.writestr(info, data)
 
 
 def logo_relationship(rels: str, items: list[str]) -> str:
@@ -806,40 +822,95 @@ def apply_line_spacing(styles: str) -> str:
 
 
 def core_props(core: str) -> str:
-    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     core = re.sub(r"<dc:title>.*?</dc:title>",
                   "<dc:title>Hệ thống giám sát và điều khiển môi trường tủ rack máy chủ dựa trên ESP32, MQTT và điện toán đám mây</dc:title>", core, flags=re.S)
     core = re.sub(r"<dc:creator>.*?</dc:creator>", "<dc:creator>Nhóm IoT</dc:creator>", core)
     core = re.sub(r"<cp:lastModifiedBy>.*?</cp:lastModifiedBy>", "<cp:lastModifiedBy>Nhóm IoT</cp:lastModifiedBy>", core)
-    core = re.sub(r"(<dcterms:created[^>]*>).*?(</dcterms:created>)", rf"\g<1>{now}\g<2>", core)
-    core = re.sub(r"(<dcterms:modified[^>]*>).*?(</dcterms:modified>)", rf"\g<1>{now}\g<2>", core)
+    core = re.sub(r"(<dcterms:created[^>]*>).*?(</dcterms:created>)", rf"\g<1>{FIXED_ISO_TIME}\g<2>", core)
+    core = re.sub(r"(<dcterms:modified[^>]*>).*?(</dcterms:modified>)", rf"\g<1>{FIXED_ISO_TIME}\g<2>", core)
     return core
 
 
-def main() -> int:
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def hash_key(path: Path) -> str:
+    return path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else path.as_posix()
+
+
+def load_hashes(hash_file: Path) -> dict[str, str]:
+    if not hash_file.is_file():
+        return {}
+    return json.loads(hash_file.read_text(encoding="utf-8"))
+
+
+def save_hashes(hash_file: Path, hashes: dict[str, str]) -> None:
+    hash_file.parent.mkdir(parents=True, exist_ok=True)
+    hash_file.write_text(json.dumps(hashes, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def is_modified_outside(path: Path, fresh: bytes, hashes: dict[str, str]) -> bool:
+    """File đã có mà khác hash đã ghi (hoặc chưa có hash và khác bản dựng mới)."""
+    if not path.is_file():
+        return False
+    current = sha256(path.read_bytes())
+    return current != hashes.get(hash_key(path), sha256(fresh))
+
+
+def blocked_message(blocked: list[Path]) -> str:
+    names = "\n".join(f"  - {hash_key(p)}" for p in blocked)
+    return (
+        "Dừng: các file sau đã bị sửa ngoài script dựng (hoặc chưa có hash và khác bản dựng mới), "
+        "chưa ghi file nào:\n" + names + "\n"
+        "Cách xử lý: nhập nội dung đã sửa vào nguồn bằng import_member.py rồi dựng lại; "
+        "hoặc chạy lại với --force để ghi đè (mất phần sửa trong file)."
+    )
+
+
+def make_jobs(args: argparse.Namespace) -> list[tuple[str | None, Path]]:
+    full_dir = args.out_dir or BAOCAO
+    member_dir = full_dir / MEMBER_SUBDIR
+    members = [(m, member_dir / f"IoT_BaoCao_{FILE_SUFFIX[m]}.docx") for m in FILE_SUFFIX]
+    if args.all:
+        return [(None, full_dir / FULL_NAME)] + members
+    if args.member:
+        return [(args.member, args.out or member_dir / f"IoT_BaoCao_{FILE_SUFFIX[args.member]}.docx")]
+    return [(None, args.out or full_dir / FULL_NAME)]
+
+
+def run_jobs(jobs: list[tuple[str | None, Path]], template: Path, hash_file: Path, force: bool) -> int:
+    built = [(path, *build(member, template)) for member, path in jobs]
+    hashes = load_hashes(hash_file)
+    blocked = [path for path, data, _ in built if not force and is_modified_outside(path, data, hashes)]
+    if blocked:
+        print(blocked_message(blocked), file=sys.stderr)
+        return 2
+    for path, data, warns in built:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        hashes[hash_key(path)] = sha256(data)
+        print(f"ghi {hash_key(path)}")
+        for w in warns:
+            print(f"  cảnh báo số thứ tự: {w}", file=sys.stderr)
+    save_hashes(hash_file, hashes)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--member", choices=["tien", "tuan", "nam"], help="sinh file khung riêng cho một thành viên")
     ap.add_argument("--all", action="store_true", help="sinh bản tổng và 3 file riêng")
+    ap.add_argument("--force", action="store_true", help="ghi đè cả file đã bị sửa ngoài script, làm mới hash")
     ap.add_argument("--template", type=Path, default=TEMPLATE)
     ap.add_argument("--out", type=Path, help="đường dẫn file ra (mặc định theo cấu trúc docs/bao-cao)")
-    args = ap.parse_args()
+    ap.add_argument("--out-dir", type=Path, help="thư mục gốc thay cho docs/bao-cao (dùng cho test)")
+    ap.add_argument("--hash-file", type=Path, default=HASH_FILE, help="file lưu sha256 các bản đã dựng")
+    args = ap.parse_args(argv)
     if not args.template.is_file():
         print(f"không thấy file mẫu: {args.template}", file=sys.stderr)
         return 1
-    jobs: list[tuple[str | None, Path]] = []
-    if args.all:
-        jobs.append((None, FULL_OUT))
-        jobs += [(m, MEMBER_DIR / f"IoT_BaoCao_{FILE_SUFFIX[m]}.docx") for m in ("tien", "tuan", "nam")]
-    elif args.member:
-        jobs.append((args.member, args.out or MEMBER_DIR / f"IoT_BaoCao_{FILE_SUFFIX[args.member]}.docx"))
-    else:
-        jobs.append((None, args.out or FULL_OUT))
-    for member, path in jobs:
-        warns = build(member, path, args.template)
-        print(f"ghi {path.relative_to(REPO) if path.is_relative_to(REPO) else path}")
-        for w in warns:
-            print(f"  cảnh báo số thứ tự: {w}", file=sys.stderr)
-    return 0
+    return run_jobs(make_jobs(args), args.template, args.hash_file, args.force)
 
 
 if __name__ == "__main__":

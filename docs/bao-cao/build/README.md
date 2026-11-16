@@ -12,6 +12,18 @@ python3 docs/bao-cao/build/build_report.py --all      # cả 4 file
 
 Chỉ dùng thư viện chuẩn của Python 3. Kiểm tra bằng `scripts/office/validate.py` của skill docx (cần `defusedxml`, `lxml`).
 
+## Build ổn định và chốt chống ghi đè
+
+- Build tất định: zip dùng mốc giờ cố định 1980-01-01, thứ tự entry theo file mẫu, nên dựng lại khi nguồn không đổi cho ra file giống từng byte. `core.xml` (created/modified) cũng đặt cố định `1980-01-01T00:00:00Z`, không lấy giờ máy.
+- `docs/bao-cao/build/.build-hashes.json` (commit vào git) lưu sha256 của từng docx sau mỗi lần ghi. Trước khi ghi, nếu một file ra đã có mà khác hash đã lưu (tức bị sửa ngoài script), script dừng, in tên file, không ghi file nào và thoát mã 2. Cách xử lý: nhập phần sửa vào nguồn bằng `import_member.py`, hoặc chạy lại với `--force` để ghi đè và làm mới hash.
+- Chưa có `.build-hashes.json` (hoặc file chưa có hash): file hiện có được coi là sạch nếu giống hệt bản dựng mới, ngược lại bị chặn. Lần đầu với file cũ dựng bằng bản script trước, chạy `--all --force` một lần.
+- Tùy chọn cho test: `--out-dir <thư mục>` thay `docs/bao-cao`, `--hash-file <file>`.
+
+```
+python3 docs/bao-cao/build/build_report.py --all --force
+python3 -m unittest discover -s docs/bao-cao/build/tests   # test, ghi vào thư mục tạm
+```
+
 Sau khi mở bằng Word, nhấn Ctrl+A rồi F9 để cập nhật mục lục, danh mục hình, danh mục bảng và số trang. Bản tổng đặt sẵn `updateFields`, Word sẽ hỏi cập nhật khi mở.
 
 ## Cú pháp nguồn
