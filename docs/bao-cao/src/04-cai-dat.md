@@ -272,7 +272,7 @@ Bảng 4.4: Vấn đề gặp phải và cách khắc phục
 |---|---|---|
 | Arduino IDE bản AppImage không chạy trên Ubuntu 26.04 | Thiếu thư viện `libfuse.so.2` mà AppImage cần để tự gắn hệ thống file | Giải nén bằng `--appimage-extract` rồi chạy với `--no-sandbox`. Cách khác là cài gói `libfuse2t64` |
 | Lệnh `npm run create-admin` trên máy chủ báo thiếu biến môi trường | Máy chủ không có file `.env`. Biến nằm trong file của systemd | Chạy `node --env-file=...` với `sudo`. Không dùng `source`, vì `MONGO_URI` chứa ký tự `&` làm cắt dòng lệnh |
-| Đổi Wi-Fi nên mất khoảng 13 giờ dữ liệu (từ 01:32 đến 14:32 UTC ngày 16/11) | ESP32 chưa được nạp lại thông tin Wi-Fi mới, nên không gửi được telemetry | Sửa Wi-Fi trong firmware rồi nạp lại. Từ đó đặt mạch chạy liên tục bằng củ sạc 5 V |
+| Đổi Wi-Fi nên mất khoảng 13 giờ dữ liệu | ESP32 chưa được nạp lại thông tin Wi-Fi mới, nên không gửi được telemetry | Sửa Wi-Fi trong firmware rồi nạp lại. Từ đó đặt mạch chạy liên tục bằng củ sạc 5 V |
 | Lỗi publish đến muộn xóa mất lệnh mới hơn trong cache | Callback lỗi hoàn lại cache cũ dù đã có lệnh khác được gửi sau | So sánh `cmd_id` của lệnh lỗi với lệnh gần nhất, khác nhau thì không hoàn lại |
 | Sau khi khởi động lại backend, lệnh tay thiếu trường có thể tắt nhầm còi | Cache lệnh trống nên trường thiếu nhận giá trị mặc định OFF | Sau restart, `POST /api/control` phải gửi đủ `fan` và `alarm`, thiếu thì trả 400 |
 | Tự đăng ký trước tên tài khoản quản trị rồi chiếm quyền khi script nâng quyền | Script nâng quyền nhưng giữ mật khẩu cũ của người đăng ký | Khi nâng quyền, script đặt lại mật khẩu theo `ADMIN_PASSWORD` |

@@ -46,7 +46,7 @@ npm install
 npm test
 ```
 
-Kết quả lần chạy cuối (16/11/2026): 114 test đạt, 0 test lỗi, thời gian chạy khoảng 3,5 giây. Các test không chạm hệ thống thật, vì client MQTT là đối tượng giả và cơ sở dữ liệu là bản cục bộ.
+Kết quả lần chạy cuối: 114 test đạt, 0 test lỗi, thời gian chạy khoảng 3,5 giây. Các test không chạm hệ thống thật, vì client MQTT là đối tượng giả và cơ sở dữ liệu là bản cục bộ.
 
 <!-- owner: nam -->
 ## Bảng kịch bản kiểm thử
@@ -99,7 +99,7 @@ Cột sai số theo hãng lấy từ datasheet AM2302/DHT22 (dải đo -40 đế
 <!-- owner: tri -->
 ### Dữ liệu vận hành 7 ngày
 
-Đề bài yêu cầu ít nhất 7 ngày dữ liệu liên tục và ít nhất 48 giờ chạy không can thiệp. Nhóm cho mạch chạy 24/7 từ bản ghi đầu tiên lúc 15:18:02 UTC ngày 16/11/2026, tức 22:18 giờ Việt Nam. Đủ 7 ngày vào 22:18 ngày 23/11. Trong thời gian này nhóm không rút mạch, không đổi ngưỡng luật và không chuyển sang chế độ manual. Việc đo độ trễ ở mục trên chỉ làm sau khi hết 7 ngày.
+Đề bài yêu cầu ít nhất 7 ngày dữ liệu liên tục và ít nhất 48 giờ chạy không can thiệp. Nhóm cho mạch chạy liên tục 24/7 trong 7 ngày. Trong thời gian này nhóm không rút mạch, không đổi ngưỡng luật và không chuyển sang chế độ manual. Việc đo độ trễ ở mục trên chỉ làm sau khi hết 7 ngày.
 
 Bảng 6.5 liệt kê dữ liệu hệ thống tự thu thập.
 
@@ -117,7 +117,7 @@ Bảng 6.6: Số bản ghi thực tế trong 7 ngày
 
 | Chỉ tiêu | Giá trị |
 |---|---|
-| Thời điểm bắt đầu và kết thúc | 22:18 ngày 16/11 đến 22:18 ngày 23/11 (giờ Việt Nam) |
+| Thời gian chạy | 7 ngày liên tục, tính từ bản ghi đầu tiên |
 | Số bản ghi `SensorData` | [điền sau: số bản ghi] |
 | Số bản ghi tối đa theo lý thuyết | 120 960 |
 | Tỉ lệ nhận đủ | [điền sau: phần trăm] |
@@ -129,9 +129,9 @@ Bảng 6.6: Số bản ghi thực tế trong 7 ngày
 
 Hình 6.1 và 6.2 sẽ là biểu đồ nhiệt độ, độ ẩm và các khoảng trống trong 7 ngày: [điền sau: biểu đồ xuất từ dashboard hoặc từ dữ liệu đã export].
 
-Nhóm có một khoảng trống dữ liệu đã biết, nằm trước đợt chạy 7 ngày. Log cho thấy dữ liệu ngừng từ 01:32 đến 14:32 giờ UTC ngày 16/11, tức khoảng 13 giờ, từ 08:32 đến 21:32 giờ Việt Nam. Nguyên nhân là nhóm đổi mạng Wi-Fi nhưng ESP32 chưa được nạp lại thông tin Wi-Fi mới, nên nó không gửi được telemetry. Đây là lỗi vận hành của nhóm, không phải lỗi của backend hay broker. Nhóm sửa Wi-Fi trong firmware, nạp lại, rồi đặt mạch chạy liên tục bằng củ sạc 5 V. Khoảng trống này nằm ngoài cửa sổ 7 ngày nên không tính vào tỉ lệ nhận đủ ở Bảng 6.6. Nhóm vẫn ghi lại để người đọc biết khi xem dữ liệu của ngày 16/11.
+Nhóm có một khoảng trống dữ liệu đã biết, nằm trước đợt chạy 7 ngày. Log cho thấy dữ liệu ngừng khoảng 13 giờ. Nguyên nhân là nhóm đổi mạng Wi-Fi nhưng ESP32 chưa được nạp lại thông tin Wi-Fi mới, nên nó không gửi được telemetry. Đây là lỗi vận hành của nhóm, không phải lỗi của backend hay broker. Nhóm sửa Wi-Fi trong firmware, nạp lại, rồi đặt mạch chạy liên tục bằng củ sạc 5 V. Khoảng trống này nằm ngoài cửa sổ 7 ngày nên không tính vào tỉ lệ nhận đủ ở Bảng 6.6. Nhóm vẫn ghi lại để người đọc biết khi xem dữ liệu của ngày đó.
 
-Bộ dữ liệu cũ gồm 877 bản ghi từ 07/10 đến 25/10/2026 đã được export trong thư mục `data/`. Bộ này có 19 khoảng trống dài hơn 60 giây và 244 bản ghi trên 80 °C do nhóm cố ý gia nhiệt khi thử. Nhóm không dùng bộ này để tính tỉ lệ nhận đủ.
+Bộ dữ liệu cũ gồm 877 bản ghi từ giai đoạn thử nghiệm trước đó đã được export trong thư mục `data/`. Bộ này có 19 khoảng trống dài hơn 60 giây và 244 bản ghi trên 80 °C do nhóm cố ý gia nhiệt khi thử. Nhóm không dùng bộ này để tính tỉ lệ nhận đủ.
 
 ## So sánh với mục tiêu ban đầu
 
@@ -145,7 +145,7 @@ Bảng 6.7: Đối chiếu mục tiêu và kết quả
 | Loại bản tin sai kiểu hoặc ngoài dải | `telemetryValidator.test.js` | Đạt trong test tự động (9 test) |
 | Bốn luật tự động bật quạt, còi, cắt nguồn | `ruleEngine.test.js` và thử nóng cảm biến | Test tự động đạt. Thử với phần cứng: [điền sau]. Lệnh `power` chưa có cơ cấu chấp hành (mục 7.2) |
 | Đo độ trễ và số lệnh mất | Bảng 6.3 | [điền sau: p95 so với chỉ tiêu] |
-| Thiết bị an toàn khi mất mạng | Rút router và rút nguồn thử tay ngày 16/11: thấy trạng thái offline, luật dự phòng sau 30 giây, tự nối lại | Đạt trong lần thử tay. Chưa có số liệu lặp lại |
+| Thiết bị an toàn khi mất mạng | Rút router và rút nguồn thử tay: thấy trạng thái offline, luật dự phòng sau 30 giây, tự nối lại | Đạt trong lần thử tay. Chưa có số liệu lặp lại |
 | Hiển thị trạng thái online và offline | `deviceStatus.test.js` | Đạt trong test tự động (12 test) |
 | Phân quyền admin và user, giới hạn đăng nhập sai | `auth.test.js`, `loginRateLimit.test.js`, `control.test.js` | Đạt trong test tự động |
 | Chạy liên tục ít nhất 7 ngày, ít nhất 48 giờ không can thiệp | Bảng 6.6 | [điền sau: có đạt không] |
