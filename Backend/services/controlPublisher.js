@@ -39,10 +39,12 @@ const createControlPublisher = (getClient, { now = Date.now, newId = crypto.rand
         onSent({ cmd_id: payload.cmd_id, source, sent_at: payload.sent_at });
         client.publish(CONTROL_TOPIC, JSON.stringify(payload), PUBLISH_OPTIONS, (err) => {
             if (!err) return;
+            console.error('Loi publish lenh dieu khien:', err.message);
+            // Lỗi tới muộn sau khi đã có lệnh mới hơn thì không lùi cache (sẽ xoá mất lệnh mới)
+            if (lastCmdId !== payload.cmd_id) return;
             // Gửi lỗi thì quên cache để lần sau thử lại
             lastCommands = previous;
             lastCmdId = previousCmdId;
-            console.error('Loi publish lenh dieu khien:', err.message);
         });
         return true;
     };

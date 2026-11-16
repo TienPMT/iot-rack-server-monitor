@@ -108,7 +108,7 @@ test('POST /control publishes merged commands with source manual in manual mode'
     setControlClient(client);
     await setMode('manual');
 
-    const first = await post(url, 'admin', { fan: 'ON' });
+    const first = await post(url, 'admin', { fan: 'ON', alarm: 'OFF' });
     const firstBody = await first.json();
     const second = await post(url, 'admin', { alarm: 'ON' });
     const secondBody = await second.json();
@@ -121,6 +121,28 @@ test('POST /control publishes merged commands with source manual in manual mode'
     assert.equal(client.published[1].topic, 'rack01/control');
     assert.equal(client.published[1].payload.cmd_id, secondBody.cmd_id);
     assert.equal(client.published[1].payload.fan, 'ON');
+});
+
+test('POST /control requires both fields when nothing was sent since restart', async (t) => {
+    const url = await start(t);
+    const client = fakeClient();
+    setControlClient(client);
+    await setMode('manual');
+
+    const res = await post(url, 'admin', { fan: 'ON' });
+
+    assert.equal(res.status, 400);
+    assert.equal(client.published.length, 0);
+});
+
+test('POST /control returns 503 when the publish fails immediately', async (t) => {
+    const url = await start(t);
+    setControlClient({ publish: (topic, body, opts, cb) => cb(new Error('down')) });
+    await setMode('manual');
+
+    const res = await post(url, 'admin', { fan: 'ON', alarm: 'OFF' });
+
+    assert.equal(res.status, 503);
 });
 
 test('POST /control returns 503 when MQTT is not connected', async (t) => {

@@ -64,6 +64,32 @@ test('publisher still skips identical commands even though cmd_id would differ',
     assert.equal(client.published.length, 1);
 });
 
+test('a late publish error does not roll back a newer command', () => {
+    const callbacks = [];
+    const client = { publish: (topic, body, opts, cb) => callbacks.push(cb) };
+    let n = 0;
+    const { publishControl, getLastSent } = createControlPublisher(() => client, { newId: () => `id-${++n}` });
+
+    publishControl({ fan: 'ON' });
+    publishControl({ alarm: 'ON' });
+    callbacks[0](new Error('timeout'));
+
+    assert.deepEqual(getLastSent(), { commands: { fan: 'ON', alarm: 'ON', power: 'ON' }, cmd_id: 'id-2' });
+});
+
+test('a publish error on the latest command rolls back to the previous one', () => {
+    const callbacks = [];
+    const client = { publish: (topic, body, opts, cb) => callbacks.push(cb) };
+    let n = 0;
+    const { publishControl, getLastSent } = createControlPublisher(() => client, { newId: () => `id-${++n}` });
+
+    publishControl({ fan: 'ON' });
+    publishControl({ alarm: 'ON' });
+    callbacks[1](new Error('timeout'));
+
+    assert.deepEqual(getLastSent(), { commands: { fan: 'ON', alarm: 'OFF', power: 'ON' }, cmd_id: 'id-1' });
+});
+
 // ---- ack ----
 test('recordAck stores latency = ack time - sent_at', async () => {
     await LatencySample.create({ cmd_id: 'a1', source: 'auto', sent_at: 1000 });

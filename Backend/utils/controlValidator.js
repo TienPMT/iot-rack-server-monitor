@@ -30,4 +30,4 @@ const validateControl = (body) => {
     return { errors, value };
 };
 
-module.exports = { validateControl };
+module.exports = { validateControl, CONTROL_FIELDS };
