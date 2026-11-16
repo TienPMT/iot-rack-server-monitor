@@ -261,3 +261,19 @@ Nếu trên server có sửa tay `Frontend/app.js` (user/mật khẩu MQTT của
 | Backend chạy nhưng không có dòng `da ket noi EMQX Cloud!` | MQTT sai user/mật khẩu hoặc URL. Backend không in lỗi MQTT; thử kết nối riêng bằng `node --env-file=... -e` như ở bước 5 |
 | Dữ liệu không đến dù server chạy | ESP32 chưa nạp lại firmware với host và tài khoản EMQX mới. Sửa file `.ino` không đổi firmware trong chip, phải bấm Upload |
 | `EC2 CreateKeyPair ... explicit deny` | Xem bước 3 (import key hoặc user data) |
+
+## Phân quyền broker (EMQX Cloud, đã áp dụng)
+
+Mỗi thành phần dùng một tài khoản MQTT riêng, chỉ có quyền nó cần (Access Control → Authorization → Username):
+
+| Tài khoản của | Publish | Subscribe |
+|---|---|---|
+| ESP32 | `rack01/telemetry`, `rack01/ack`, `rack01/status` | `rack01/control` |
+| Backend (`MQTT_USER` trong `/etc/rack-monitor/env`) | `rack01/control` | `rack01/telemetry`, `rack01/ack`, `rack01/status` |
+| Dashboard (trình duyệt) | (cấm `rack01/#`) | `rack01/telemetry` |
+
+- Tab All Users có luật `#`, Publish & Subscribe, Deny: xét sau cùng nên mọi thao tác không được cho phép đều bị chặn. Gói Serverless không có nút chuyển whitelist nên giao diện vẫn ghi "Blacklist mode", đây là cách EMQX hướng dẫn cho Serverless.
+- Thêm topic mới vào code thì phải thêm luật cho đúng tài khoản, nếu không bản tin bị chặn mà không báo lỗi rõ.
+- `Connection refused: Not authorized` khi backend khởi động là sai username/mật khẩu hoặc tài khoản chưa có ở Authentication (không phải lỗi luật topic). Sửa env rồi `sudo systemctl restart rack-monitor`.
+- Chạy backend trên laptop cũng phải dùng tài khoản backend trong `.env`, tài khoản ESP32 không subscribe được telemetry.
+

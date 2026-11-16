@@ -21,8 +21,7 @@ Nhóm liệt kê các hạn chế đã biết, mỗi hạn chế đều kiểm t
 - Một relay cho cả quạt và còi. Relay đóng khi `fan` hoặc `alarm` là ON, nên không tắt riêng được từng tải và không biết tải nào đang chạy.
 - Lệnh `power` chưa có tác dụng. Firmware chỉ đọc `fan` và `alarm`. Luật cắt nguồn (luật 4) vẫn tạo lệnh, nhưng không có cơ cấu chấp hành. API điều khiển tay cố ý không nhận `power`.
 - Firmware không kiểm tra chứng chỉ của broker. Mã gọi `setInsecure()`, nên kết nối có mã hóa nhưng không xác thực broker, và kẻ đứng giữa mạng có thể giả broker.
-- Dashboard nối thẳng broker qua WSS. Thông tin kết nối nằm trong mã chạy trên trình duyệt, nên ai mở công cụ nhà phát triển cũng thấy. Dữ liệu realtime cũng không đi qua kiểm soát JWT của backend. Ban đầu broker ở chế độ blacklist, tức là mọi thao tác không bị cấm rõ ràng đều được phép, nên ai lấy được thông tin này có thể publish vào `rack01/control`. Nhóm đã cấm tài khoản dashboard publish vào `rack01/#` và thêm luật cấm mọi topic cho tất cả tài khoản, xét sau cùng (Hình 7.1). Nhờ vậy broker hoạt động như chế độ whitelist: tài khoản dashboard chỉ còn quyền đọc telemetry. Phần còn lại của hạn chế này là ai mở mã trình duyệt vẫn đọc được số liệu realtime.
-- Backend và ESP32 dùng chung một tài khoản broker có toàn quyền trên `rack01/#`. Nếu mã nguồn firmware bị lộ, kẻ tấn công có thể giả lệnh điều khiển.
+- Dashboard nối thẳng broker qua WSS. Thông tin kết nối nằm trong mã chạy trên trình duyệt, nên ai mở công cụ nhà phát triển cũng thấy. Dữ liệu realtime cũng không đi qua kiểm soát JWT của backend. Ban đầu broker ở chế độ blacklist, tức là mọi thao tác không bị cấm rõ ràng đều được phép, nên ai lấy được thông tin này có thể publish vào `rack01/control`. Nhóm đã sửa theo nguyên tắc quyền tối thiểu (Hình 7.1). Mỗi thành phần có một tài khoản riêng: dashboard chỉ đọc telemetry, ESP32 chỉ gửi telemetry, ack, status và nhận lệnh, backend làm chiều ngược lại. Một luật cấm mọi topic cho tất cả tài khoản được xét sau cùng, nên broker hoạt động như chế độ whitelist. Phần còn lại của hạn chế này là ai mở mã trình duyệt vẫn đọc được số liệu realtime.
 - Giới hạn đăng nhập nằm trong bộ nhớ. Khi backend chạy lại, bộ đếm mất. Nếu chạy nhiều tiến trình, các tiến trình không dùng chung bộ đếm.
 - Không thu hồi được token. JWT hết hạn sau 1 giờ và không có danh sách thu hồi.
 - Một tiến trình, một máy. Backend, rule engine và API chạy chung một tiến trình trên một máy EC2, nên đó là một điểm lỗi.
@@ -35,7 +34,7 @@ Nhóm liệt kê các hạn chế đã biết, mỗi hạn chế đều kiểm t
 
 Hình 7.1 là cấu hình phân quyền trên broker sau khi sửa, tên tài khoản đã được thay bằng vai trò. Trên gói Serverless, giao diện vẫn ghi chế độ blacklist vì gói này không có nút chuyển chế độ. Theo tài liệu của EMQX, luật cấm `#` ở mục All Users là cách tạo hành vi whitelist cho gói Serverless.
 
-![Hình 7.1: Phân quyền tài khoản trên EMQX Cloud sau khi chuyển sang hành vi whitelist](emqx-acl.png)
+![Hình 7.1: Phân quyền ba tài khoản trên EMQX Cloud theo nguyên tắc quyền tối thiểu](emqx-acl.png)
 
 ## Hướng phát triển
 
@@ -43,7 +42,6 @@ Các hướng dưới đây xếp theo mức ưu tiên của nhóm.
 
 - Dùng hai relay hoặc relay hai kênh để điều khiển quạt và còi riêng. Khi đó nối `power` với một relay cắt nguồn thật, hoặc bỏ lệnh này khỏi hợp đồng MQTT.
 - Nạp chứng chỉ CA của broker vào firmware để thay `setInsecure()`. Đồng thời bỏ tài khoản broker khỏi mã trình duyệt bằng cách cho dashboard nhận số đo qua backend, hoặc cấp token ngắn hạn cho mỗi phiên đăng nhập.
-- Tách backend ra một tài khoản broker riêng và cấp quyền tối thiểu: ESP32 chỉ publish telemetry, ack, status và subscribe control. Backend làm chiều ngược lại.
 - Chuyển bộ đếm đăng nhập sang kho dùng chung như Redis, và thêm danh sách thu hồi token. Hai việc này cần thiết khi chạy nhiều tiến trình.
 - Thêm trường định danh thiết bị vào `SensorData` và topic dạng `rack/<id>/telemetry` để quản lý nhiều tủ.
 - Dùng time-series collection của MongoDB hoặc một cơ sở dữ liệu chuỗi thời gian như InfluxDB. Gom điểm hiện đang làm bằng `aggregate` thường.
