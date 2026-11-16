@@ -46,7 +46,7 @@ npm install
 npm test
 ```
 
-Kết quả lần chạy cuối: [điền sau: số test đạt, số test lỗi, thời gian chạy]. Các test không chạm hệ thống thật, vì client MQTT là đối tượng giả và cơ sở dữ liệu là bản cục bộ.
+Kết quả lần chạy cuối (16/11/2026): 114 test đạt, 0 test lỗi, thời gian chạy khoảng 3,5 giây. Các test không chạm hệ thống thật, vì client MQTT là đối tượng giả và cơ sở dữ liệu là bản cục bộ.
 
 <!-- owner: nam -->
 ## Bảng kịch bản kiểm thử
