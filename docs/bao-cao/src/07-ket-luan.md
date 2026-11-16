@@ -26,7 +26,7 @@ Nhóm liệt kê các hạn chế đã biết, mỗi hạn chế đều kiểm t
 - Không thu hồi được token. JWT hết hạn sau 1 giờ và không có danh sách thu hồi.
 - Một tiến trình, một máy. Backend, rule engine và API chạy chung một tiến trình trên một máy EC2, nên đó là một điểm lỗi.
 - Một thiết bị cố định. Topic dùng tên `rack01`, và `SensorData` không có trường định danh thiết bị, nên chưa mở rộng được nhiều tủ.
-- Gói miễn phí. EMQX Cloud và MongoDB Atlas M0 đều dùng gói miễn phí, có giới hạn về dung lượng và hiệu năng: [điền sau: giới hạn cụ thể của hai gói].
+- Gói miễn phí. EMQX Cloud và MongoDB Atlas M0 đều dùng gói miễn phí, có giới hạn về dung lượng và hiệu năng. EMQX Serverless cho tối đa 1.000 phiên kết nối đồng thời và 1.000 bản tin mỗi giây, hạn mức chi tiêu 0 USD nên vượt phần miễn phí thì dịch vụ ngừng. Atlas M0 giới hạn dung lượng ở mức [điền sau: dung lượng tối đa của gói M0].
 - Ngưỡng dự phòng cứng trong firmware. Luật dự phòng dùng 45 °C. Nếu admin đổi ngưỡng quạt trên server, hai nơi lệch nhau cho đến khi nạp lại firmware.
 - Độ chính xác của DHT22. Sai số theo hãng khoảng ±0,5 °C với nhiệt độ và ±2 đến 5 %RH với độ ẩm. Giá trị trên 80 °C nằm ngoài dải đo nên backend loại bỏ.
 - Telemetry và ack dùng QoS 0. Bản tin có thể mất, và nhóm không có cơ chế gửi lại ở tầng ứng dụng.

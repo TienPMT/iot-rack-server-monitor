@@ -77,7 +77,9 @@ Hình 2.1 cho thấy các nền tảng nhóm dùng và cách chúng nối với 
 
 ![Hình 2.1: Sơ đồ triển khai các nền tảng của hệ thống](trien-khai.png)
 
-EMQX Cloud là broker MQTT được vận hành sẵn. Nhóm chọn dịch vụ này thay vì tự dựng broker vì không phải cài đặt, vá lỗi hay tự cấp chứng chỉ TLS, và có sẵn cổng WSS cho trình duyệt. Đánh đổi là phụ thuộc vào nhà cung cấp và bị giới hạn theo gói. Nhóm dùng gói miễn phí nên giới hạn về số kết nối và lưu lượng cụ thể là [điền sau: thông số gói EMQX đang dùng]. Với một thiết bị và vài trình duyệt, mức này đủ dùng.
+EMQX Cloud là broker MQTT được vận hành sẵn. Nhóm chọn dịch vụ này thay vì tự dựng broker vì không phải cài đặt, vá lỗi hay tự cấp chứng chỉ TLS, và có sẵn cổng WSS cho trình duyệt. Đánh đổi là phụ thuộc vào nhà cung cấp và bị giới hạn theo gói. Nhóm dùng gói Serverless (EMQX v5) ở khu vực châu Á Thái Bình Dương, với hạn mức chi tiêu 0 USD nên chỉ dùng trong phần miễn phí. Hình 2.2 cho thấy giới hạn của gói và mức sử dụng ngày 16/11/2026. Theo tính toán của nhóm, 3 phiên kết nối chạy liên tục cả tháng tốn khoảng 129.600 session-minutes (tổng số phút các phiên được duy trì), tức khoảng 13% phần miễn phí.
+
+![Hình 2.2: Giới hạn gói EMQX Serverless và mức sử dụng ngày 16/11/2026](emqx-usage.png)
 
 AWS EC2 là máy chủ ảo chạy backend Node.js. Nhóm dùng loại `t3.micro` đặt tại Singapore, cùng vùng với broker và cơ sở dữ liệu để giảm độ trễ. Backend chạy dưới systemd, là trình quản lý dịch vụ của Linux, nên tự khởi động lại khi lỗi hoặc khi máy chủ khởi động. Phía trước backend là Caddy, một máy chủ web đóng vai trò reverse proxy. Caddy tự xin và tự gia hạn chứng chỉ HTTPS miễn phí, nên nhóm không phải cấu hình chứng chỉ thủ công. Cổng 3000 của backend không mở ra ngoài, mọi yêu cầu đều đi qua Caddy ở cổng 443. Đánh đổi là chi phí máy chủ chạy liên tục, khoảng 10 USD mỗi tháng theo tính toán của nhóm, và chỉ có một máy ở một vùng. Nếu máy hoặc vùng này lỗi thì hệ thống ngừng. Máy `t3.micro` chỉ có 1 GB bộ nhớ nên khi cài gói phải thêm vùng swap.
 
