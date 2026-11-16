@@ -231,6 +231,12 @@ cd iot-rack-server-monitor && git pull && npm install --omit=dev
 sudo systemctl restart rack-monitor && journalctl -u rack-monitor -n 30
 ```
 
+Tạo tài khoản admin (chỉ làm một lần; trên server không có `.env` nên phải nạp file env của systemd, `npm run create-admin` sẽ báo thiếu biến):
+
+```bash
+sudo ADMIN_USERNAME=<tên> ADMIN_PASSWORD='<mật khẩu ≥ 8 ký tự>' node --env-file=/etc/rack-monitor/env Backend/scripts/createAdmin.js
+```
+
 Dữ liệu trong Atlas giữ nguyên khi cập nhật code. Chỉ **thêm** trường mới, không đổi hay xoá trường cũ, để dữ liệu 7 ngày vẫn đọc được.
 
 Nếu trên server có sửa tay `Frontend/app.js` (user/mật khẩu MQTT của frontend), `git pull` sẽ báo xung đột. Dùng `git stash && git pull && git stash pop`.
