@@ -137,7 +137,7 @@ sudo chmod 600 /etc/rack-monitor/env && sudo chown root:root /etc/rack-monitor/e
 **Lỗi hay gặp ở bước này:**
 - Các `<...>` trong mẫu chỉ là chỗ trống: **không giữ dấu `<` `>`** (ví dụ `JWT_SECRET=<abc>` sai, đúng là `JWT_SECRET=abc`).
 - `MONGO_URI` chứa `&`, nên **đừng nạp file bằng `source` / `. file` trong bash** (dấu `&` cắt dòng lệnh và biến không được gán). systemd đọc file này bình thường. Để chạy script một lần với file env, dùng `sudo node --env-file=/etc/rack-monitor/env ...`.
-- Backend không in lỗi MQTT. Nếu log không có dòng `Backend Node.js da ket noi EMQX Cloud!` thì MQTT chưa kết nối: kiểm tra `MQTT_URL` (`mqtts://<host>:8883`), user và mật khẩu `rack_device`.
+- Backend không in lỗi MQTT. Nếu log không có dòng `Backend Node.js da ket noi EMQX Cloud!` thì MQTT chưa kết nối: kiểm tra `MQTT_URL` (`mqtts://<host>:8883`), user và mật khẩu của tài khoản broker dành cho backend (xem mục "Phân quyền broker" cuối file).
 - Secret đã lỡ dán vào chat hay commit thì tạo lại bằng `openssl rand -hex 32`.
 
 ## 6. Chạy backend như một dịch vụ (tự chạy lại khi lỗi hoặc khởi động lại máy)
