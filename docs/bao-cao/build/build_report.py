@@ -51,6 +51,7 @@ TOP_LEVEL_TEMPLATE_FRONT_SECT = 137  # đoạn chứa sectPr hết phần front 
 COVER_RANGE = range(0, 42)  # hai trang bìa của mẫu (bìa chính + bìa phụ)
 COVER_COPY_OFFSET = 21
 MEMBER_NUM_BASE = 100
+INSTRUCTION_TITLE_PREFIX = "Hướng dẫn viết phần của"
 
 NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 NS_PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
@@ -600,7 +601,7 @@ def sign_xml(d: dict[str, object]) -> str:
 def instruction_xml(ids: Ids, member: str) -> str:
     name = MEMBERS[member]
     ph = f"[{name} viết]"
-    h = Block("heading", level=0, text=f"Hướng dẫn viết phần của {name}", toc_id=0)
+    h = Block("heading", level=0, text=f"{INSTRUCTION_TITLE_PREFIX} {name}", toc_id=0)
     parts = [para("Tieudekhongso", inline(h.text))]
     parts.append(para("Noidung", inline(
         "Đây là file khung riêng cho phần của bạn trong báo cáo bài tập lớn môn Internet of Things. "
