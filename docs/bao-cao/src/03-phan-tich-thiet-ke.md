@@ -175,6 +175,8 @@ Bảng 3.6: Danh sách REST API
 | GET | `/api/metrics/latency` | JWT | Thống kê độ trễ: số mẫu, trung bình, p50, p95, lớn nhất, số lệnh mất |
 | GET | `/api/device/status` | JWT | Trạng thái thiết bị và tối đa 10 sự kiện gần nhất |
 
+Đặc tả đầy đủ của chín endpoint nằm ở `docs/api/openapi.json` theo chuẩn OpenAPI 3 và được một test tự động đối chiếu với các route của backend.
+
 Các endpoint ghi kiểm tra đầu vào ở biên. `PUT /api/rules` chỉ nhận ba ngưỡng là số trong khoảng 0 đến 100, bốn cờ boolean và chế độ auto hoặc manual. Trường lạ bị từ chối để lỗi gõ sai tên không bị bỏ qua âm thầm. Ngưỡng quạt phải nhỏ hơn ngưỡng nguy hiểm, kiểm tra sau khi gộp phần cập nhật với cấu hình hiện có. `POST /api/control` chỉ nhận `fan` và `alarm`, mỗi trường đúng một trong hai giá trị ON hoặc OFF. Tham số `range` của lịch sử chỉ nhận chuỗi nằm trong ba giá trị cho phép.
 
 Mã lỗi theo quy ước thông thường. Mã 400 báo dữ liệu sai, 401 báo thiếu hoặc sai token, 403 báo không đủ quyền. Mã 409 báo điều khiển tay lúc đang ở chế độ auto. Mã 429 báo đăng nhập sai quá 5 lần trong 15 phút, tính theo cặp nguồn truy cập và tên đăng nhập. Mã 503 báo backend chưa kết nối được MQTT. Bộ đếm đăng nhập sai nằm trong bộ nhớ nên mất khi khởi động lại.

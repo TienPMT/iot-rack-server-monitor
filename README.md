@@ -109,6 +109,8 @@ Cứ 5 giây ESP32 gửi `{temperature, humidity, water_leak}`; backend lưu và
 | GET | `/api/metrics/latency` | JWT | Số đo độ trễ |
 | GET | `/api/device/status` | JWT | Trạng thái online/offline của thiết bị |
 
+Đặc tả đầy đủ (body, mã lỗi, bảo mật) nằm ở `docs/api/openapi.json` (OpenAPI 3.0.3), được test `Backend/tests/openapi.test.js` đối chiếu với router. Xem bằng cách import file vào Postman (Import > File) hoặc dán nội dung vào https://editor.swagger.io. Hướng dẫn làm bộ test Postman: `docs/api/HUONG-DAN-POSTMAN.md`.
+
 ## Dữ liệu
 
 Bộ dữ liệu cảm biến thu thập thật được mô tả tại [`data/README.md`](data/README.md).
