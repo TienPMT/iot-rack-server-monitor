@@ -16,6 +16,7 @@ const sameCommands = (a, b) => COMMAND_KEYS.every((key) => a[key] === b[key]);
  */
 const createControlPublisher = (getClient, { now = Date.now, newId = crypto.randomUUID, onSent = () => {} } = {}) => {
     let lastCommands = null;
+    let lastCmdId = null;
 
     // cmd_id, sent_at chỉ nằm trong payload gửi đi, không nằm trong lastCommands nên không ảnh hưởng so sánh cache.
     const buildPayload = (commands) => ({ ...commands, cmd_id: newId(), sent_at: now() });
@@ -31,21 +32,27 @@ const createControlPublisher = (getClient, { now = Date.now, newId = crypto.rand
         if (lastCommands && sameCommands(lastCommands, commands)) return false;
 
         const previous = lastCommands;
+        const previousCmdId = lastCmdId;
         lastCommands = commands;
         const payload = buildPayload(commands);
+        lastCmdId = payload.cmd_id;
         onSent({ cmd_id: payload.cmd_id, source, sent_at: payload.sent_at });
         client.publish(CONTROL_TOPIC, JSON.stringify(payload), PUBLISH_OPTIONS, (err) => {
             if (!err) return;
             // Gửi lỗi thì quên cache để lần sau thử lại
             lastCommands = previous;
+            lastCmdId = previousCmdId;
             console.error('Loi publish lenh dieu khien:', err.message);
         });
         return true;
     };
 
-    const resetCache = () => { lastCommands = null; };
+    const resetCache = () => { lastCommands = null; lastCmdId = null; };
+    const isReady = () => Boolean(getClient());
+    // Bản sao lệnh + cmd_id đã gửi gần nhất (null nếu chưa gửi) để controller không đụng vào biến nội bộ.
+    const getLastSent = () => (lastCommands ? { commands: { ...lastCommands }, cmd_id: lastCmdId } : null);
 
-    return { publishControl, resetCache };
+    return { publishControl, resetCache, isReady, getLastSent };
 };
 
 let mqttClient = null;
@@ -57,6 +64,9 @@ module.exports = {
     createControlPublisher,
     setControlClient,
     publishControl: defaultPublisher.publishControl,
+    resetControlCache: defaultPublisher.resetCache,
+    isControlReady: defaultPublisher.isReady,
+    getLastSent: defaultPublisher.getLastSent,
     CONTROL_TOPIC,
     PUBLISH_OPTIONS
 };
