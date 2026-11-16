@@ -72,7 +72,6 @@ Nhóm cũng xin cảm ơn Khoa Công nghệ thông tin, Trường Đại học C
 | TCP | Transmission Control Protocol | Giao thức điều khiển truyền |
 | TLS | Transport Layer Security | Bảo mật tầng truyền tải |
 | TTL | Time To Live | Thời gian tồn tại của dữ liệu |
-| UTC | Coordinated Universal Time | Giờ phối hợp quốc tế |
 | UUID | Universally Unique Identifier | Mã định danh duy nhất toàn cục |
 | WSS | WebSocket Secure | WebSocket có mã hóa TLS |
 

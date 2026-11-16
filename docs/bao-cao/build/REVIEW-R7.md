@@ -38,3 +38,32 @@ Phần thân khoảng 45 trang. Phần Trí viết khoảng 41 trang, gồm các
 4. Chương 5 hiện chỉ là khung một trang của Nam.
 5. Khối cấu hình systemd ở mục 4.5 có `WorkingDirectory=/home/ubuntu/...`. Đây là đường dẫn thông thường, không nhạy cảm, nhưng có thể thay bằng `<thư mục dự án>` nếu muốn kín hơn.
 6. Mở file bằng Word, Ctrl+A rồi F9 để cập nhật mục lục và danh mục. Số trang trong PDF render bằng LibreOffice có thể lệch vài trang so với Word.
+
+## R12: cắt thân báo cáo cho khớp 25–40 trang
+
+Đo bằng LibreOffice, tính từ trang "CHƯƠNG 1" đến trang trước "PHỤ LỤC" (phần trước chương, gồm mục lục, không tính).
+
+| Chương | Trước (trang) | Sau (trang) |
+|---|---|---|
+| 1 (Tiến) | 1 | 1 |
+| 2 | 8 | 5 |
+| 3 | 13 | 9 |
+| 4 | 10 | 5 |
+| 5 (Nam) | 1 | 1 |
+| 6 | 8 | 5 |
+| 7 | 6 | 4 |
+| **Thân** | **47** | **30** |
+| Phụ lục | 2 | 18 |
+
+Dự trù Tiến, Tuấn, Nam thêm khoảng 8 đến 10 trang thì thân còn khoảng 38 đến 40, nên nếu vượt thì cắt tiếp phụ lục G chứ không cắt thêm số liệu.
+
+Chuyển sang "Phụ lục G: Chi tiết kỹ thuật" (G.1 đến G.13), số liệu và câu chữ giữ nguyên:
+
+- Chương 2: bảng ánh xạ các lớp IoT (Bảng G.1), bảng so sánh MQTT và HTTP (G.2), chi tiết EMQX, EC2, Atlas kèm Hình G.1 và G.2 (G.3). Thân giữ Bảng 2.1 (QoS), Hình 2.1, Bảng 2.2 và đoạn ngắn cho mỗi nền tảng.
+- Chương 3: sơ đồ use case và mô tả (G.4), sơ đồ và mô tả luồng mất kết nối (G.5), chi tiết lưu trữ (công thức gom điểm, singleton), bảng API đầy đủ (Bảng G.3), quy tắc kiểm tra đầu vào và mã lỗi (G.6). Thân giữ Hình 3.1 đến 3.3, Bảng 3.1 đến 3.6 (Bảng 3.6 rút gọn cột mục đích).
+- Chương 4: bảng công cụ và cây thư mục (G.7), 5 đoạn mã (controlPublisher, kiểm tra telemetry, gom điểm, trạng thái thiết bị, nối lại MQTT) (G.8), mẫu systemd, Caddy, createAdmin, cập nhật mã (G.9), cách hũ muối và cảm biến nước (G.10), 5 trong 10 dòng bảng lỗi (G.11, Bảng G.5). Thân giữ 2 đoạn mã (decideCommands, luật dự phòng của firmware).
+- Chương 6: cột "Kiểm tra gì" của bảng test (Bảng G.6), bảng dữ liệu thu thập (Bảng G.7) (G.12).
+- Chương 7: Hình phân quyền broker (Hình G.5, G.13). Rút gọn các gạch đầu dòng, gộp các hạn chế liên quan, giữ đủ ý.
+- Bỏ khỏi thân phần lặp giữa Chương 2, 3 và 4 (QoS, retained, LWT, TTL, rule engine chỉ giải thích đầy đủ một lần).
+
+Đánh số lại: Hình 3.2 (cũ 3.3) và 3.3 (cũ 3.5); Bảng 4.1 (cũ 4.2), 4.2 (cũ 4.3), 4.3 (cũ 4.4); Bảng 2.1 (cũ 2.2), 2.2 (cũ 2.4); Bảng 6.5 (cũ 6.6), 6.6 (cũ 6.7). Mục Chương 4 gộp 4.1 và 4.2 nên hiệu chuẩn là 4.5 và lỗi là 4.6. Đã sửa mọi tham chiếu chéo trong `src/*.md` và kiểm bằng script: mọi "Bảng/Hình x.y" đều có tên. Chú thích phụ lục dùng nhãn "Bảng G.n", "Hình G.n" (vẫn là trường SEQ), nên builder in cảnh báo số thứ tự (nó đòi tiền tố 7); chỉ là cảnh báo, build vẫn thành công. Bảng viết tắt bỏ dòng UTC (không còn dùng).
