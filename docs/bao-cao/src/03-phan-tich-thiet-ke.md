@@ -28,7 +28,7 @@ Bảng 3.2: Yêu cầu phi chức năng
 
 | Nhóm | Yêu cầu | Cách đáp ứng hoặc chỉ tiêu |
 |---|---|---|
-| Độ trễ | Lệnh điều khiển tới relay đủ nhanh để quạt kịp chạy | Đo từ lúc backend gửi đến lúc nhận ack, thống kê p50, p95 và số lệnh mất. Chỉ tiêu: [điền sau: ngưỡng p95 nhóm cam kết]. Kết quả đo ở chương 6 |
+| Độ trễ | Lệnh điều khiển tới relay đủ nhanh để quạt kịp chạy | Đo từ lúc backend gửi đến lúc nhận ack, thống kê p50, p95 và số lệnh mất. Chỉ tiêu: p95 dưới 2 giây. Kết quả đo ở chương 6 |
 | Độ sẵn sàng | Backend tự chạy lại khi lỗi, thiết bị vẫn an toàn khi mất mạng | Dịch vụ systemd khởi động lại sau 5 giây. Firmware dùng luật dự phòng sau 30 giây mất MQTT. Chỉ tiêu thời gian hoạt động: [điền sau: tỉ lệ uptime đo được] |
 | Bảo mật | Dữ liệu truyền được mã hóa, thao tác ghi cần quyền admin | MQTT trên TLS, HTTPS, mật khẩu băm bcrypt, JWT hết hạn sau 1 giờ, giới hạn đăng nhập sai 5 lần trong 15 phút |
 | Lưu trữ | Dữ liệu đủ lâu cho báo cáo nhưng không phình mãi | TTL 90 ngày cho số đo, 30 ngày cho mẫu độ trễ và sự kiện thiết bị |

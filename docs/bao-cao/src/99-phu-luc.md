@@ -39,5 +39,5 @@ Nhóm không dùng AI để tạo số liệu đo, kết quả kiểm thử hay 
 
 ##! Phụ lục F: Liên kết mã nguồn và clip
 
-- Mã nguồn: [điền sau: link repo]
+- Mã nguồn: https://github.com/TienPMT/iot-rack-server-monitor
 - Clip demo: [điền sau: link clip]

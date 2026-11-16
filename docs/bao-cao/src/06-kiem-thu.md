@@ -99,7 +99,7 @@ Cột sai số theo hãng lấy từ datasheet AM2302/DHT22 (dải đo -40 đế
 <!-- owner: tri -->
 ### Dữ liệu vận hành 7 ngày
 
-Đề bài yêu cầu ít nhất 7 ngày dữ liệu liên tục và ít nhất 48 giờ chạy không can thiệp. Nhóm cho mạch chạy liên tục 24/7 trong 7 ngày. Trong thời gian này nhóm không rút mạch, không đổi ngưỡng luật và không chuyển sang chế độ manual. Việc đo độ trễ ở mục trên chỉ làm sau khi hết 7 ngày.
+Đề bài yêu cầu ít nhất 7 ngày dữ liệu liên tục và ít nhất 48 giờ chạy không can thiệp. Nhóm cho mạch chạy liên tục 24/7 trong 7 ngày. Trong thời gian này nhóm không rút mạch, không đổi ngưỡng luật và không chuyển sang chế độ manual. Can thiệp duy nhất là việc tách tài khoản broker trong giờ đầu của đợt chạy (mục 7.2). Backend phải khởi động lại nên dữ liệu ngừng khoảng 1 phút. Khoảng 48 giờ không can thiệp được tính từ sau lần khởi động lại này. Việc đo độ trễ ở mục trên chỉ làm sau khi hết 7 ngày.
 
 Bảng 6.5 liệt kê dữ liệu hệ thống tự thu thập.
 
