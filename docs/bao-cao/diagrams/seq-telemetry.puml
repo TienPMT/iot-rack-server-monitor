@@ -1,0 +1,28 @@
+@startuml
+!include common.iuml
+skinparam sequenceMessageAlign center
+participant "ESP32" as E
+participant "EMQX" as B
+participant "Backend" as S
+database "MongoDB" as D
+participant "Dashboard" as W
+loop mỗi 5 giây
+  E -> B : publish rack01/telemetry\n{temperature, humidity, water_leak}
+  B -> S : telemetry
+  B --> W : telemetry (WSS)
+  S -> S : validateTelemetry\n(sai kiểu hoặc dải thì bỏ, không lưu)
+  S -> D : lưu SensorData
+  S -> S : ruleEngine.decideCommands
+  alt lệnh khác lệnh gửi gần nhất
+    S -> D : tạo LatencySample\n{cmd_id, sent_at}
+    S -> B : publish rack01/control\n{fan, alarm, power, cmd_id, sent_at}\nQoS 1, retained
+    B -> E : control
+    E -> E : đặt relay\n(ON nếu fan hoặc alarm ON)
+    E -> B : publish rack01/ack {cmd_id}
+    B -> S : ack
+    S -> D : cập nhật acked_at, latency_ms
+  else lệnh giống lệnh gần nhất
+    S -> S : không publish
+  end
+end
+@enduml

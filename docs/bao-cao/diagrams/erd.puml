@@ -1,0 +1,55 @@
+@startuml
+!include common.iuml
+hide circle
+hide methods
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  HeaderBackgroundColor #E8E8E8
+}
+class "User" as U {
+  username : String <<unique>>
+  password : String [bcrypt]
+  role : String [admin|user]
+}
+class "SensorData" as SD {
+  temperature : Number
+  humidity : Number
+  water_leak : Boolean
+  timestamp : Date <<TTL 90 ngày>>
+}
+class "RuleConfig" as RC {
+  fan_temp_threshold : Number = 45
+  critical_temp_threshold : Number = 50
+  humidity_alert_threshold : Number = 85
+  fan_rule_enabled : Boolean
+  leak_alarm_enabled : Boolean
+  humidity_alarm_enabled : Boolean
+  critical_power_enabled : Boolean
+  mode : String [auto|manual]
+  singleton : String <<unique>> ["main"]
+}
+class "LatencySample" as LS {
+  cmd_id : String <<unique>>
+  source : String [auto|manual]
+  sent_at : Number [ms]
+  acked_at : Number [ms]
+  latency_ms : Number
+  created_at : Date <<TTL 30 ngày>>
+}
+class "DeviceStatusEvent" as DS {
+  status : String [online|offline]
+  at : Date
+  offline_duration_ms : Number
+  created_at : Date <<TTL 30 ngày>>
+}
+U -[hidden]right- SD
+SD -[hidden]right- LS
+RC -[hidden]right- DS
+U -[hidden]down- RC
+note bottom of LS
+  Các collection độc lập, không có ref.
+  cmd_id chỉ khớp theo logic với
+  payload control và ack.
+end note
+@enduml
