@@ -67,3 +67,29 @@ Chuyển sang "Phụ lục G: Chi tiết kỹ thuật" (G.1 đến G.13), số l
 - Bỏ khỏi thân phần lặp giữa Chương 2, 3 và 4 (QoS, retained, LWT, TTL, rule engine chỉ giải thích đầy đủ một lần).
 
 Đánh số lại: Hình 3.2 (cũ 3.3) và 3.3 (cũ 3.5); Bảng 4.1 (cũ 4.2), 4.2 (cũ 4.3), 4.3 (cũ 4.4); Bảng 2.1 (cũ 2.2), 2.2 (cũ 2.4); Bảng 6.5 (cũ 6.6), 6.6 (cũ 6.7). Mục Chương 4 gộp 4.1 và 4.2 nên hiệu chuẩn là 4.5 và lỗi là 4.6. Đã sửa mọi tham chiếu chéo trong `src/*.md` và kiểm bằng script: mọi "Bảng/Hình x.y" đều có tên. Chú thích phụ lục dùng nhãn "Bảng G.n", "Hình G.n" (vẫn là trường SEQ), nên builder in cảnh báo số thứ tự (nó đòi tiền tố 7); chỉ là cảnh báo, build vẫn thành công. Bảng viết tắt bỏ dòng UTC (không còn dùng).
+
+## R13: cắt phần của Trí theo khung trang của thầy
+
+Đo bằng LibreOffice: số trang từ trang đầu chương đến trang đầu chương sau, kèm ước lượng độ đầy trang cuối. "Trí còn lại" là số trang chương trừ chỗ các khung `[Tiến viết]`, `[Tuấn viết]`, `[Nam viết]` chiếm (ước lượng thô), nên chỉ mang tính gần đúng. Thân 30 trang xuống 27 trang (Chương 1 trang 13 đến Chương 7 hết trang 39, Phụ lục từ trang 40, 59 trang cả file).
+
+| Chương | Trước (trang) | Sau (trang) | Trí còn lại (ước lượng) | Đích |
+|---|---|---|---|---|
+| 2 | 5,0 | 3,9 | 2,9 | 3 |
+| 3 | 8,7 | 7,0 | 6,7 | 6,5 |
+| 4 | 4,7 | 4,3 | 4,0 | 4 |
+| 6 | 4,9 | 3,9 | 3,3 | 3 |
+| 7 | 3,3 | 2,8 | 2,65 | 2,5 |
+
+Chuyển sang Phụ lục G (số liệu và câu chữ giữ nguyên, chỉ bỏ phần lặp):
+
+- Chương 2: bảng QoS (Bảng G.8, G.14), đoạn đánh đổi của JWT và chi tiết retained, keepalive, cổng 1883 (G.14). Ba đoạn mô tả nền tảng rút còn một đoạn, chi tiết đã có ở G.3.
+- Chương 3: bảng collection (Bảng G.9, G.16), bảng topic MQTT (Bảng G.10, G.17), chi tiết lệnh tay, bộ nhớ đệm lệnh, luật dự phòng khi DHT22 lỗi, định danh client, cách ghi mẫu độ trễ (G.15). Luồng mất kết nối rút còn 4 câu vì G.5 đã có đủ.
+- Chương 4: bỏ các câu lặp lại G.7 và G.10; phần triển khai và hiệu chuẩn giữ các số.
+- Chương 6: cách kiểm thử bằng đối tượng giả, cách đo độ trễ (nearest-rank, chuyển manual rồi về auto, ack lạ), mô tả đợt 7 ngày, khoảng trống 13 giờ và bộ dữ liệu cũ 877 bản ghi (G.12).
+- Chương 7: đoạn phân quyền broker (blacklist, whitelist, quyền tối thiểu) chuyển vào G.13, thân còn bản tóm tắt và giữ nguyên mọi hạn chế, hướng phát triển.
+
+Đánh số lại: Bảng 2.1 (cũ 2.2, bảng QoS cũ 2.1 sang G.8); Chương 3: Bảng 3.3 (rule engine, cũ 3.4), Bảng 3.4 (API, cũ 3.6), bảng topic và collection sang G.10 và G.9. Hình không đổi. Đã sửa mọi tham chiếu trong `src/*.md` (gồm chỗ nhắc "Bảng 3.6" trong khung của Tuấn, nay là "Bảng 3.4") và kiểm bằng script: mọi "Bảng/Hình x.y hoặc G.n", "mục x.y" và "Phụ lục G.n" đều tồn tại, ngoại lệ duy nhất là "Hình 6.1 và 6.2" trong câu `[điền sau]` (hình chưa có, không phải chú thích). Bảng viết tắt rà lại: mọi dòng vẫn còn dùng, không bỏ dòng nào. Builder vẫn cảnh báo (không chặn) số thứ tự cho chú thích G.x.
+
+Việc giữ nguyên: rubric từng chương vẫn hiện trong thân (Chương 3 giữ yêu cầu, sơ đồ khối, luồng dữ liệu, ERD, API, chiến lược lưu trữ; Chương 4 giữ 2 đoạn mã, hiệu chuẩn, bảng lỗi 5 dòng; Chương 6 giữ bảng test, bảng đo có khung, so sánh mục tiêu), mọi `[điền sau]` và khung của Tiến, Tuấn, Nam.
+
+Còn lệch đích: Chương 3 khoảng 0,2 trang, Chương 6 khoảng 0,3 trang, Chương 7 khoảng 0,15 trang. Muốn giảm tiếp thì chuyển Bảng 3.2 hoặc Hình 3.2 sang phụ lục.

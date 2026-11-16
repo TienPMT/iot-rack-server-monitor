@@ -2,17 +2,17 @@
 
 ## Môi trường và cấu trúc mã nguồn
 
-Nhóm viết backend bằng Node.js 24 LTS (tối thiểu 20.19) với Express 5.2, Mongoose 9.11 và mqtt.js 5.16. Firmware biên dịch bằng Arduino IDE cho board ESP32 Dev Module. Bảng phiên bản đầy đủ nằm ở Phụ lục G.7. Mọi lệnh chạy nằm trong `package.json`: `npm install` cài thư viện, `npm start` chạy backend và `npm test` chạy 123 test tự động. Backend đọc cấu hình từ biến môi trường và dừng ngay, nêu tên biến, khi thiếu biến nào, nên không phải ghi mật khẩu vào mã nguồn.
+Nhóm viết backend bằng Node.js 24 LTS (tối thiểu 20.19) với Express 5.2, Mongoose 9.11 và mqtt.js 5.16, firmware biên dịch bằng Arduino IDE cho board ESP32 Dev Module (bảng phiên bản ở Phụ lục G.7). Lệnh chạy nằm trong `package.json`: `npm install`, `npm start` và `npm test` (123 test tự động). Backend đọc cấu hình từ biến môi trường và dừng ngay, nêu tên biến, khi thiếu biến nào, nên không ghi mật khẩu vào mã nguồn.
 
-Backend chia theo lớp. Controller chỉ nhận request và trả response, logic nghiệp vụ nằm ở `services` và `utils`. Việc tách `app.js` khỏi `server.js` cho phép test dựng app trên cổng ngẫu nhiên mà không cần broker. Các hàm quan trọng như `decideCommands` hay `validateTelemetry` là hàm thuần nên test bằng dữ liệu giả rất nhanh. Cây thư mục nằm ở Phụ lục G.7.
+Backend chia theo lớp: controller chỉ nhận request và trả response, logic nằm ở `services` và `utils`. Tách `app.js` khỏi `server.js` cho phép test dựng app trên cổng ngẫu nhiên mà không cần broker, và các hàm như `decideCommands` hay `validateTelemetry` là hàm thuần nên test bằng dữ liệu giả rất nhanh. Cây thư mục nằm ở Phụ lục G.7.
 
 ## Các đoạn mã then chốt
 
-Phần này giữ hai đoạn quan trọng nhất. Các đoạn còn lại (gửi lệnh, kiểm tra telemetry, gom điểm lịch sử, ghi trạng thái thiết bị, nối lại MQTT) nằm ở Phụ lục G.8.
+Phần này giữ hai đoạn quan trọng nhất, các đoạn còn lại nằm ở Phụ lục G.8.
 
 ### Backend
 
-Đoạn dưới là hàm quyết định lệnh của rule engine. Hàm không đụng tới mạng hay cơ sở dữ liệu nên dễ kiểm thử. Ở chế độ `manual` hàm trả `null` để rule engine im lặng.
+Hàm quyết định lệnh của rule engine không đụng tới mạng hay cơ sở dữ liệu nên dễ kiểm thử. Ở chế độ `manual` hàm trả `null`.
 
 ```js
 const decideCommands = (payload, config) => {
@@ -36,7 +36,7 @@ const decideCommands = (payload, config) => {
 
 ### Firmware
 
-Firmware phải chạy được cả khi mất mạng vì tủ rack vẫn cần được bảo vệ. Nhóm tránh `delay()` trong vòng nối lại vì nó chặn `loop()` và ESP32 sẽ không đọc cảm biến. Mỗi vòng `loop()` chỉ kiểm tra bằng `millis()` xem đã đến lúc thử lại chưa. Bảng 4.1 nêu các mốc thời gian.
+Firmware phải chạy được cả khi mất mạng vì tủ rack vẫn cần được bảo vệ. Nhóm tránh `delay()` trong vòng nối lại vì nó chặn `loop()` và ESP32 không đọc cảm biến, nên mỗi vòng chỉ kiểm tra `millis()` xem đã đến lúc thử lại chưa. Bảng 4.1 nêu các mốc thời gian.
 
 Bảng 4.1: Các mốc thời gian chịu lỗi của firmware
 
@@ -48,7 +48,7 @@ Bảng 4.1: Các mốc thời gian chịu lỗi của firmware
 | `OFFLINE_FALLBACK_MS` | 30 s | Mất MQTT lâu hơn mốc này thì dùng luật dự phòng tại chỗ |
 | `FALLBACK_FAN_TEMP_C` | 45 °C | Ngưỡng nhiệt của luật dự phòng, trùng ngưỡng quạt mặc định |
 
-Khi nối lại MQTT, ESP32 đăng ký lại topic điều khiển và nhận lệnh retained cuối cùng, nên relay về đúng trạng thái backend muốn (mã nối lại ở Phụ lục G.8). Khi mất MQTT quá 30 giây, firmware tự quyết định bằng luật dự phòng. Relay bật nếu nhiệt độ vượt 45 °C hoặc có rò nước, và chỉ xét rò nước nếu DHT22 đọc lỗi. Relay luôn tắt khi vừa khởi động. Mốc 30 giây giúp vài lần chập chờn ngắn không làm relay bật tắt liên tục.
+Khi nối lại MQTT, ESP32 đăng ký lại topic điều khiển và nhận lệnh retained cuối, nên relay về đúng trạng thái backend muốn (Phụ lục G.8). Khi mất MQTT quá 30 giây, firmware dùng luật dự phòng: relay bật nếu nhiệt độ vượt 45 °C hoặc có rò nước, và chỉ xét rò nước nếu DHT22 đọc lỗi. Relay luôn tắt khi khởi động. Mốc 30 giây giúp vài lần chập chờn ngắn không làm relay bật tắt liên tục.
 
 ```cpp
 bool mqttOfflineTooLong(unsigned long now) {
@@ -75,17 +75,17 @@ void applyOfflineFallback(float temp, bool leak) {
 <!-- owner: tri -->
 ## Triển khai lên máy chủ đám mây
 
-Nhóm cần backend chạy liên tục nhiều ngày để có dữ liệu thật, nên triển khai lên AWS thay vì chạy trên laptop. Hình 2.1 cho thấy các thành phần. Phần này không ghi địa chỉ hay thông tin đăng nhập.
+Nhóm cần backend chạy liên tục nhiều ngày để có dữ liệu thật, nên triển khai lên AWS thay vì chạy trên laptop (Hình 2.1). Phần này không ghi địa chỉ hay thông tin đăng nhập.
 
-Máy chủ là EC2 `t3.micro` (1 GB RAM) chạy Ubuntu 24.04 ở vùng Singapore, cùng vùng với Atlas và EMQX, có Elastic IP. Security Group mở cổng 22 chỉ cho máy quản trị, cổng 80 và 443 cho mọi nơi, còn cổng 3000 của Node.js không mở. Do RAM nhỏ, nhóm thêm 1 GB swap để `npm install` không bị dừng giữa chừng. Cấu hình bí mật nằm trong một file môi trường chỉ root đọc được (`chmod 600`), đặt ngoài thư mục mã nguồn, gồm sáu biến `MONGO_URI`, `JWT_SECRET`, `MQTT_URL`, `MQTT_USER`, `MQTT_PASS`, `PORT`, và không nằm trong git.
+Máy chủ là EC2 `t3.micro` (1 GB RAM) chạy Ubuntu 24.04 ở Singapore, cùng vùng với Atlas và EMQX. Security Group chỉ mở cổng 22 cho máy quản trị, cổng 80 và 443 cho mọi nơi, cổng 3000 của Node.js không mở. Do RAM nhỏ, nhóm thêm 1 GB swap để `npm install` không bị dừng. Cấu hình bí mật gồm sáu biến `MONGO_URI`, `JWT_SECRET`, `MQTT_URL`, `MQTT_USER`, `MQTT_PASS`, `PORT` nằm trong một file môi trường chỉ root đọc được (`chmod 600`), ngoài thư mục mã nguồn và git.
 
-Backend chạy như một dịch vụ systemd với `Restart=always`, nên khi thoát vì lỗi systemd chạy lại sau 5 giây, và máy khởi động lại cũng tự chạy dịch vụ. Caddy đứng trước làm reverse proxy và tự cấp chứng chỉ HTTPS. MongoDB Atlas dùng gói M0 với tài khoản riêng cho backend, quyền đọc ghi trên một cơ sở dữ liệu, và danh sách truy cập chỉ có địa chỉ máy EC2, không mở `0.0.0.0/0`. Tài khoản admin đầu tiên không tạo được qua `/api/register` vì API này luôn tạo vai trò `user`, nên nhóm tạo bằng script `createAdmin.js` chạy trên máy chủ, chạy lại nhiều lần vẫn an toàn. Cập nhật mã mới gồm `git pull`, `npm install --omit=dev`, `systemctl restart` và xem log bằng `journalctl`, dữ liệu trong Atlas giữ nguyên. Mẫu file systemd, Caddy và lệnh tạo admin nằm ở Phụ lục G.9.
+Backend chạy như dịch vụ systemd với `Restart=always`, tự chạy lại sau 5 giây khi lỗi và khi máy khởi động lại. Caddy đứng trước làm reverse proxy và tự cấp chứng chỉ HTTPS. Atlas M0 dùng tài khoản riêng cho backend, danh sách truy cập chỉ có địa chỉ máy EC2, không mở `0.0.0.0/0`. Tài khoản admin đầu tiên tạo bằng script `createAdmin.js` trên máy chủ vì `/api/register` luôn tạo vai trò `user`, chạy lại nhiều lần vẫn an toàn. Cập nhật mã gồm `git pull`, `npm install --omit=dev`, `systemctl restart` và xem log bằng `journalctl`, dữ liệu trong Atlas giữ nguyên. Mẫu file systemd, Caddy và lệnh tạo admin nằm ở Phụ lục G.9.
 
 ## Hiệu chuẩn cảm biến
 
-DHT22 có sai số xuất xưởng khoảng ±0,5 °C với nhiệt độ và ±2 đến 5 %RH với độ ẩm. Nhóm đo so với thiết bị chuẩn rồi bù vào firmware bằng hai hằng số `TEMP_OFFSET_C` và `HUM_OFFSET_PCT`. Giá trị gửi đi bằng giá trị thô cộng offset, làm tròn đến 0,1, độ ẩm giới hạn trong 0 đến 100 %. Hiện cả hai offset bằng 0, nên số trong cơ sở dữ liệu là số thô.
+DHT22 có sai số xuất xưởng khoảng ±0,5 °C với nhiệt độ và ±2 đến 5 %RH với độ ẩm. Nhóm đo so với thiết bị chuẩn rồi bù vào firmware bằng hai hằng số `TEMP_OFFSET_C` và `HUM_OFFSET_PCT`. Giá trị gửi đi bằng giá trị thô cộng offset, làm tròn 0,1, độ ẩm giới hạn 0 đến 100 %. Hiện cả hai offset bằng 0, nên số trong cơ sở dữ liệu là số thô.
 
-Phương pháp: đặt DHT22 sát nhiệt ẩm kế chuẩn và chờ 15 phút cho ổn định. Ghi 10 cặp số, mỗi phút một cặp. Lấy trung bình độ lệch (giá trị chuẩn trừ giá trị DHT22) làm offset, nạp lại firmware rồi đo thêm 3 lần. Độ lệch còn lại phải không quá 0,3 °C và 2 %RH. Cách hũ muối cho độ ẩm và cách thử cảm biến nước nằm ở Phụ lục G.10.
+Phương pháp: đặt DHT22 sát nhiệt ẩm kế chuẩn, chờ 15 phút, ghi 10 cặp số mỗi phút một cặp, lấy trung bình độ lệch (chuẩn trừ DHT22) làm offset, nạp lại firmware rồi đo thêm 3 lần. Độ lệch còn lại phải không quá 0,3 °C và 2 %RH. Các bước chi tiết, cách hũ muối và cách thử cảm biến nước nằm ở Phụ lục G.10.
 
 Bảng 4.2: Kết quả hiệu chuẩn DHT22
 
@@ -100,7 +100,7 @@ Thiết bị chuẩn dùng và sai số theo hãng: [điền sau: tên thiết b
 
 ## Các lỗi đã gặp và cách khắc phục
 
-Bảng 4.3 tổng hợp các vấn đề nhóm gặp khi cài đặt, vận hành và rà soát mã. Năm vấn đề còn lại nằm ở Bảng G.5. Các lỗi của backend do một lượt review mã cuối giai đoạn tìm ra, và nhóm viết test tái hiện lỗi trước rồi mới sửa.
+Bảng 4.3 tổng hợp các vấn đề gặp khi cài đặt, vận hành và rà soát mã, năm vấn đề còn lại ở Bảng G.5. Với các lỗi của backend do review mã tìm ra, nhóm viết test tái hiện lỗi trước rồi mới sửa.
 
 Bảng 4.3: Vấn đề gặp phải và cách khắc phục
 
@@ -112,4 +112,4 @@ Bảng 4.3: Vấn đề gặp phải và cách khắc phục
 | Gửi 200 request đăng nhập song song vẫn vượt giới hạn 5 lần | Bộ đếm chỉ tăng sau khi response xong, nên các request cùng lúc đều thấy 0 lần sai | Đếm ngay khi request bắt đầu, giới hạn độ dài tên và số khóa lưu trong bộ nhớ |
 | Có thể tạo hai document cấu hình luật | Đọc rồi mới tạo, giữa hai bước có khe hở khi hai lần gọi đồng thời | Thêm trường `singleton` với unique index, dùng upsert, bên gặp lỗi E11000 thì đọc lại |
 
-Còn hai hạn chế nhóm chưa sửa và ghi rõ để người đọc biết. Thứ nhất, kết nối TLS của firmware có thể chặn vài giây mỗi lần thử, trong lúc đó ESP32 không đọc cảm biến. Thứ hai, lệnh retained gửi lại sau khi thiết bị nối lại bị tính cả thời gian offline vào độ trễ, nên phép đo độ trễ phải làm khi mạng ổn định.
+Hai hạn chế chưa sửa: kết nối TLS của firmware có thể chặn vài giây mỗi lần thử, lúc đó ESP32 không đọc cảm biến. Lệnh retained gửi lại sau khi nối lại bị tính cả thời gian offline vào độ trễ, nên phải đo độ trễ khi mạng ổn định.

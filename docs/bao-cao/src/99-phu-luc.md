@@ -114,7 +114,7 @@ Trong lúc mất kết nối, firmware không đứng chờ. Relay luôn tắt k
 
 Phần lưu trữ. Mẫu được lưu thẳng, không tiền xử lý. Lý do giữ số đo 90 ngày ghi ngay trong mã nguồn: dữ liệu nhập từ tháng 10 phải còn đến buổi bảo vệ. Khi cửa sổ thời gian có hơn 500 bản ghi, backend đếm số bản ghi rồi gom theo khoảng thời gian bằng `aggregate`. Kích thước mỗi khoảng bằng độ dài cửa sổ chia cho 499, làm tròn lên, tính bằng mili giây. Chia cho 499 thay vì 500 vì các khoảng căn theo mốc thời gian chuẩn nên khoảng đầu có thể bị cắt thêm một khoảng. Trạng thái rò nước lấy giá trị lớn nhất, nghĩa là chỉ cần một lần rò trong khoảng thì cả khoảng báo rò. `RuleConfig` được thiết kế là singleton, nghĩa là cả hệ thống chỉ có đúng một document. Trường `singleton` luôn mang giá trị cố định và có chỉ mục duy nhất. Chỉ mục này là partial, chỉ áp dụng cho document có trường đó, để document cũ tạo trước khi có trường này không làm hỏng việc tạo chỉ mục. Backend tạo cấu hình bằng upsert. Nếu hai yêu cầu cùng tạo, bên thua nhận lỗi trùng khóa rồi đọc lại bản đã được tạo. Nhóm vẫn chọn MongoDB thường thay vì cơ sở dữ liệu chuỗi thời gian vì cùng một cơ sở dữ liệu lưu được cả tài khoản và cấu hình. Đây là điểm có thể cải tiến.
 
-Phần API. Bảng G.3 ghi đầy đủ mục đích của chín endpoint ở Bảng 3.6.
+Phần API. Bảng G.3 ghi đầy đủ mục đích của chín endpoint ở Bảng 3.4.
 
 Bảng G.3: Danh sách REST API
 
@@ -352,8 +352,79 @@ Bảng G.7: Dữ liệu thu thập trong đợt chạy 7 ngày
 | Sự kiện online, offline của thiết bị (`DeviceStatusEvent`) | `devicestatusevents` | Khi trạng thái đổi | 30 ngày |
 | Mẫu độ trễ lệnh (`LatencySample`) | `latencysamples` | Khi lệnh đổi | 30 ngày |
 
+Cách kiểm thử ứng dụng. Các phần phụ thuộc bên ngoài được thay bằng đối tượng giả:
+
+- MQTT: client giả gắn vào `controlPublisher`, chỉ ghi lại bản tin đã publish và có thể giả lỗi publish.
+- Thời gian và mã lệnh: đồng hồ và bộ sinh `cmd_id` truyền từ ngoài, nên kết quả không đổi giữa các lần chạy.
+- Cơ sở dữ liệu: test API dùng một MongoDB cục bộ riêng, tách khỏi dữ liệu thật và xóa sạch sau mỗi test.
+
+Mỗi test kiểm một hành vi và đặt tên theo hành vi đó. Cần Node.js từ 20.19 và một MongoDB cục bộ ở cổng 27017 cho các test API, rồi chạy `npm install` và `npm test`.
+
+Đo độ trễ. Mỗi lệnh publish mang `cmd_id` (UUID) và `sent_at` (mili giây). Ack lạ, thiếu `cmd_id` hoặc ack lặp bị bỏ qua và chỉ ghi log. Lệnh giống lệnh gần nhất không được gửi lại, nên để có đủ mẫu, nhóm chuyển `mode` sang manual, gửi ít nhất 30 lệnh bật tắt xen kẽ qua `POST /api/control`, gọi `GET /api/metrics/latency?range=...` rồi chuyển về auto. P50 và p95 là giá trị mà 50 % và 95 % số lệnh có độ trễ nhỏ hơn hoặc bằng (nearest-rank). Số `lost` là số lệnh chưa có ack sau hơn 10 giây (`ACK_TIMEOUT_MS`). Phép đo cần làm khi mạng ổn định, vì lệnh retained gửi lại sau khi ESP32 nối lại sẽ tính cả thời gian mất kết nối vào độ trễ. Đây là giới hạn của phương pháp, không phải lỗi đường truyền.
+
+Dữ liệu 7 ngày. Nhóm cho mạch chạy 24/7 trong 7 ngày, không rút mạch, không đổi ngưỡng luật và không chuyển sang manual. Một ngày có tối đa 17 280 bản tin và 7 ngày tối đa 120 960, là mức lý thuyết khi không mất bản tin nào.
+
+Khoảng trống dữ liệu đã biết nằm trước đợt chạy 7 ngày: dữ liệu ngừng khoảng 13 giờ do đổi mạng Wi-Fi mà ESP32 chưa được nạp lại thông tin mới (Bảng 4.3). Khoảng trống này nằm ngoài cửa sổ 7 ngày nên không tính vào tỉ lệ nhận đủ ở Bảng 6.5. Bộ dữ liệu cũ gồm 877 bản ghi từ giai đoạn thử nghiệm trước đó, export trong thư mục `data/`. Bộ này có 19 khoảng trống dài hơn 60 giây và 244 bản ghi trên 80 °C do nhóm cố ý gia nhiệt khi thử. Nhóm không dùng bộ này để tính tỉ lệ nhận đủ.
+
 ###! G.13 Phân quyền trên broker
 
 Hình G.5 là cấu hình phân quyền trên broker sau khi sửa, tên tài khoản đã được thay bằng vai trò. Trên gói Serverless, giao diện vẫn ghi chế độ blacklist vì gói này không có nút chuyển chế độ. Theo tài liệu của EMQX, luật cấm `#` ở mục All Users là cách tạo hành vi whitelist cho gói Serverless.
 
 ![Hình G.5: Phân quyền ba tài khoản trên EMQX Cloud theo nguyên tắc quyền tối thiểu](emqx-acl.png)
+
+Nội dung chuyển từ mục hạn chế của Chương 7. Ban đầu broker ở chế độ blacklist, tức là mọi thao tác không bị cấm rõ ràng đều được phép, nên ai lấy được thông tin kết nối trong mã trình duyệt có thể publish vào `rack01/control`. Nhóm đã sửa theo nguyên tắc quyền tối thiểu: mỗi thành phần có một tài khoản riêng, dashboard chỉ đọc telemetry, ESP32 chỉ gửi telemetry, ack, status và nhận lệnh, backend làm chiều ngược lại. Một luật cấm mọi topic cho tất cả tài khoản được xét sau cùng, nên broker hoạt động như chế độ whitelist (Hình G.5). Phần còn lại là ai mở mã trình duyệt vẫn đọc được số liệu realtime.
+
+###! G.14 Lý thuyết bổ sung
+
+Bảng G.8 là ba mức QoS của MQTT và cách nhóm sử dụng, dùng cho mục 2.2.
+
+Bảng G.8: Ba mức QoS của MQTT và cách nhóm sử dụng
+
+| Mức | Ý nghĩa | Chi phí | Nhóm dùng cho |
+|---|---|---|---|
+| 0 | Gửi tối đa một lần, không xác nhận, có thể mất | Thấp nhất | Telemetry và ack của ESP32 |
+| 1 | Gửi ít nhất một lần, có xác nhận, có thể trùng | Vừa | Lệnh điều khiển, LWT |
+| 2 | Gửi đúng một lần, bắt tay bốn bước | Cao nhất | Không dùng |
+
+Nhóm không dùng QoS 2 vì đặt quạt thành ON hai lần cho cùng kết quả như một lần, nên nhận trùng không gây hại. Retained message được broker giữ lại làm giá trị cuối của topic, client subscribe sau đó nhận ngay, nên ESP32 nối lại sẽ nhận lại lệnh cuối cùng. Việc phát hiện mất kết nối của LWT dựa trên keepalive: broker không thấy gói ping nào trong một khoảng thời gian thì coi là mất kết nối. Nhóm dùng giá trị keepalive mặc định của thư viện.
+
+MQTT thuần ở cổng 1883 gửi dữ liệu dạng chữ thường, còn hệ thống dùng MQTT trên TLS ở cổng 8883 và trình duyệt dùng WSS ở cổng 8084. Firmware gọi `setInsecure()` nên chưa kiểm tra chứng chỉ của broker, nhóm ghi nhận điểm này ở phần hạn chế.
+
+REST có đặc điểm máy chủ không giữ trạng thái phiên. Với JWT, máy chủ chỉ kiểm tra chữ ký, nên cách làm này có đánh đổi. Vì máy chủ không lưu phiên nên không thu hồi được token trước khi hết hạn. Bộ đếm đăng nhập sai nằm trong bộ nhớ, nên mất khi khởi động lại và không dùng chung được nếu chạy nhiều tiến trình. Với quy mô một máy chủ, nhóm chấp nhận cả hai hạn chế.
+
+###! G.15 Rule engine và luồng dữ liệu: chi tiết
+
+Thiết bị dùng định danh `ESP32_Rack01`, backend dùng định danh có phần ngẫu nhiên. Backend kiểm tra telemetry trước tiên, các giới hạn lấy từ dải đo của DHT22. Bản tin sai bị bỏ, chỉ ghi một dòng cảnh báo vào log. Bản tin trạng thái là chuỗi thô, không phải JSON.
+
+Backend ghi một mẫu `LatencySample` với `acked_at` rỗng trước khi publish, khi ack về thì khớp theo `cmd_id` và ghi `acked_at`, `latency_ms`, endpoint `GET /api/metrics/latency` trả `count`, `avg`, `p50`, `p95`, `max` và `lost`.
+
+Ở chế độ manual, hàm quyết định trả rỗng và rule engine im lặng. Quản trị viên điều khiển bằng `POST /api/control`, API này trả lỗi 409 nếu đang ở chế độ auto vì rule engine chạy lại mỗi 5 giây và sẽ ghi đè lệnh tay. Lệnh tay chỉ nhận `fan` và `alarm`, trường thiếu thì giữ giá trị của lệnh gần nhất. Nếu publish lỗi, backend xóa bộ nhớ đệm lệnh để lần sau gửi lại, trừ khi đã có lệnh mới hơn.
+
+Luật dự phòng của firmware: nếu DHT22 đọc lỗi thì chỉ xét rò nước. Firmware chỉ có một relay chung, bật khi `fan` hoặc `alarm` là ON và bỏ qua `power`. Do đó luật 4 chưa có cơ cấu chấp hành thật, và API điều khiển tay cố ý không nhận `power`. Nếu admin đổi ngưỡng quạt, hai nơi lệch nhau cho đến khi nạp lại firmware, nhóm ghi nhận ở chương 7.
+
+###! G.16 Cơ sở dữ liệu: các collection
+
+Bảng G.9 mô tả vai trò, trường chính và chỉ mục của từng collection ở Hình 3.3.
+
+Bảng G.9: Các collection và chỉ mục
+
+| Collection | Vai trò | Trường chính | Chỉ mục |
+|---|---|---|---|
+| `User` | Tài khoản | `username`, `password` (băm bcrypt), `role` (admin hoặc user, mặc định user) | `username` duy nhất |
+| `SensorData` | Số đo | `temperature`, `humidity`, `water_leak`, `timestamp` | TTL 90 ngày trên `timestamp` |
+| `RuleConfig` | Cấu hình luật | ba ngưỡng, bốn cờ bật tắt, `mode`, `singleton` | `singleton` duy nhất (partial) |
+| `LatencySample` | Mẫu độ trễ của mỗi lệnh | `cmd_id`, `source` (auto hoặc manual), `sent_at`, `acked_at`, `latency_ms` | `cmd_id` duy nhất, TTL 30 ngày trên `created_at` |
+| `DeviceStatusEvent` | Sự kiện online hoặc offline | `status`, `at`, `offline_duration_ms` | TTL 30 ngày trên `created_at` |
+
+###! G.17 Các topic MQTT
+
+Bảng G.10 liệt kê bốn topic của hệ thống. Bản tin trạng thái là chuỗi thô, không phải JSON. Backend đăng ký telemetry, ack và status, trình duyệt chỉ đăng ký telemetry.
+
+Bảng G.10: Các topic MQTT của hệ thống
+
+| Topic | Bên gửi | Bên nhận | Nội dung | QoS |
+|---|---|---|---|---|
+| `rack01/telemetry` | ESP32 | Backend, trình duyệt | `temperature`, `humidity`, `water_leak` | 0, không giữ |
+| `rack01/control` | Backend | ESP32 | `fan`, `alarm`, `power` (ON hoặc OFF), `cmd_id`, `sent_at` | 1, có giữ |
+| `rack01/ack` | ESP32 | Backend | `cmd_id` | 0, không giữ |
+| `rack01/status` | ESP32, hoặc broker phát LWT | Backend | chuỗi `online` hoặc `offline` | 1, có giữ |
