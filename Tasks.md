@@ -81,12 +81,11 @@ Cột "Cần mạch": ✔ = phải làm ở chỗ có phần cứng; còn lại 
 | 2 | Deploy lại server, nạp firmware (chịu lỗi + hệ số hiệu chuẩn = 0), tự thử nhanh rút router/rút nguồn, chạy 24/7 | 16/11 | ✔ |
 | 3 | Backend T2: kiểm tra hợp lệ telemetry + TTL 30 ngày | 18/11 | |
 | 4 | Backend T1 `GET /api/history?range=1h\|24h\|7d`, T3 `POST /api/control` (chỉ admin) | 19/11 | |
-| 5 | Mua nhiệt ẩm kế điện tử (hoặc chuẩn bị hũ muối) cho ngày hiệu chuẩn | 22/11 | |
-| 6 | Thưởng: LICENSE + README tái lập được (+2), mô tả dataset (+2) | 22/11 | |
-| 7 | Ngày phần cứng: hiệu chuẩn DHT22 + cảm biến mưa, nạp hệ số (`docs/hieu-chuan-cam-bien.md`) | 23/11 | ✔ |
-| 8 | Word: Ch2 (MQTT/TLS/QoS/LWT, REST/JWT, lý do chọn EMQX + AWS), Ch3 (yêu cầu, sơ đồ khối, luồng dữ liệu, ERD + chiến lược lưu trữ, thiết kế API, bảng topic) | 23/11 | |
-| 9 | Word: Ch4 (backend, firmware chịu lỗi, deploy, hiệu chuẩn, lỗi đã gặp), Ch6 (phân tích số đo, so với mục tiêu), Ch7 (kết luận, hạn chế, thương mại hoá) | 24/11 | |
-| 10 | Biên tập: ghép báo cáo theo mẫu, trích dẫn đủ, xuất PDF, duyệt slide | 25/11 | |
+| 5 | Thưởng: LICENSE + README tái lập được (+2), mô tả dataset (+2) | 22/11 | |
+| 6 | Ngày phần cứng: hiệu chuẩn DHT22 + cảm biến mưa, nạp hệ số (`docs/hieu-chuan-cam-bien.md`) | 23/11 | ✔ |
+| 7 | Word: Ch2 (MQTT/TLS/QoS/LWT, REST/JWT, lý do chọn EMQX + AWS), Ch3 (yêu cầu, sơ đồ khối, luồng dữ liệu, ERD + chiến lược lưu trữ, thiết kế API, bảng topic) | 23/11 | |
+| 8 | Word: Ch4 (backend, firmware chịu lỗi, deploy, hiệu chuẩn, lỗi đã gặp), Ch6 (phân tích số đo, so với mục tiêu), Ch7 (kết luận, hạn chế, thương mại hoá) | 24/11 | |
+| 9 | Biên tập: ghép báo cáo theo mẫu, trích dẫn đủ, xuất PDF, duyệt slide | 25/11 | |
 
 ### Tiến (Phần cứng, base project, chương 1)
 
