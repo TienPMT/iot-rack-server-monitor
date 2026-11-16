@@ -21,16 +21,20 @@ Nhóm liệt kê các hạn chế đã biết, mỗi hạn chế đều kiểm t
 - Một relay cho cả quạt và còi. Relay đóng khi `fan` hoặc `alarm` là ON, nên không tắt riêng được từng tải và không biết tải nào đang chạy.
 - Lệnh `power` chưa có tác dụng. Firmware chỉ đọc `fan` và `alarm`. Luật cắt nguồn (luật 4) vẫn tạo lệnh, nhưng không có cơ cấu chấp hành. API điều khiển tay cố ý không nhận `power`.
 - Firmware không kiểm tra chứng chỉ của broker. Mã gọi `setInsecure()`, nên kết nối có mã hóa nhưng không xác thực broker, và kẻ đứng giữa mạng có thể giả broker.
-- Dashboard nối thẳng broker qua WSS. Thông tin kết nối nằm trong mã chạy trên trình duyệt, nên ai mở công cụ nhà phát triển cũng thấy. Dữ liệu realtime cũng không đi qua kiểm soát JWT của backend. Quyền của tài khoản broker dùng cho trình duyệt: [điền sau: kiểm tra phân quyền trên broker].
+- Dashboard nối thẳng broker qua WSS. Thông tin kết nối nằm trong mã chạy trên trình duyệt, nên ai mở công cụ nhà phát triển cũng thấy. Dữ liệu realtime cũng không đi qua kiểm soát JWT của backend. Tài khoản broker của dashboard chỉ có một luật cho phép subscribe `rack01/telemetry`. Tuy nhiên broker đang ở chế độ blacklist, tức là mọi thao tác không bị cấm rõ ràng đều được phép (Hình 7.1). Vì vậy ai lấy được thông tin này vẫn có thể publish vào `rack01/control`. Cách sửa là chuyển sang chế độ whitelist, hoặc thêm luật cấm publish cho tài khoản dashboard.
 - Giới hạn đăng nhập nằm trong bộ nhớ. Khi backend chạy lại, bộ đếm mất. Nếu chạy nhiều tiến trình, các tiến trình không dùng chung bộ đếm.
 - Không thu hồi được token. JWT hết hạn sau 1 giờ và không có danh sách thu hồi.
 - Một tiến trình, một máy. Backend, rule engine và API chạy chung một tiến trình trên một máy EC2, nên đó là một điểm lỗi.
 - Một thiết bị cố định. Topic dùng tên `rack01`, và `SensorData` không có trường định danh thiết bị, nên chưa mở rộng được nhiều tủ.
-- Gói miễn phí. EMQX Cloud và MongoDB Atlas M0 đều dùng gói miễn phí, có giới hạn về dung lượng và hiệu năng. EMQX Serverless cho tối đa 1.000 phiên kết nối đồng thời và 1.000 bản tin mỗi giây, hạn mức chi tiêu 0 USD nên vượt phần miễn phí thì dịch vụ ngừng. Atlas M0 giới hạn dung lượng ở mức [điền sau: dung lượng tối đa của gói M0].
+- Gói miễn phí. EMQX Cloud và MongoDB Atlas M0 đều dùng gói miễn phí, có giới hạn về dung lượng và hiệu năng. EMQX Serverless cho tối đa 1.000 phiên kết nối đồng thời và 1.000 bản tin mỗi giây, hạn mức chi tiêu 0 USD nên vượt phần miễn phí thì dịch vụ ngừng. Atlas M0 giới hạn dung lượng ở mức 512 MB, hiện mới dùng 1,80 MB.
 - Ngưỡng dự phòng cứng trong firmware. Luật dự phòng dùng 45 °C. Nếu admin đổi ngưỡng quạt trên server, hai nơi lệch nhau cho đến khi nạp lại firmware.
 - Độ chính xác của DHT22. Sai số theo hãng khoảng ±0,5 °C với nhiệt độ và ±2 đến 5 %RH với độ ẩm. Giá trị trên 80 °C nằm ngoài dải đo nên backend loại bỏ.
 - Telemetry và ack dùng QoS 0. Bản tin có thể mất, và nhóm không có cơ chế gửi lại ở tầng ứng dụng.
 - Đo độ trễ chịu ảnh hưởng của lệnh retained. Sau khi nối lại, độ trễ gồm cả thời gian thiết bị offline.
+
+Hình 7.1 là cấu hình phân quyền trên broker ngày 16/11/2026, tên tài khoản đã được thay bằng vai trò.
+
+![Hình 7.1: Phân quyền tài khoản trên EMQX Cloud ở chế độ blacklist](emqx-acl.png)
 
 ## Hướng phát triển
 
@@ -52,7 +56,7 @@ Sản phẩm phù hợp với tủ rack nhỏ ở nơi không có người trự
 
 Mô hình triển khai có hai hướng. Hướng thứ nhất là bán thiết bị kèm tài khoản trên một dịch vụ đám mây dùng chung do nhóm vận hành. Khách chỉ cần cắm nguồn và nối Wi-Fi. Hướng thứ hai là bán thiết bị cùng hướng dẫn để khách tự dựng backend của mình. Hướng này rẻ hơn cho nhóm nhưng cần khách có kiến thức kỹ thuật.
 
-Để bán được, nhóm cần giải quyết các hạn chế ở mục trên, nhất là chứng chỉ TLS, hỗ trợ nhiều thiết bị và thu hồi token. Chi phí vận hành đám mây phải chia cho số thiết bị đang chạy: [điền sau: chi phí hạ tầng mỗi tháng và số thiết bị tối thiểu để hòa vốn].
+Để bán được, nhóm cần giải quyết các hạn chế ở mục trên, nhất là chứng chỉ TLS, hỗ trợ nhiều thiết bị và thu hồi token. Chi phí vận hành đám mây phải chia cho số thiết bị đang chạy: chi phí hạ tầng hiện chủ yếu là máy EC2, khoảng 10 USD mỗi tháng theo tính toán của nhóm. Số thiết bị tối thiểu để hòa vốn: [điền sau: tính theo giá bán của Tiến].
 
 <!-- owner: tien -->
 ### Giá thành và giá bán dự kiến

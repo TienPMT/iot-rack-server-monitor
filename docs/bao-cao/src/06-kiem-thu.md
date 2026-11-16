@@ -86,10 +86,10 @@ Bảng 6.4: Sai số của DHT22 so với thiết bị chuẩn
 
 | Đại lượng | Sai số theo hãng | Lệch trung bình trước khi bù | Lệch lớn nhất | Lệch sau khi bù |
 |---|---|---|---|---|
-| Nhiệt độ (°C) | [điền sau: theo datasheet] | [điền sau] | [điền sau] | [điền sau] |
-| Độ ẩm (%RH) | [điền sau: theo datasheet] | [điền sau] | [điền sau] | [điền sau] |
+| Nhiệt độ (°C) | ±0,5 | [điền sau] | [điền sau] | [điền sau] |
+| Độ ẩm (%RH) | ±2 (tối đa ±5) | [điền sau] | [điền sau] | [điền sau] |
 
-Thiết bị chuẩn và sai số của nó: [điền sau: tên thiết bị, sai số]. Với cảm biến nước, kết quả là số lần module báo đúng trong 5 lần khô và 5 lần ướt: [điền sau].
+Cột sai số theo hãng lấy từ datasheet AM2302/DHT22 (dải đo -40 đến 80 °C và 0 đến 100 %RH, độ phân giải 0,1). Thiết bị chuẩn và sai số của nó: [điền sau: tên thiết bị, sai số]. Với cảm biến nước, kết quả là số lần module báo đúng trong 5 lần khô và 5 lần ướt: [điền sau].
 
 <!-- owner: tien -->
 ### Mức tiêu thụ điện
