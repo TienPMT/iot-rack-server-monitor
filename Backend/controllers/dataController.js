@@ -51,6 +51,7 @@ const getHistory = async (req, res) => {
         }
         res.json(await getHistoryInRange(rangeMs));
     } catch (error) {
+        console.error('Loi truy xuat lich su:', error.message);
         res.status(500).json({ error: 'Lỗi truy xuất CSDL' });
     }
 };

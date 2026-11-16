@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 
 Object.assign(process.env, {
@@ -116,4 +116,37 @@ test('ensureAdmin creates, promotes and is idempotent without duplicates', async
     // Mật khẩu cũ (có thể do người khác tự đăng ký) bị thay bằng ADMIN_PASSWORD
     assert.ok(await bcrypt.compare('password1', promoted.password));
     assert.equal(await User.countDocuments({ username: 'rootadmin' }), 1);
+});
+
+// ---- lỗi DB: 500 chung cho client, chi tiết chỉ nằm trong log ----
+const DB_FAILURE = 'db-secret-detail';
+const failOn = (t, method) => {
+    mock.method(User, method, async () => { throw new Error(DB_FAILURE); });
+    const logged = mock.method(console, 'error', () => {});
+    t.after(() => mock.restoreAll());
+    return logged;
+};
+
+test('register returns generic 500 and logs the error when the database fails', async (t) => {
+    const base = await start(t);
+    const logged = failOn(t, 'findOne');
+
+    const res = await post(`${base}/register`, { username: 'alice01', password: 'password1' });
+
+    assert.equal(res.status, 500);
+    assert.deepEqual(await res.json(), { message: 'Lỗi server' });
+    assert.equal(logged.mock.callCount(), 1);
+    assert.deepEqual(logged.mock.calls[0].arguments, ['Loi dang ky:', DB_FAILURE]);
+});
+
+test('login returns generic 500 and logs the error when the database fails', async (t) => {
+    const base = await start(t);
+    const logged = failOn(t, 'findOne');
+
+    const res = await post(`${base}/login`, { username: 'alice01', password: 'password1' });
+
+    assert.equal(res.status, 500);
+    assert.deepEqual(await res.json(), { message: 'Lỗi server' });
+    assert.equal(logged.mock.callCount(), 1);
+    assert.deepEqual(logged.mock.calls[0].arguments, ['Loi dang nhap:', DB_FAILURE]);
 });

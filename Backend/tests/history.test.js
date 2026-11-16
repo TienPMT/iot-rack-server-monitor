@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 
 Object.assign(process.env, {
@@ -107,4 +107,17 @@ test('downsamples over 500 points, averages to 0.1 and keeps leak flag', async (
         assert.equal(p.temperature, Math.round(p.temperature * 10) / 10);
         assert.equal(p.humidity, Math.round(p.humidity * 10) / 10);
     }
+});
+
+test('history returns generic 500 and logs the error when the database fails', async (t) => {
+    mock.method(SensorData, 'find', () => { throw new Error('db-secret-detail'); });
+    const logged = mock.method(console, 'error', () => {});
+    t.after(() => mock.restoreAll());
+
+    const res = await get('/api/history');
+
+    assert.equal(res.status, 500);
+    assert.deepEqual(await res.json(), { error: 'Lỗi truy xuất CSDL' });
+    assert.equal(logged.mock.callCount(), 1);
+    assert.deepEqual(logged.mock.calls[0].arguments, ['Loi truy xuat lich su:', 'db-secret-detail']);
 });

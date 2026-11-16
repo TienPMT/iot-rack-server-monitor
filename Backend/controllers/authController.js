@@ -33,6 +33,7 @@ const register = async (req, res) => {
         await newUser.save();
         res.status(201).json({ message: 'Tạo tài khoản thành công' });
     } catch (error) {
+        console.error('Loi dang ky:', error.message);
         res.status(500).json({ message: 'Lỗi server' });
     }
 };
@@ -62,6 +63,7 @@ const login = async (req, res) => {
 
         res.json({ message: 'Đăng nhập thành công', token, role: user.role });
     } catch (error) {
+        console.error('Loi dang nhap:', error.message);
         res.status(500).json({ message: 'Lỗi server' });
     }
 };
