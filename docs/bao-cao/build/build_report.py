@@ -103,6 +103,16 @@ def parse_md(text: str, front: bool) -> list[Block]:
     while i < len(lines):
         line = lines[i].rstrip()
         stripped = line.strip()
+        if stripped.startswith("```"):
+            flush()
+            i += 1
+            code_lines: list[str] = []
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i].rstrip())
+                i += 1
+            blocks.append(Block("code", cur_owner(), text="\n".join(code_lines), front=front))
+            i += 1
+            continue
         m = OWNER_RE.match(stripped)
         if m:
             flush()
@@ -238,6 +248,22 @@ def inline(text: str, base: str = "", b: bool = False, i: bool = False) -> str:
             out.append(run(m.group("c"), base, b, i, code=True))
         pos = m.end()
     out.append(run(text[pos:], base, b, i))
+    return "".join(out)
+
+
+def code_xml(text: str) -> str:
+    """Khối mã: Courier New 10, giãn dòng đơn, nền xám nhạt, giữ nguyên khoảng trắng đầu dòng."""
+    ppr = ('<w:keepLines/><w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>'
+           '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>')
+    rpr = ('<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>'
+           '<w:sz w:val="20"/><w:szCs w:val="20"/>')
+    lines = text.split("\n")
+    out = []
+    for k, ln in enumerate(lines):
+        keep = "<w:keepNext/>" if k < len(lines) - 1 else ""
+        run_xml = f'<w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{esc(ln)}</w:t></w:r>' if ln else ""
+        out.append(f"<w:p><w:pPr>{keep}{ppr}</w:pPr>{run_xml}</w:p>")
+    out.append(para("Noidungbang", "", '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'))
     return "".join(out)
 
 
@@ -597,6 +623,8 @@ def render_blocks(blocks: list[Block], all_blocks: list[Block], ids: Ids, media:
             out.append(para("Noidung", inline(b.text)))
         elif b.kind == "bullet":
             out.append(para("Gachdaudongcap1", inline(b.text)))
+        elif b.kind == "code":
+            out.append(code_xml(b.text))
         elif b.kind == "table":
             if b.caption:
                 out.append(caption_xml(ids, b, "Chuthichbang"))

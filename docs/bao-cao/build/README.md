@@ -21,6 +21,7 @@ Sau khi mở bằng Word, nhấn Ctrl+A rồi F9 để cập nhật mục lục,
 - Bảng dạng `| a | b |` (dòng đầu là tiêu đề). Dòng `Bảng 6.1: Tên bảng` ngay trước bảng thành tên bảng đặt phía trên.
 - Ảnh: `![Hình 3.1: Tên hình](file.png)`, tìm trong `docs/bao-cao/diagrams/` rồi `src/`. Ảnh được co về bề rộng chữ, giữ tỉ lệ. Tên hình đặt bên dưới.
 - Tên hình và bảng là trường SEQ thật của Word (`SEQ Hình`, `SEQ Bảng`, kèm `\r` để đúng số x.y), nên F9 vẫn lập được danh mục. Số x.y do người viết gõ, script cảnh báo nếu lệch số chương hoặc số thứ tự.
+- Khối mã: mở và đóng bằng ```` ``` ````. Mỗi dòng thành một đoạn Courier New 10, giãn dòng đơn, nền xám nhạt. Giữ dòng ≤ 70 ký tự để không bị xuống dòng.
 - Inline: `**đậm**`, `*nghiêng*`, `` `mã` ``. `[điền sau: ...]` và `[Tiến viết ...]`, `[Tuấn viết ...]`, `[Nam viết ...]`, `[Trí viết ...]` được tô vàng.
 - Chỉ thị: khối `:::cover ... :::` (dữ liệu bìa, xem `00-front.md`), `:::sign` (ngày và bảng chữ ký), `:::toc`, `:::lof`, `:::lot`.
 - File `00-*.md` là phần trước chương (bìa, cam đoan, mục lục). Phần còn lại là thân báo cáo.
