@@ -5,6 +5,7 @@ const { evaluateRules } = require('./ruleEngine');
 const { recordAck } = require('./latencyService');
 const { recordStatus } = require('./deviceStatus');
 const { setControlClient } = require('./controlPublisher');
+const { validateTelemetry } = require('../utils/telemetryValidator');
 
 const ACK_TOPIC = 'rack01/ack';
 const STATUS_TOPIC = 'rack01/status';
@@ -52,6 +53,13 @@ const initMQTT = () => {
         if (topic === 'rack01/telemetry') {
             try {
                 const payload = JSON.parse(message.toString());
+
+                // Bỏ qua dữ liệu sai dải/kiểu trước khi lưu và trước rule engine
+                const { ok, errors } = validateTelemetry(payload);
+                if (!ok) {
+                    console.warn('Bo qua telemetry khong hop le:', errors.join('; '));
+                    return;
+                }
                 console.log('Nhan duoc du lieu moi:', payload);
 
                 // Ghi lịch sử vào Database
