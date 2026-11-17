@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 
 const FRONTEND_DIR = path.resolve(__dirname, '..', '..', '..', 'Frontend');
@@ -17,6 +18,7 @@ function loadPage({
   storage = {},
   fetchRoutes = {},
   config,
+  scriptDir = FRONTEND_DIR,
 } = {}) {
   let html = fs.readFileSync(path.join(FRONTEND_DIR, page), 'utf8');
   // Strip every <script> tag; only files listed in `scripts` are evaluated.
@@ -116,11 +118,13 @@ function loadPage({
   };
 
   for (const name of scripts) {
-    const file = path.join(FRONTEND_DIR, name);
+    const file = path.join(scriptDir, name);
     if (!fs.existsSync(file)) {
-      throw new Error(`loadPage: script not found: Frontend/${name}`);
+      throw new Error(`loadPage: script not found: ${file}`);
     }
-    window.eval(fs.readFileSync(file, 'utf8'));
+    // Classic-script semantics: top-level let/const/class share the global lexical scope.
+    new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file })
+      .runInContext(dom.getInternalVMContext());
   }
 
   async function flush() {
