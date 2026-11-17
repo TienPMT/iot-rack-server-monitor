@@ -170,3 +170,33 @@ test('device status polled every 15000 ms', () => {
     page.close();
   }
 });
+
+test('role label shows Quản trị viên for admin', () => {
+  const page = loadPage({ storage: { token: 't', role: 'admin' } });
+  try {
+    assert.strictEqual(text(page, 'userRole'), 'Quản trị viên');
+  } finally {
+    page.close();
+  }
+});
+
+test('role label shows Người dùng for user', () => {
+  const page = loadPage({ storage: { token: 't', role: 'user' } });
+  try {
+    assert.strictEqual(text(page, 'userRole'), 'Người dùng');
+  } finally {
+    page.close();
+  }
+});
+
+test('logout clears session and navigates to login.html', () => {
+  const page = loadPage({ storage: { token: 't', role: 'admin' } });
+  try {
+    page.document.getElementById('logoutBtn').click();
+    assert.strictEqual(page.window.localStorage.getItem('token'), null);
+    assert.strictEqual(page.window.localStorage.getItem('role'), null);
+    assert.deepStrictEqual(page.navigations, ['login.html']);
+  } finally {
+    page.close();
+  }
+});

@@ -158,9 +158,24 @@
     });
   }
 
+  var ROLE_LABELS = { admin: 'Quản trị viên', user: 'Người dùng' };
+
+  function setupSession() {
+    var roleEl = $('userRole');
+    if (roleEl) roleEl.textContent = ROLE_LABELS[state.role] || '';
+    var logoutBtn = $('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function () {
+        window.RackApi.clearSession();
+        window.RackApi.navigate('login.html');
+      });
+    }
+  }
+
   function init() {
     if (!window.RackApi.requireLogin()) return;
     state.role = window.RackApi.getRole();
+    setupSession();
     historyChart = createChart();
     connectMqtt();
     refreshDeviceStatus();
