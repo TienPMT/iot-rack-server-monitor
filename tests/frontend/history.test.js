@@ -213,6 +213,52 @@ test('message is cleared on success with data and on realtime', async () => {
   }
 });
 
+test('all rows invalid shows empty message', async () => {
+  const bad = [
+    { temperature: null, humidity: 50, timestamp: '2026-11-17T00:00:00Z' },
+    { temperature: 25, humidity: 'x', timestamp: '2026-11-17T01:00:00Z' },
+  ];
+  const page = loadPage({
+    storage,
+    fetchRoutes: { 'GET /api/history?range=1h': { status: 200, body: bad } },
+  });
+  try {
+    btn(page, '1h').click();
+    await page.flush();
+    assert.strictEqual(msg(page), EMPTY_MSG);
+    assert.strictEqual(page.window.RackDashboard.chart.data.labels.length, 0);
+  } finally {
+    page.close();
+  }
+});
+
+test('clicking Realtime while already realtime keeps the chart', async () => {
+  const page = loadPage({ storage });
+  try {
+    emitLive(page, 30, 40);
+    emitLive(page, 31, 41);
+    const chart = page.window.RackDashboard.chart;
+    assert.strictEqual(chart.data.labels.length, 2);
+    btn(page, 'realtime').click();
+    await page.flush();
+    assert.strictEqual(chart.data.labels.length, 2);
+    assert.deepStrictEqual(Array.from(chart.data.datasets[0].data), [30, 31]);
+    assert.ok(btn(page, 'realtime').classList.contains('active'));
+    assert.strictEqual(page.window.RackDashboard.state.mode, 'realtime');
+  } finally {
+    page.close();
+  }
+});
+
+test('historyMsg is a block element', () => {
+  const page = loadPage({ storage });
+  try {
+    assert.ok(page.document.getElementById('historyMsg').classList.contains('d-block'));
+  } finally {
+    page.close();
+  }
+});
+
 test('stale history response is ignored (latest click wins)', async () => {
   const page = loadPage({ storage });
   try {
