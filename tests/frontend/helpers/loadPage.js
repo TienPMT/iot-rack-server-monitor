@@ -5,10 +5,10 @@ const { JSDOM } = require('jsdom');
 const FRONTEND_DIR = path.resolve(__dirname, '..', '..', '..', 'Frontend');
 
 const DEFAULT_CONFIG = {
-  API_BASE_URL: 'http://api.test',
-  MQTT_URL: 'ws://mqtt.test:8083/mqtt',
-  MQTT_USERNAME: 'test-user',
-  MQTT_PASSWORD: 'test-pass',
+  mqttUrl: 'wss://broker.emqx.io:8084/mqtt',
+  mqttUsername: 'test',
+  mqttPassword: 'test',
+  telemetryTopic: 'rack01/telemetry',
 };
 
 function loadPage({
