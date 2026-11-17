@@ -200,3 +200,19 @@ test('logout clears session and navigates to login.html', () => {
     page.close();
   }
 });
+
+test('chart axes do not clip real readings', () => {
+  const page = loadPage({ storage });
+  try {
+    const { scales } = page.window.RackDashboard.chart.config.options;
+    assert.strictEqual(scales.y.min, undefined);
+    assert.strictEqual(scales.y.max, undefined);
+    assert.strictEqual(scales.y.suggestedMin, 20);
+    assert.strictEqual(scales.y.suggestedMax, 50);
+    assert.strictEqual(scales.y1.min, 0);
+    assert.strictEqual(scales.y1.max, 100);
+    assert.strictEqual(scales.y1.suggestedMin, 40);
+  } finally {
+    page.close();
+  }
+});

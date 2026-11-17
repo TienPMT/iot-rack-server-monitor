@@ -455,8 +455,8 @@
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         scales: {
-          y: { type: 'linear', position: 'left', min: 20, max: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
-          y1: { type: 'linear', position: 'right', min: 40, max: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
+          y: { type: 'linear', position: 'left', suggestedMin: 20, suggestedMax: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
+          y1: { type: 'linear', position: 'right', min: 0, max: 100, suggestedMin: 40, suggestedMax: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
         },
       },
     });
