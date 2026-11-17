@@ -138,6 +138,19 @@
       statusEl.textContent = 'Đã kết nối MQTT';
     });
 
+    client.on('reconnect', function () {
+      statusEl.textContent = 'Đang kết nối lại MQTT...';
+    });
+    client.on('offline', function () {
+      statusEl.textContent = 'Mất kết nối MQTT';
+    });
+    client.on('close', function () {
+      statusEl.textContent = 'Mất kết nối MQTT';
+    });
+    client.on('error', function () {
+      statusEl.textContent = 'Lỗi kết nối MQTT';
+    });
+
     client.on('message', function (msgTopic, message) {
       if (msgTopic !== topic) return;
       var reading = parseTelemetry(String(message));

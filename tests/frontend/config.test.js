@@ -31,6 +31,28 @@ test('missing config shows error and does not connect', () => {
   }
 });
 
+test('mqttStatus reflects disconnect, reconnect and error states', () => {
+  const page = loadPage({ storage });
+  try {
+    const client = page.mqtt.clients[0];
+    const status = () => page.document.getElementById('mqttStatus').textContent;
+    client.emit('connect');
+    assert.strictEqual(status(), 'Đã kết nối MQTT');
+    client.emit('offline');
+    assert.strictEqual(status(), 'Mất kết nối MQTT');
+    client.emit('connect');
+    assert.strictEqual(status(), 'Đã kết nối MQTT');
+    client.emit('close');
+    assert.strictEqual(status(), 'Mất kết nối MQTT');
+    client.emit('reconnect');
+    assert.strictEqual(status(), 'Đang kết nối lại MQTT...');
+    client.emit('error', new Error('boom secret detail'));
+    assert.strictEqual(status(), 'Lỗi kết nối MQTT');
+  } finally {
+    page.close();
+  }
+});
+
 test('app.js has no hard-coded credentials', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '..', '..', 'Frontend', 'app.js'), 'utf8');
   assert.doesNotMatch(src, /emqxsl\.com|password:\s*'/);
