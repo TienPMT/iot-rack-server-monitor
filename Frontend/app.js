@@ -313,6 +313,8 @@
         setControlMsg('');
       } else {
         setControlMsg(controlErrorText(res));
+        // Mode may have changed under us: refresh the badge from the server.
+        if (res.status === 409) loadRules();
       }
     } finally {
       if (btn) btn.disabled = false;
@@ -332,8 +334,17 @@
     }
   }
 
+  function setStale(on) {
+    var el = $('staleNote');
+    if (!el) return;
+    // Only meaningful once a reading is on screen.
+    if (on && state.lastReading) el.classList.remove('d-none');
+    else el.classList.add('d-none');
+  }
+
   function applyTelemetry(reading) {
     state.lastReading = reading;
+    setStale(false);
     $('currentTemp').textContent = formatOneDecimal(reading.temperature) + ' °C';
     $('currentHum').textContent = formatOneDecimal(reading.humidity) + ' %';
     applyLevels(reading);
@@ -466,6 +477,7 @@
       info = DEVICE_BADGES[res.data.status];
     }
     setBadge(info);
+    if (info === DEVICE_BADGES.offline) setStale(true);
   }
 
   function createChart() {
@@ -474,8 +486,8 @@
       data: {
         labels: [],
         datasets: [
-          { label: 'Nhiệt độ (°C)', borderColor: '#dc3545', backgroundColor: 'rgba(220, 53, 69, 0.1)', borderWidth: 2, tension: 0.4, fill: true, data: [], yAxisID: 'y' },
-          { label: 'Độ ẩm (%)', borderColor: '#0d6efd', backgroundColor: 'rgba(13, 110, 253, 0.1)', borderWidth: 2, tension: 0.4, fill: true, data: [], yAxisID: 'y1' },
+          { label: 'Nhiệt độ (°C)', borderColor: '#dc3545', backgroundColor: 'rgba(220, 53, 69, 0.1)', borderWidth: 2, tension: 0.4, cubicInterpolationMode: 'monotone', fill: true, data: [], yAxisID: 'y' },
+          { label: 'Độ ẩm (%)', borderColor: '#0d6efd', backgroundColor: 'rgba(13, 110, 253, 0.1)', borderWidth: 2, tension: 0.4, cubicInterpolationMode: 'monotone', fill: true, data: [], yAxisID: 'y1' },
         ],
       },
       options: {
@@ -484,7 +496,7 @@
         interaction: { mode: 'index', intersect: false },
         scales: {
           y: { type: 'linear', position: 'left', suggestedMin: 20, suggestedMax: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
-          y1: { type: 'linear', position: 'right', min: 0, max: 100, suggestedMin: 40, suggestedMax: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
+          y1: { type: 'linear', position: 'right', min: 0, max: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
         },
       },
     });
@@ -519,9 +531,11 @@
     });
     client.on('offline', function () {
       statusEl.textContent = 'Mất kết nối MQTT';
+      setStale(true);
     });
     client.on('close', function () {
       statusEl.textContent = 'Mất kết nối MQTT';
+      setStale(true);
     });
     client.on('error', function () {
       statusEl.textContent = 'Lỗi kết nối MQTT';

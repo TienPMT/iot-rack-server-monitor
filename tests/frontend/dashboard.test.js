@@ -211,7 +211,19 @@ test('chart axes do not clip real readings', () => {
     assert.strictEqual(scales.y.suggestedMax, 50);
     assert.strictEqual(scales.y1.min, 0);
     assert.strictEqual(scales.y1.max, 100);
-    assert.strictEqual(scales.y1.suggestedMin, 40);
+    assert.strictEqual(scales.y1.suggestedMin, undefined);
+    assert.strictEqual(scales.y1.suggestedMax, undefined);
+  } finally {
+    page.close();
+  }
+});
+
+test('chart datasets use monotone interpolation (no overshoot between points)', () => {
+  const page = loadPage({ storage });
+  try {
+    const { datasets } = page.window.RackDashboard.chart.config.data;
+    assert.strictEqual(datasets.length, 2);
+    for (const ds of datasets) assert.strictEqual(ds.cubicInterpolationMode, 'monotone');
   } finally {
     page.close();
   }

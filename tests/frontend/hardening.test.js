@@ -138,3 +138,83 @@ test('Chart missing: history range with data does not throw', async () => {
     page.close();
   }
 });
+
+// ---- Finding 3: mode badge refreshed after a control 409 ----
+test('control 409 re-fetches rules to refresh the mode badge', async () => {
+  const page = loadPage({
+    storage: adminStorage,
+    fetchRoutes: {
+      'GET /api/rules': { status: 200, body: { mode: 'manual' } },
+      'POST /api/control': { status: 409, body: { message: 'auto' } },
+    },
+  });
+  try {
+    await page.flush();
+    const rulesGets = () => page.fetchCalls.filter((c) => c.method === 'GET' && c.url === '/api/rules').length;
+    assert.strictEqual(rulesGets(), 1);
+    await page.window.RackDashboard.sendControl();
+    await page.flush();
+    assert.strictEqual(rulesGets(), 2);
+  } finally {
+    page.close();
+  }
+});
+
+// ---- Finding 4: stale readings note ----
+const READING = JSON.stringify({ temperature: 30, humidity: 50, water_leak: false });
+const STALE_NOTE = 'Số liệu hiển thị là lần đo cuối, chưa có cập nhật mới';
+
+test('stale note appears on MQTT offline/close and hides on next telemetry', async () => {
+  for (const evt of ['offline', 'close']) {
+    const page = loadPage({ storage: adminStorage });
+    try {
+      await page.flush();
+      const note = page.document.getElementById('staleNote');
+      assert.strictEqual(note.textContent, STALE_NOTE);
+      assert.ok(note.classList.contains('d-none'));
+      const c = page.mqtt.clients[0];
+      c.emit('message', TOPIC, READING);
+      assert.ok(note.classList.contains('d-none'));
+      c.emit(evt);
+      assert.ok(!note.classList.contains('d-none'), evt);
+      c.emit('message', TOPIC, READING);
+      assert.ok(note.classList.contains('d-none'), evt);
+    } finally {
+      page.close();
+    }
+  }
+});
+
+test('stale note appears when device badge becomes offline', async () => {
+  let status = 'online';
+  const page = loadPage({
+    storage: adminStorage,
+    fetchRoutes: {
+      'GET /api/device/status': () => ({ status: 200, body: { status, since: null, events: [] } }),
+    },
+  });
+  try {
+    await page.flush();
+    const note = page.document.getElementById('staleNote');
+    page.mqtt.clients[0].emit('message', TOPIC, READING);
+    assert.ok(note.classList.contains('d-none'));
+    status = 'offline';
+    await page.window.RackDashboard.refreshDeviceStatus();
+    assert.ok(!note.classList.contains('d-none'));
+    page.mqtt.clients[0].emit('message', TOPIC, READING);
+    assert.ok(note.classList.contains('d-none'));
+  } finally {
+    page.close();
+  }
+});
+
+test('stale note stays hidden when no reading has ever been shown', async () => {
+  const page = loadPage({ storage: adminStorage });
+  try {
+    await page.flush();
+    page.mqtt.clients[0].emit('offline');
+    assert.ok(page.document.getElementById('staleNote').classList.contains('d-none'));
+  } finally {
+    page.close();
+  }
+});
