@@ -72,14 +72,14 @@
 
   function tempLevel(t, rules) {
     if (!rules) return 'normal';
-    if (t >= rules.critical_temp_threshold) return 'critical';
-    if (t >= rules.fan_temp_threshold) return 'warn';
+    if (t > rules.critical_temp_threshold) return 'critical';
+    if (t > rules.fan_temp_threshold) return 'warn';
     return 'normal';
   }
 
   function humidityLevel(h, rules) {
     if (!rules) return 'normal';
-    if (h >= rules.humidity_alert_threshold) return 'critical';
+    if (h > rules.humidity_alert_threshold) return 'critical';
     return 'normal';
   }
 
