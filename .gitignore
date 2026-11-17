@@ -19,3 +19,6 @@ Thumbs.db
 # Ảnh chụp gốc cho báo cáo (có thể chứa host broker), chỉ commit bản đã cắt trong diagrams/
 docs/bao-cao/Image/
 __pycache__/
+
+# Cấu hình MQTT cục bộ của Frontend (chứa mật khẩu broker)
+Frontend/config.js

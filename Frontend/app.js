@@ -1,6 +1,6 @@
 // Khởi tạo biểu đồ Chart.js
-const ctx = document.getElementById('historyChart').getContext('2d');
-const historyChart = new Chart(ctx, {
+const historyCanvas = document.getElementById('historyChart');
+const historyChart = new Chart(historyCanvas, {
     type: 'line',
     data: {
         labels: [],
@@ -21,29 +21,30 @@ const historyChart = new Chart(ctx, {
 });
 
 // KẾT NỐI MQTT QUA WEBSOCKET
-// Sử dụng giao thức wss:// qua cổng 8084 của EMQX
-const mqttHost = 'wss://h7ed17af.ala.asia-southeast1.emqxsl.com:8084/mqtt';
-const options = {
-    clientId: 'web_dashboard_' + Math.random().toString(16).substr(2, 8),
-    username: 'tien',
-    password: '123456789',
-    clean: true
-};
+// Cấu hình broker nằm trong Frontend/config.js (git-ignored, xem config.example.js)
+const cfg = window.RACK_CONFIG;
+const mqttStatusEl = document.getElementById('mqttStatus');
+let client = null;
 
-const client = mqtt.connect(mqttHost, options);
+if (!cfg || !cfg.mqttUrl) {
+    mqttStatusEl.textContent = 'Thiếu cấu hình MQTT (Frontend/config.js)';
+} else {
+    mqttStatusEl.textContent = 'Đang kết nối MQTT...';
+    client = mqtt.connect(cfg.mqttUrl, {
+        clientId: 'web_dashboard_' + Math.random().toString(16).substr(2, 8),
+        username: cfg.mqttUsername,
+        password: cfg.mqttPassword,
+        clean: true
+    });
 
-client.on('connect', () => {
-    console.log('Web Dashboard đã kết nối thành công tới EMQX Cloud!');
-    // Đăng ký nghe kênh dữ liệu từ mạch ESP32
-    client.subscribe('rack01/telemetry');
-    
-    // Đổi trạng thái trên giao diện
-    const statusEl = document.querySelector('.status-online');
-    statusEl.innerText = '● Đang kết nối';
-});
+    client.on('connect', () => {
+        client.subscribe(cfg.telemetryTopic);
+        mqttStatusEl.textContent = 'Đã kết nối MQTT';
+    });
+}
 
-client.on('message', (topic, message) => {
-    if (topic === 'rack01/telemetry') {
+if (client) client.on('message', (topic, message) => {
+    if (topic === cfg.telemetryTopic) {
         // Bóc tách chuỗi JSON từ ESP32
         const payload = JSON.parse(message.toString());
         const timeString = new Date().toLocaleTimeString();
@@ -90,5 +91,3 @@ function toggleDevice(btnId, deviceName) {
         btn.innerText = `Bật ${deviceName}`;
     }
 }
-
-setInterval(generateFakeData, 2000);
