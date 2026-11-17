@@ -239,12 +239,16 @@ sudo ADMIN_USERNAME=<tên> ADMIN_PASSWORD='<mật khẩu ≥ 8 ký tự>' node -
 
 Dữ liệu trong Atlas giữ nguyên khi cập nhật code. Chỉ **thêm** trường mới, không đổi hay xoá trường cũ, để dữ liệu 7 ngày vẫn đọc được.
 
-Nếu trên server có sửa tay `Frontend/app.js` (user/mật khẩu MQTT của frontend), `git pull` sẽ báo xung đột. Dùng `git stash && git pull && git stash pop`.
+Từ phiên bản này, cấu hình MQTT của frontend nằm trong `Frontend/config.js` (file này bị git bỏ qua). Trên server, tạo file bằng cách sao chép `Frontend/config.example.js` thành `Frontend/config.js`, rồi điền tài khoản `rack_web` (tài khoản chỉ có quyền subscribe).
+
+Nếu trên server vẫn còn bản `Frontend/app.js` sửa tay, hãy bỏ thay đổi đó trước khi pull: `git checkout -- Frontend/app.js && git pull && npm install --omit=dev`, sau đó tạo `config.js` như trên. Không dùng `git stash pop` vì sẽ xung đột với `app.js` mới.
+
+Lưu ý: `config.js` được Express phục vụ công khai, nên chỉ được đặt tài khoản chỉ đọc (subscribe-only) vào đó.
 
 ## 11. Bảo mật và dọn dẹp
 
 - Không commit: file `.pem`, `/etc/rack-monitor/env`, `.env`, chuỗi `MONGO_URI`.
-- Mật khẩu MQTT hiện đang nằm trong code trên GitHub. Nên **đổi mật khẩu MQTT trong EMQX**, rồi chỉ đặt mật khẩu mới vào file env của server.
+- Mật khẩu MQTT hiện đang nằm trong code trên GitHub. Nên **đổi mật khẩu MQTT trong EMQX**, rồi chỉ đặt mật khẩu mới vào file env của server. Tài khoản cũ vẫn còn trong lịch sử git nên bắt buộc phải đổi (rotate) mật khẩu.
 - Sau khi bảo vệ xong:
   - **Terminate** máy EC2 và **Release** Elastic IP (IP vẫn bị tính tiền nếu chỉ dừng máy mà không release).
   - Xoá cluster Atlas nếu không dùng nữa.
@@ -257,7 +261,7 @@ Nếu trên server có sửa tay `Frontend/app.js` (user/mật khẩu MQTT của
 | SSH báo `Connection timed out` | IP nhà bạn đã đổi, cập nhật luật cổng 22 về **My IP** mới |
 | Caddy không cấp được HTTPS | Cổng 80 hoặc 443 chưa mở, hoặc sai tên `...sslip.io` |
 | Web mở được nhưng đăng nhập lỗi | Frontend còn gọi `http://localhost:3000/api` (xem bước 0.2) |
-| Dashboard không có số realtime | Frontend nối thẳng EMQX qua `wss:8084`. Kiểm tra EMQX còn chạy và tài khoản MQTT của frontend |
+| Dashboard không có số realtime | Frontend nối thẳng EMQX qua `wss:8084`. Kiểm tra EMQX còn chạy và tài khoản MQTT của frontend. Kiểm tra `Frontend/config.js` có tồn tại không (thiếu thì dashboard hiện "Thiếu cấu hình MQTT") |
 | Backend chạy nhưng không có dòng `da ket noi EMQX Cloud!` | MQTT sai user/mật khẩu hoặc URL. Backend không in lỗi MQTT; thử kết nối riêng bằng `node --env-file=... -e` như ở bước 5 |
 | Dữ liệu không đến dù server chạy | ESP32 chưa nạp lại firmware với host và tài khoản EMQX mới. Sửa file `.ino` không đổi firmware trong chip, phải bấm Upload |
 | `EC2 CreateKeyPair ... explicit deny` | Xem bước 3 (import key hoặc user data) |
