@@ -19,6 +19,8 @@
   var HISTORY_EMPTY_MSG = 'Chưa có dữ liệu trong khoảng này';
   var HISTORY_ERROR_MSG = 'Không tải được lịch sử';
   var rulesCardActive = false;
+  var rulesLoaded = false;
+  var RULES_LOAD_FAIL_MSG = 'Không tải được cấu hình, tải lại trang để thử lại';
 
   function $(id) {
     return document.getElementById(id);
@@ -93,8 +95,20 @@
     var res = await window.RackApi.apiFetch('/api/rules');
     if (res.ok && res.data && typeof res.data === 'object') {
       state.rules = res.data;
+      rulesLoaded = true;
       if (state.lastReading) applyLevels(state.lastReading);
-      if (rulesCardActive) fillRuleForm(state.rules);
+      if (rulesCardActive) {
+        fillRuleForm(state.rules);
+        var saveBtn = $('saveRules');
+        if (saveBtn) saveBtn.disabled = false;
+        var msgEl = $('rulesMsg');
+        if (msgEl && msgEl.textContent === RULES_LOAD_FAIL_MSG) {
+          msgEl.className = 'd-none';
+          msgEl.textContent = '';
+        }
+      }
+    } else if (!rulesLoaded && rulesCardActive) {
+      showRulesMsg('danger', RULES_LOAD_FAIL_MSG);
     }
     updateModeBadge();
   }
@@ -202,6 +216,10 @@
 
   async function saveRules() {
     var btn = $('saveRules');
+    if (!rulesLoaded) {
+      showRulesMsg('danger', RULES_LOAD_FAIL_MSG);
+      return;
+    }
     var values = collectRuleForm();
     var errors = validateRuleForm(values);
     if (errors.length) {
@@ -239,6 +257,8 @@
     var card = $('rulesCard');
     if (!card || window.RackApi.getRole() !== 'admin') return false;
     card.classList.remove('d-none');
+    var saveBtn = $('saveRules');
+    if (saveBtn) saveBtn.disabled = true; // enabled only after rules are loaded
     var form = $('rulesForm');
     if (form) {
       form.addEventListener('submit', function (e) {
