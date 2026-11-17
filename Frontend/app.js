@@ -14,6 +14,10 @@
 
   var state = { mode: 'realtime', rules: null, role: null, lastReading: null };
   var historyChart = null;
+  var historyRequestId = 0;
+  var HISTORY_RANGES = ['realtime', '1h', '24h', '7d'];
+  var HISTORY_EMPTY_MSG = 'Chưa có dữ liệu trong khoảng này';
+  var HISTORY_ERROR_MSG = 'Không tải được lịch sử';
   var rulesCardActive = false;
 
   function $(id) {
@@ -28,6 +32,19 @@
     var d = date instanceof Date ? date : new Date(date);
     if (isNaN(d.getTime())) return '';
     return d.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
+  }
+
+  function formatVnDateTime(date) {
+    var d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
   }
 
   function isFiniteNumber(v) {
@@ -238,6 +255,77 @@
     }
   }
 
+  function setHistoryMsg(text) {
+    var el = $('historyMsg');
+    if (el) el.textContent = text;
+  }
+
+  function clearChart() {
+    if (!historyChart) return;
+    var data = historyChart.data;
+    data.labels.length = 0;
+    data.datasets[0].data.length = 0;
+    data.datasets[1].data.length = 0;
+    historyChart.update();
+  }
+
+  function setActiveRange(range) {
+    var buttons = document.querySelectorAll('button[data-range]');
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      if (b.getAttribute('data-range') === range) b.classList.add('active');
+      else b.classList.remove('active');
+    }
+  }
+
+  function drawHistory(range, rows) {
+    var fmt = range === '1h' ? formatVnTime : formatVnDateTime;
+    var data = historyChart.data;
+    data.labels.length = 0;
+    data.datasets[0].data.length = 0;
+    data.datasets[1].data.length = 0;
+    rows.forEach(function (r) {
+      if (!r || !isFiniteNumber(r.temperature) || !isFiniteNumber(r.humidity)) return;
+      data.labels.push(fmt(r.timestamp));
+      data.datasets[0].data.push(Number(formatOneDecimal(r.temperature)));
+      data.datasets[1].data.push(Number(formatOneDecimal(r.humidity)));
+    });
+    historyChart.update();
+  }
+
+  async function selectRange(range) {
+    if (HISTORY_RANGES.indexOf(range) === -1) return;
+    var requestId = ++historyRequestId;
+    state.mode = range;
+    setActiveRange(range);
+    setHistoryMsg('');
+    clearChart();
+    if (range === 'realtime') return;
+
+    var res = await window.RackApi.apiFetch('/api/history?range=' + encodeURIComponent(range));
+    if (requestId !== historyRequestId) return; // stale response
+    if (!res.ok || !Array.isArray(res.data)) {
+      clearChart();
+      setHistoryMsg(HISTORY_ERROR_MSG);
+      return;
+    }
+    if (res.data.length === 0) {
+      clearChart();
+      setHistoryMsg(HISTORY_EMPTY_MSG);
+      return;
+    }
+    drawHistory(range, res.data);
+  }
+
+  function setupRangeButtons() {
+    var buttons = document.querySelectorAll('button[data-range]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function (e) {
+        selectRange(e.currentTarget.getAttribute('data-range'));
+      });
+    }
+  }
+
   function setBadge(info) {
     var el = $('deviceBadge');
     if (!el) return;
@@ -342,6 +430,7 @@
     state.role = window.RackApi.getRole();
     setupSession();
     historyChart = createChart();
+    setupRangeButtons();
     connectMqtt();
     rulesCardActive = setupRulesCard();
     loadRules();
@@ -352,6 +441,8 @@
   window.RackDashboard = {
     formatOneDecimal: formatOneDecimal,
     formatVnTime: formatVnTime,
+    formatVnDateTime: formatVnDateTime,
+    selectRange: selectRange,
     parseTelemetry: parseTelemetry,
     applyTelemetry: applyTelemetry,
     refreshDeviceStatus: refreshDeviceStatus,

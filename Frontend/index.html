@@ -116,12 +116,16 @@
 
       <!-- Biểu đồ -->
       <div class="card shadow-sm p-3 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
           <h5>Biểu đồ Lịch sử</h5>
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-secondary active">Realtime</button>
+            <button type="button" class="btn btn-outline-secondary active" data-range="realtime">Realtime</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="1h">1 giờ</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="24h">24 giờ</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="7d">7 ngày</button>
           </div>
         </div>
+        <small id="historyMsg" class="text-muted mb-2"></small>
         <div class="w-100" style="height: 400px">
           <canvas id="historyChart"></canvas>
         </div>
