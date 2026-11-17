@@ -14,6 +14,7 @@
 
   var state = { mode: 'realtime', rules: null, role: null, lastReading: null };
   var historyChart = null;
+  var rulesCardActive = false;
 
   function $(id) {
     return document.getElementById(id);
@@ -76,7 +77,136 @@
     if (res.ok && res.data && typeof res.data === 'object') {
       state.rules = res.data;
       if (state.lastReading) applyLevels(state.lastReading);
+      if (rulesCardActive) fillRuleForm(state.rules);
     }
+  }
+
+  var THRESHOLD_FIELDS = [
+    { id: 'fan_temp_threshold', label: 'Ngưỡng bật quạt' },
+    { id: 'critical_temp_threshold', label: 'Ngưỡng nguy hiểm' },
+    { id: 'humidity_alert_threshold', label: 'Ngưỡng cảnh báo độ ẩm' },
+  ];
+  var SWITCH_FIELDS = [
+    'fan_rule_enabled',
+    'leak_alarm_enabled',
+    'humidity_alarm_enabled',
+    'critical_power_enabled',
+  ];
+
+  function fillRuleForm(rules) {
+    if (!rules) return;
+    THRESHOLD_FIELDS.forEach(function (f) {
+      var el = $(f.id);
+      if (el && rules[f.id] !== undefined && rules[f.id] !== null) el.value = String(rules[f.id]);
+    });
+    SWITCH_FIELDS.forEach(function (id) {
+      var el = $(id);
+      if (el) el.checked = rules[id] === true;
+    });
+    var modeEl = $('mode');
+    if (modeEl && (rules.mode === 'auto' || rules.mode === 'manual')) modeEl.value = rules.mode;
+  }
+
+  function collectRuleForm() {
+    var v = {};
+    THRESHOLD_FIELDS.forEach(function (f) {
+      var raw = $(f.id).value;
+      v[f.id] = String(raw).trim() === '' ? NaN : Number(raw);
+    });
+    SWITCH_FIELDS.forEach(function (id) {
+      v[id] = $(id).checked === true;
+    });
+    v.mode = $('mode').value;
+    return v;
+  }
+
+  function validateRuleForm(v) {
+    var errors = [];
+    THRESHOLD_FIELDS.forEach(function (f) {
+      var n = v[f.id];
+      if (!isFiniteNumber(n) || n < 0 || n > 100) {
+        errors.push(f.label + ' phải từ 0 đến 100');
+      }
+    });
+    if (
+      isFiniteNumber(v.fan_temp_threshold) &&
+      isFiniteNumber(v.critical_temp_threshold) &&
+      v.fan_temp_threshold >= v.critical_temp_threshold
+    ) {
+      errors.push('Ngưỡng bật quạt phải nhỏ hơn ngưỡng nguy hiểm');
+    }
+    return errors;
+  }
+
+  function showRulesMsg(kind, text) {
+    var el = $('rulesMsg');
+    if (!el) return;
+    el.className = 'alert alert-' + kind;
+    el.textContent = text;
+  }
+
+  function showRulesErrorList(messages) {
+    // Always render as a list so each error is an <li>
+    var el = $('rulesMsg');
+    if (!el) return;
+    el.className = 'alert alert-danger';
+    el.textContent = '';
+    var ul = document.createElement('ul');
+    ul.className = 'mb-0';
+    messages.forEach(function (m) {
+      var li = document.createElement('li');
+      li.textContent = m;
+      ul.appendChild(li);
+    });
+    el.appendChild(ul);
+  }
+
+  async function saveRules() {
+    var btn = $('saveRules');
+    var values = collectRuleForm();
+    var errors = validateRuleForm(values);
+    if (errors.length) {
+      showRulesErrorList(errors);
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      var res = await window.RackApi.apiFetch('/api/rules', { method: 'PUT', body: values });
+      if (res.status === 200 && res.ok) {
+        if (res.data && typeof res.data === 'object') {
+          state.rules = res.data;
+          if (state.lastReading) applyLevels(state.lastReading);
+        }
+        showRulesMsg('success', 'Đã lưu cấu hình');
+      } else if (res.status === 400) {
+        var list = res.data && Array.isArray(res.data.errors)
+          ? res.data.errors.filter(function (e) { return typeof e === 'string'; })
+          : [];
+        if (!list.length && res.data && typeof res.data.message === 'string') list = [res.data.message];
+        if (!list.length) list = ['Không lưu được cấu hình, thử lại sau'];
+        showRulesErrorList(list);
+      } else if (res.status === 403) {
+        showRulesMsg('danger', 'Cần quyền Admin');
+      } else {
+        showRulesMsg('danger', 'Không lưu được cấu hình, thử lại sau');
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function setupRulesCard() {
+    var card = $('rulesCard');
+    if (!card || window.RackApi.getRole() !== 'admin') return false;
+    card.classList.remove('d-none');
+    var form = $('rulesForm');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        saveRules();
+      });
+    }
+    return true;
   }
 
   function applyTelemetry(reading) {
@@ -213,6 +343,7 @@
     setupSession();
     historyChart = createChart();
     connectMqtt();
+    rulesCardActive = setupRulesCard();
     loadRules();
     refreshDeviceStatus();
     window.setInterval(refreshDeviceStatus, DEVICE_POLL_MS);
@@ -225,6 +356,9 @@
     applyTelemetry: applyTelemetry,
     refreshDeviceStatus: refreshDeviceStatus,
     loadRules: loadRules,
+    collectRuleForm: collectRuleForm,
+    validateRuleForm: validateRuleForm,
+    saveRules: saveRules,
     tempLevel: tempLevel,
     humidityLevel: humidityLevel,
     state: state,
