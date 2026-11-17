@@ -18,6 +18,8 @@
   var HISTORY_RANGES = ['realtime', '1h', '24h', '7d'];
   var HISTORY_EMPTY_MSG = 'Chưa có dữ liệu trong khoảng này';
   var HISTORY_ERROR_MSG = 'Không tải được lịch sử';
+  var CHART_MISSING_MSG = 'Không tải được thư viện biểu đồ';
+  var MQTT_INIT_FAIL_MSG = 'Không khởi tạo được MQTT';
   var rulesCardActive = false;
   var rulesLoaded = false;
   var RULES_LOAD_FAIL_MSG = 'Không tải được cấu hình, tải lại trang để thử lại';
@@ -384,6 +386,7 @@
 
   function drawHistory(range, rows) {
     var fmt = range === '1h' ? formatVnTime : formatVnDateTime;
+    if (!historyChart) return 0;
     var data = historyChart.data;
     data.labels.length = 0;
     data.datasets[0].data.length = 0;
@@ -402,6 +405,11 @@
 
   async function selectRange(range) {
     if (HISTORY_RANGES.indexOf(range) === -1) return;
+    if (!historyChart) {
+      setActiveRange(range);
+      setHistoryMsg(CHART_MISSING_MSG);
+      return;
+    }
     if (range === 'realtime' && state.mode === 'realtime') {
       // Already live: keep the accumulated points.
       setActiveRange(range);
@@ -543,16 +551,27 @@
   function init() {
     if (!window.RackApi.requireLogin()) return;
     state.role = window.RackApi.getRole();
+    // API-driven setup first: it must not depend on the CDN libraries.
     setupSession();
-    historyChart = createChart();
     setupRangeButtons();
-    connectMqtt();
     rulesCardActive = setupRulesCard();
     setupControlCard();
     updateModeBadge();
     loadRules();
     refreshDeviceStatus();
     window.setInterval(refreshDeviceStatus, DEVICE_POLL_MS);
+    try {
+      historyChart = createChart();
+    } catch (_) {
+      historyChart = null;
+      setHistoryMsg(CHART_MISSING_MSG);
+    }
+    try {
+      connectMqtt();
+    } catch (_) {
+      var statusEl = $('mqttStatus');
+      if (statusEl) statusEl.textContent = MQTT_INIT_FAIL_MSG;
+    }
   }
 
   window.RackDashboard = {

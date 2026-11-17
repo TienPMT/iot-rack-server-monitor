@@ -19,6 +19,7 @@ function loadPage({
   fetchRoutes = {},
   config,
   scriptDir = FRONTEND_DIR,
+  beforeScripts,
 } = {}) {
   let html = fs.readFileSync(path.join(FRONTEND_DIR, page), 'utf8');
   // Strip every <script> tag; only files listed in `scripts` are evaluated.
@@ -116,6 +117,8 @@ function loadPage({
     }
     destroy() {}
   };
+
+  if (typeof beforeScripts === 'function') beforeScripts(window);
 
   for (const name of scripts) {
     const file = path.join(scriptDir, name);
