@@ -12,7 +12,7 @@
   var DEVICE_BADGE_UNKNOWN = { text: 'Chưa rõ trạng thái', cls: 'bg-secondary' };
   var BADGE_CLASSES = ['bg-secondary', 'bg-success', 'bg-danger'];
 
-  var state = { mode: 'realtime', rules: null, role: null };
+  var state = { mode: 'realtime', rules: null, role: null, lastReading: null };
   var historyChart = null;
 
   function $(id) {
@@ -46,9 +46,44 @@
     return { temperature: obj.temperature, humidity: obj.humidity, water_leak: obj.water_leak };
   }
 
+  var LEVEL_CLASSES = { warn: 'text-warning', critical: 'text-danger' };
+
+  function tempLevel(t, rules) {
+    if (!rules) return 'normal';
+    if (t >= rules.critical_temp_threshold) return 'critical';
+    if (t >= rules.fan_temp_threshold) return 'warn';
+    return 'normal';
+  }
+
+  function humidityLevel(h, rules) {
+    if (!rules) return 'normal';
+    if (h >= rules.humidity_alert_threshold) return 'critical';
+    return 'normal';
+  }
+
+  function setLevelClass(el, level) {
+    el.classList.remove('text-warning', 'text-danger');
+    if (LEVEL_CLASSES[level]) el.classList.add(LEVEL_CLASSES[level]);
+  }
+
+  function applyLevels(reading) {
+    setLevelClass($('currentTemp'), tempLevel(reading.temperature, state.rules));
+    setLevelClass($('currentHum'), humidityLevel(reading.humidity, state.rules));
+  }
+
+  async function loadRules() {
+    var res = await window.RackApi.apiFetch('/api/rules');
+    if (res.ok && res.data && typeof res.data === 'object') {
+      state.rules = res.data;
+      if (state.lastReading) applyLevels(state.lastReading);
+    }
+  }
+
   function applyTelemetry(reading) {
+    state.lastReading = reading;
     $('currentTemp').textContent = formatOneDecimal(reading.temperature) + ' °C';
     $('currentHum').textContent = formatOneDecimal(reading.humidity) + ' %';
+    applyLevels(reading);
 
     var waterEl = $('currentWater');
     if (reading.water_leak) {
@@ -178,6 +213,7 @@
     setupSession();
     historyChart = createChart();
     connectMqtt();
+    loadRules();
     refreshDeviceStatus();
     window.setInterval(refreshDeviceStatus, DEVICE_POLL_MS);
   }
@@ -188,6 +224,9 @@
     parseTelemetry: parseTelemetry,
     applyTelemetry: applyTelemetry,
     refreshDeviceStatus: refreshDeviceStatus,
+    loadRules: loadRules,
+    tempLevel: tempLevel,
+    humidityLevel: humidityLevel,
     state: state,
     DEVICE_POLL_MS: DEVICE_POLL_MS,
     // Exposed for tests
