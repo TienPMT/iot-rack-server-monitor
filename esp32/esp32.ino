@@ -56,10 +56,18 @@ const float HUM_OFFSET_PCT = 0.0;
 const float HUM_MIN_PCT = 0.0;
 const float HUM_MAX_PCT = 100.0;
 
+// Chiu loi DHT22 (su co 20/11: DHT treo, thiet bi im lang): van gui ro nuoc, tu khoi tao lai, tu khoi dong lai
+const int DHT_REINIT_FAILS = 6;                   // 6 lan loi lien tiep (~30 s voi chu ky 5 s) -> dht.begin() lai
+const unsigned long DHT_RESTART_MS = 300000;      // loi lien tuc 5 phut tu lan loi dau -> ESP.restart()
+const char* SENSOR_ERROR_DHT = "dht22";           // gia tri sensor_error Backend chap nhan
+const size_t SENSOR_ERROR_BUFFER_BYTES = 64;      // {"water_leak":false,"sensor_error":"dht22"} = 43 byte
+
 unsigned long lastWifiAttempt = 0;
 unsigned long lastMqttAttempt = 0;
 unsigned long lastMqttUpMs = 0;  // lan cuoi MQTT con ket noi (0 = tinh tu luc khoi dong)
 bool fallbackLogged = false;
+int dhtFailCount = 0;              // so lan doc DHT loi lien tiep (0 = dang doc tot)
+unsigned long dhtFirstFailMs = 0;  // millis() cua lan loi dau trong chuoi loi hien tai
 
 // Chi loai gia tri khong the co (NaN, do am ngoai 0-100%); nhiet do cao khi test nung nong van giu
 bool isValidReading(float temp, float hum) {
@@ -90,16 +98,55 @@ bool mqttOfflineTooLong(unsigned long now) {
   return !client.connected() && (now - lastMqttUpMs >= OFFLINE_FALLBACK_MS);
 }
 
-// Luat tai cho khi mat MQTT lau: nong -> quat, ro nuoc -> coi; cung mot relay
+// Luat tai cho khi mat MQTT lau: nong -> quat, ro nuoc -> coi; cung mot relay.
+// temp = NAN (DHT loi) va khong ro nuoc: giu nguyen relay, khong tat quat chi vi thieu so do nhiet
 void applyOfflineFallback(float temp, bool leak) {
-  bool needRelay = (temp > FALLBACK_FAN_TEMP_C) || leak;
-  setRelay(needRelay);
   if (!fallbackLogged) {
     Serial.println("MAT MQTT lau: dung luat du phong tai cho");
     fallbackLogged = true;
   }
+  if (isnan(temp) && !leak) {
+    Serial.println("-> Relay du phong: giu nguyen (khong doc duoc nhiet do)");
+    return;
+  }
+  bool needRelay = (temp > FALLBACK_FAN_TEMP_C) || leak;
+  setRelay(needRelay);
   Serial.print("-> Relay du phong: ");
   Serial.println(needRelay ? "ON" : "OFF");
+}
+
+// Goi chi co ro nuoc + ma loi cam bien (Backend luu nhiet/am = null, luat ro nuoc van chay)
+void publishSensorError(bool leak) {
+  StaticJsonDocument<SENSOR_ERROR_BUFFER_BYTES> doc;
+  doc["water_leak"] = leak;
+  doc["sensor_error"] = SENSOR_ERROR_DHT;
+  char buf[SENSOR_ERROR_BUFFER_BYTES];
+  serializeJson(doc, buf);
+  Serial.print("Gui goi loi cam bien: ");
+  Serial.println(buf);
+  client.publish(topic_telemetry, buf);
+}
+
+// Doc tot: ket thuc chuoi loi
+void resetDhtFailures() {
+  if (dhtFailCount > 0) Serial.println("DHT22 doc lai binh thuong");
+  dhtFailCount = 0;
+}
+
+// Doc loi: moi DHT_REINIT_FAILS lan thi khoi tao lai DHT; loi lien tuc DHT_RESTART_MS thi khoi dong lai
+// (giong thao tac rut dien da chua duoc su co). Tinh tu lan loi dau nen khong phu thuoc chu ky doc.
+void handleDhtFailure(unsigned long now) {
+  if (dhtFailCount == 0) dhtFirstFailMs = now;
+  dhtFailCount++;
+  if (now - dhtFirstFailMs >= DHT_RESTART_MS) {
+    Serial.println("LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32...");
+    Serial.flush();
+    ESP.restart();
+  }
+  if (dhtFailCount % DHT_REINIT_FAILS == 0) {
+    Serial.println("LOI: DHT22 loi lien tiep, khoi tao lai cam bien");
+    dht.begin();
+  }
 }
 
 // Khong chan: chi goi begin/reconnect moi WIFI_RETRY_MS
@@ -205,10 +252,16 @@ void loop() {
 
     if (!isValidReading(temp, hum)) {
       Serial.println("LOI: DHT22 tra ve gia tri khong hop le! Kiem tra lai day cam.");
-      // Van giu luat ro nuoc khi mat MQTT (NAN > nguong luon false nen chi xet leak)
-      if (mqttOfflineTooLong(now)) applyOfflineFallback(NAN, leak);
+      // Khong im lang: online thi van gui ro nuoc kem ma loi; mat MQTT lau thi van giu luat ro nuoc
+      if (client.connected()) {
+        publishSensorError(leak);
+      } else if (mqttOfflineTooLong(now)) {
+        applyOfflineFallback(NAN, leak);
+      }
+      handleDhtFailure(now);
       return;
     }
+    resetDhtFailures();
 
     temp = calibratedTemperature(temp);
     hum = calibratedHumidity(hum);
