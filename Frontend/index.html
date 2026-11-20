@@ -10,10 +10,10 @@
       rel="stylesheet"
     />
     <!-- Thư viện vẽ biểu đồ Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- MQTT Client -->
-    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 
     <!-- Nhúng file CSS của bạn -->
     <link rel="stylesheet" href="style.css" />
@@ -24,7 +24,10 @@
         class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2"
       >
         <h2>Giám sát Tủ Rack Server - Node 01</h2>
-        <span class="status-online">● Đang kết nối (Mock data)</span>
+        <div class="d-flex align-items-center gap-3">
+          <span id="deviceBadge" class="badge bg-secondary">Đang tải...</span>
+          <small id="mqttStatus" class="text-muted"></small>
+        </div>
       </div>
 
       <!-- Các thẻ chỉ số -->
@@ -44,7 +47,7 @@
         <div class="col-md-4 mb-3">
           <div class="card shadow-sm p-3 text-center">
             <h5>Rò Rỉ Nước</h5>
-            <h2 id="currentWater" class="text-success">An Toàn</h2>
+            <h2 id="currentWater" class="text-muted">--</h2>
           </div>
         </div>
       </div>
@@ -64,6 +67,8 @@
     </div>
 
     <!-- Nhúng file JS của bạn -->
+    <script src="config.js"></script>
+    <script src="api.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
