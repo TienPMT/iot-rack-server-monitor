@@ -4,6 +4,8 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <DHT.h>
+#include <esp_attr.h>    // RTC_NOINIT_ATTR
+#include <esp_system.h>  // esp_reset_reason()
 
 // Khai bao chan cam bien va Relay
 #define PIN_DHT 23
@@ -59,6 +61,8 @@ const float HUM_MAX_PCT = 100.0;
 // Chiu loi DHT22 (su co 20/11: DHT treo, thiet bi im lang): van gui ro nuoc, tu khoi tao lai, tu khoi dong lai
 const int DHT_REINIT_FAILS = 6;                   // 6 lan loi lien tiep (~30 s voi chu ky 5 s) -> dht.begin() lai
 const unsigned long DHT_RESTART_MS = 300000;      // loi lien tuc 5 phut tu lan loi dau -> ESP.restart()
+const uint32_t DHT_MAX_AUTO_RESTARTS = 3;         // toi da 3 lan khoi dong lai lien tiep do DHT, sau do chi khoi tao lai
+const uint32_t DHT_RESTART_MAGIC = 0x44485452;    // "DHTR": danh dau bo dem RTC da duoc khoi tao
 const char* SENSOR_ERROR_DHT = "dht22";           // gia tri sensor_error Backend chap nhan
 const size_t SENSOR_ERROR_BUFFER_BYTES = 64;      // {"water_leak":false,"sensor_error":"dht22"} = 43 byte
 
@@ -68,6 +72,12 @@ unsigned long lastMqttUpMs = 0;  // lan cuoi MQTT con ket noi (0 = tinh tu luc k
 bool fallbackLogged = false;
 int dhtFailCount = 0;              // so lan doc DHT loi lien tiep (0 = dang doc tot)
 unsigned long dhtFirstFailMs = 0;  // millis() cua lan loi dau trong chuoi loi hien tai
+bool dhtRestartLimitLogged = false;
+
+// Bo dem nam trong RTC RAM khong bi xoa khi soft reset (ESP.restart()), nen dem duoc so lan khoi dong lai
+// lien tiep do DHT. Khi cap dien lai (power-on) RTC RAM chua rac: magic sai hoac reset reason POWERON -> dat lai 0.
+RTC_NOINIT_ATTR uint32_t dhtRestartMagic;
+RTC_NOINIT_ATTR uint32_t dhtRestartCount;
 
 // Chi loai gia tri khong the co (NaN, do am ngoai 0-100%); nhiet do cao khi test nung nong van giu
 bool isValidReading(float temp, float hum) {
@@ -127,21 +137,50 @@ void publishSensorError(bool leak) {
   client.publish(topic_telemetry, buf);
 }
 
-// Doc tot: ket thuc chuoi loi
+// Goi trong setup(): cap dien lai (cold boot) thi bo dem ve 0; soft reset thi giu bo dem
+void initDhtRestartCounter() {
+  if (esp_reset_reason() == ESP_RST_POWERON || dhtRestartMagic != DHT_RESTART_MAGIC) {
+    dhtRestartMagic = DHT_RESTART_MAGIC;
+    dhtRestartCount = 0;
+  }
+}
+
+// Doc tot: ket thuc chuoi loi, cho phep tu khoi dong lai tro lai neu DHT loi lan sau
 void resetDhtFailures() {
   if (dhtFailCount > 0) Serial.println("DHT22 doc lai binh thuong");
   dhtFailCount = 0;
+  dhtRestartCount = 0;
+  dhtRestartLimitLogged = false;
+}
+
+// Loi lien tuc qua lau: khoi dong lai neu chua vuot DHT_MAX_AUTO_RESTARTS lan lien tiep.
+// Het luot thi khong khoi dong lai nua (tranh vong khoi dong lai vo han), chi khoi tao lai va van gui goi loi.
+void restartForDhtIfAllowed() {
+  if (dhtRestartCount >= DHT_MAX_AUTO_RESTARTS) {
+    if (!dhtRestartLimitLogged) {
+      Serial.println("LOI: DHT22 van loi sau so lan khoi dong lai toi da, chi khoi tao lai cam bien");
+      dhtRestartLimitLogged = true;
+    }
+    return;
+  }
+  dhtRestartCount++;
+  Serial.print("LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32 (lan ");
+  Serial.print(dhtRestartCount);
+  Serial.println(")...");
+  Serial.flush();
+  ESP.restart();
 }
 
 // Doc loi: moi DHT_REINIT_FAILS lan thi khoi tao lai DHT; loi lien tuc DHT_RESTART_MS thi khoi dong lai
-// (giong thao tac rut dien da chua duoc su co). Tinh tu lan loi dau nen khong phu thuoc chu ky doc.
+// (co gioi han). Tinh tu lan loi dau nen khong phu thuoc chu ky doc.
+// ESP.restart() la soft reset: KHONG cat nguon DHT22 (cam bien lay dien tu ray 3V3, van co dien khi ESP32
+// khoi dong lai), nen khong tuong duong rut dien. Muon cat nguon that su cho DHT22 can sua phan cung:
+// cap VCC cua DHT22 tu mot chan GPIO de firmware tat/bat duoc (thay doi phan cung trong tuong lai).
 void handleDhtFailure(unsigned long now) {
   if (dhtFailCount == 0) dhtFirstFailMs = now;
   dhtFailCount++;
   if (now - dhtFirstFailMs >= DHT_RESTART_MS) {
-    Serial.println("LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32...");
-    Serial.flush();
-    ESP.restart();
+    restartForDhtIfAllowed();
   }
   if (dhtFailCount % DHT_REINIT_FAILS == 0) {
     Serial.println("LOI: DHT22 loi lien tiep, khoi tao lai cam bien");
@@ -219,6 +258,7 @@ void setup() {
   pinMode(PIN_RELAY, OUTPUT);
   digitalWrite(PIN_RELAY, RELAY_OFF);
 
+  initDhtRestartCounter();
   dht.begin();
   pinMode(PIN_WATER, INPUT);
   delay(2000);
