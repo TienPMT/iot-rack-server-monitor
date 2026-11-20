@@ -502,16 +502,19 @@
     return { text: text, cls: 'bg-warning' };
   }
 
+  // Ưu tiên: mất kết nối (LWT offline) > mất dữ liệu > lỗi cảm biến > trạng thái online.
+  function pickDeviceBadge(data) {
+    if (!data) return DEVICE_BADGE_UNKNOWN;
+    if (data.status === 'offline') return DEVICE_BADGES.offline;
+    if (data.telemetry_stale === true) return staleBadge(data.last_telemetry_at);
+    if (data.sensor_error) return DEVICE_BADGE_SENSOR_ERROR;
+    if (Object.prototype.hasOwnProperty.call(DEVICE_BADGES, data.status)) return DEVICE_BADGES[data.status];
+    return DEVICE_BADGE_UNKNOWN;
+  }
+
   async function refreshDeviceStatus() {
     var res = await window.RackApi.apiFetch('/api/device/status');
-    var info = DEVICE_BADGE_UNKNOWN;
-    if (res.ok && res.data && res.data.telemetry_stale === true) {
-      info = staleBadge(res.data.last_telemetry_at);
-    } else if (res.ok && res.data && res.data.sensor_error) {
-      info = DEVICE_BADGE_SENSOR_ERROR;
-    } else if (res.ok && res.data && Object.prototype.hasOwnProperty.call(DEVICE_BADGES, res.data.status)) {
-      info = DEVICE_BADGES[res.data.status];
-    }
+    var info = res.ok ? pickDeviceBadge(res.data) : DEVICE_BADGE_UNKNOWN;
     setBadge(info);
     if (info === DEVICE_BADGES.offline) setStale(true);
   }

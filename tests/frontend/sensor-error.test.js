@@ -138,6 +138,31 @@ test('stale wins over sensor_error', async () => {
   }
 });
 
+test('offline wins over stale and sensor_error: red Thiết bị mất kết nối', async () => {
+  const page = statusPage({ status: 'offline', telemetry_stale: true, sensor_error: 'dht22' });
+  try {
+    await page.flush();
+    const el = page.document.getElementById('deviceBadge');
+    assert.strictEqual(el.textContent, 'Thiết bị mất kết nối');
+    assert.ok(el.classList.contains('bg-danger'));
+    assert.ok(!el.classList.contains('bg-warning'));
+  } finally {
+    page.close();
+  }
+});
+
+test('offline wins over stale when sensor_error is not set', async () => {
+  const page = statusPage({ status: 'offline', telemetry_stale: true, last_telemetry_at: null });
+  try {
+    await page.flush();
+    const el = page.document.getElementById('deviceBadge');
+    assert.strictEqual(el.textContent, 'Thiết bị mất kết nối');
+    assert.ok(el.classList.contains('bg-danger'));
+  } finally {
+    page.close();
+  }
+});
+
 test('old backend response without new fields keeps online badge', async () => {
   const page = statusPage({ status: 'online', since: null, events: [] });
   try {
