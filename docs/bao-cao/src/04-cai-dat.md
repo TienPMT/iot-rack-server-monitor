@@ -70,7 +70,21 @@ void applyOfflineFallback(float temp, bool leak) {
 <!-- owner: tien -->
 ## Quá trình lắp ráp phần cứng
 
-[Tiến viết: các bước lắp ráp, ảnh thật từng bước.]
+Nhóm kiểm thử độc lập từng khối trước khi ghép tổng thể qua năm bước thực tế:
+
+- **Bước 1:** Gắn đầu cái DC5521 vào dây chia nguồn, cấp 12 V từ Adapter JSY-1230 vào module LM2596S không tải, đo xác nhận ngõ ra đạt đúng 5,0 V DC bằng đồng hồ vạn năng rồi thử lẻ quạt và đèn còi ở 12 V.
+- **Bước 2:** Cắm lệch bo ESP32 30 chân sát mép rãnh giữa bảng mạch thử MB-102 như Hình 4.1 để hàng chân VIN, GND, 3V3, D23 xuống bảng, còn hàng chân D34, D26 nhô ra ngoài cắm dây bẹ cái. Toàn bộ dải +5,0 V, +3,3 V và GND chung đặt gọn trên cùng một nửa bảng tránh điểm ngắt giữa bảng.
+
+![Hình 4.1: Bố trí lệch mép bo ESP32 30 chân và quy hoạch dải nguồn trên Breadboard MB-102](tien-3.jpg)
+
+- **Bước 3:** Cấp nguồn +3,3 V và GND cho hai cảm biến theo Hình 4.2, nối DATA của DHT22 vào D23 và DO của LM393 vào D34. Khi bản cực khô, nhóm chỉnh biến trở LM393 tới điểm đèn báo vừa tắt rồi nhỏ nước thử để xác nhận mạch lật trạng thái ngay.
+
+![Hình 4.2: Kết nối cảm biến nhiệt ẩm DHT22 và bộ cảm biến mưa LM393 vào ESP32](tien-4.jpg)
+
+- **Bước 4:** Đặt cầu cắm kích mức cao trên relay, nối DC+ vào +5,0 V, IN vào D26, nhánh +12 V vào COM và tải vào NO. Ở lần cấp điện đầu tải chạy liên tục, nhóm đo loại trừ phát hiện đấu nhầm sang cực thường đóng NC kèm bản tin bật cũ lưu trên broker nên chuyển lại sang cực NO và xóa bản tin cũ.
+- **Bước 5:** Rút trước Adapter 12 V và dây VIN để chống xung đột nguồn rồi nạp firmware qua cáp Micro USB ở tốc độ 115200 baud. Khi mạch gửi dữ liệu ổn định mỗi 5 giây như Hình 4.3, nhóm cố định gọn vào hộp thoáng khí chỗ LM2596S và đưa đầu dò ra vị trí đo.
+
+![Hình 4.3: Đấu nối cụm chấp hành Relay 5 V với tải 12 V và toàn mạch hoạt động thực tế](tien-5.jpg)
 
 <!-- owner: tri -->
 ## Triển khai lên máy chủ đám mây

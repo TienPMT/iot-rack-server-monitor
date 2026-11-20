@@ -3,12 +3,88 @@
 <!-- owner: tien -->
 ##! Phụ lục A: Bảng BOM đầy đủ
 
-[Tiến viết: bảng linh kiện, số lượng, đơn giá, nguồn mua.]
+Linh kiện mua mới của nhóm gồm hai đơn hàng số 635574 ngày 28/09/2026 và số 636463 ngày 30/09/2026 tại cửa hàng Thế Giới IC. Ngoài ra nhóm đặt thêm một đơn dây chia nguồn trên sàn Shopee do Thế Giới IC hết mã hàng này. Theo yêu cầu của học phần, nhóm đối chiếu đơn giá thực mua với giá bán lẻ cùng loại tại hai cửa hàng Hshop và Nshop trong Bảng A.1.
+
+Bảng A.1: Bảng kê chi tiết linh kiện mua mới và đối chiếu giá từ hai nhà cung cấp khác
+
+| STT | Tên linh kiện và quy cách | SL | Đơn vị | Đơn giá mua, VNĐ | Thành tiền, VNĐ | Nơi mua và mã hàng | Giá Hshop / Nshop, VNĐ |
+|---|---|---|---|---|---|---|---|
+| 1 | ESP32 NodeMCU LuaNode32 Thu Phát Wifi 30 Chân | 1 | Cái | 131.100 | 131.100 | Thegioiic ID 7538 | 115.000 đến 135.000 |
+| 2 | Module Cảm Biến Nhiệt Độ Độ Ẩm DHT22 | 1 | Cái | 36.480 | 36.480 | Thegioiic ID 7412 | 55.000 đến 85.000 |
+| 3 | Mạch Cảm Biến Mưa Rơi LM393 kèm bản cực | 1 | Bộ | 13.680 | 13.680 | Thegioiic ID 3012 | 13.000 đến 20.000 |
+| 4 | Module 1 Relay 5V Kích Mức Cao Thấp | 1 | Cái | 15.960 | 15.960 | Thegioiic ID 5059 | 15.000 đến 22.000 |
+| 5 | Mạch Ổn Áp Hạ Áp DC LM2596S 5V 3A | 1 | Cái | 18.240 | 18.240 | Thegioiic ID 20291 | 17.000 đến 20.000 |
+| 6 | Đèn Còi Báo Màu Đỏ AD16-22SM 22mm 12V | 1 | Cái | 18.240 | 18.240 | Thegioiic ID 15849 | 18.000 đến 25.000 |
+| 7 | Breadboard Cắm Linh Kiện MB-102 830 Lỗ | 1 | Cái | 21.660 | 21.660 | Thegioiic ID 1900 | 22.000 đến 30.000 |
+| 8 | Dây Bẹ Đực-Đực Dài 20cm | 40 | Sợi | 513 | 20.520 | Thegioiic ID 2929 | 20.000 đến 25.000 |
+| 9 | Dây Bẹ Đực-Cái Dài 20cm | 40 | Sợi | 513 | 20.520 | Thegioiic ID 2320 | 20.000 đến 25.000 |
+| 10 | Dây Bẹ Cái-Cái Dài 20cm | 40 | Sợi | 513 | 20.520 | Thegioiic ID 1950 | 20.000 đến 25.000 |
+| 11 | Đầu Nối Nguồn DC Cái DC5521 Kèm Domino | 3 | Cái | 3.420 | 10.260 | Thegioiic ID 21135 | 4.000 đến 6.000 |
+| 12 | Dây chia nguồn DC 5521 loại 1 cái ra 3 đực | 1 | Sợi | 20.899 | 20.899 | Shopee Led Shop HN | 20.000 đến 30.000 |
+| 13 | Phí chuyển phát nhanh đơn hàng đợt 1 | 1 | Lần | 20.000 | 20.000 | Đơn hàng 635574 | Tùy khu vực giao |
+| **Tổng** | **Tổng kinh phí thực chi có hóa đơn chứng từ** |  |  |  | **368.079** |  | **Đạt khung 300k đến 1.000k** |
+
+Ngoài các linh kiện mua mới ở Bảng A.1, nhóm tận dụng một số vật tư phụ sẵn có của thành viên để tiết kiệm chi phí. Bảng A.2 liệt kê các vật tư tận dụng kèm giá tham khảo thị trường. Ngay cả khi tính quy đổi toàn bộ theo giá mua mới, tổng chi phí phần cứng vẫn chỉ khoảng 493.079 đồng, thấp hơn nhiều mức trần 1.000.000 đồng của đề bài.
+
+Bảng A.2: Danh mục vật tư phụ tận dụng sẵn có trong quá trình thực hiện đồ án
+
+| STT | Tên vật tư tận dụng | SL | Nguồn gốc | Thực chi, VNĐ | Giá tham khảo, VNĐ |
+|---|---|---|---|---|---|
+| 1 | Bộ nguồn Adapter JSY-1230 chuyển đổi 220V AC sang 12V DC 3A | 1 | Tận dụng sẵn có từ thiết bị mạng cũ | 0 | 65.000 |
+| 2 | Quạt tản nhiệt khung HA8025M12S-Z 12V DC 0,25A | 1 | Tận dụng sẵn có từ thùng máy tính | 0 | 35.000 |
+| 3 | Củ sạc điện thoại 5V và cáp dữ liệu Micro USB | 1 | Tận dụng sẵn có để chạy thu dữ liệu 7 ngày | 0 | 25.000 |
+| 4 | Vỏ hộp carton cứng gia cố làm hộp bảo vệ mạch | 1 | Tận dụng sẵn có | 0 | 0 |
+| Tổng | Tổng chi phí vật tư tận dụng |  |  | 0 | 125.000 |
+
+Bảng A.3 trình bày dự toán chi tiết giá thành sản xuất một thiết bị ở quy mô lô 100 bộ phục vụ phân tích tại mục 7.4.1. Tiếp theo, Bảng A.4 tóm tắt thông số datasheet của năm linh kiện chính phục vụ mục 2.4.
+
+Bảng A.3: Dự toán cấu trúc giá thành sản xuất một bộ thiết bị ở quy mô lô 100 bộ
+
+| Hạng mục cấu thành | Quy cách ở phiên bản sản xuất lô 100 bộ | Chi phí mỗi bộ, VNĐ |
+|---|---|---|
+| Vi điều khiển trung tâm | Module ESP32-WROOM-32 hàn trực tiếp và linh kiện thụ động | 85.000 |
+| Cụm cảm biến đo lường | Cảm biến nhiệt ẩm DHT22 và đầu dò nước cáp dài 2 m | 42.000 |
+| Khối đóng cắt và cách ly | Rơ-le 5 V 10 A, cách ly quang, diode dập xung và domino lực | 18.000 |
+| Khối nguồn và chia áp | Mạch nguồn xung Buck 5 V tích hợp kèm Adapter 12 V 2 A | 65.000 |
+| Cơ cấu chấp hành đi kèm | Quạt làm mát tủ rack 12 V DC và đèn còi đỏ AD16-22SM 12 V | 60.000 |
+| Bo mạch in và vỏ cơ khí | Gia công PCB 2 lớp phủ cách điện và vỏ nhựa ABS có tai bắt | 55.000 |
+| Lắp ráp, hiệu chuẩn, bảo hành | Nhân công hàn lắp, nạp mã, hiệu chuẩn và dự phòng bảo hành 10% | 40.000 |
+| Tổng giá thành sản xuất | Trọn bộ phần cứng hoàn chỉnh xuất xưởng | 365.000 |
+
+Bảng A.4: Bảng tra cứu thông số datasheet của các linh kiện phần cứng chính
+
+| Linh kiện | Mã chuẩn datasheet | Nguồn làm việc | Dải đo và định mức tải | Giao tiếp trên mạch |
+|---|---|---|---|---|
+| ESP32 NodeMCU 30 chân | ESP32-WROOM-32 | Lõi 3,3 V, VIN 5,0 V | LX6 2 nhân 240 MHz, 520 KB SRAM, Wi-Fi 2,4 GHz | GPIO 23, 34, 26 |
+| Cảm biến nhiệt ẩm | Aosong AM2302 | 3,3 đến 5,5 V DC | -40 đến 80 °C sai số ±0,5 °C, ẩm 0 đến 100 %RH | 1-Wire vào GPIO 23 |
+| Cảm biến mưa và nước | Texas Instruments LM393 | 3,3 đến 5,0 V DC | Ngõ số DO kéo mức thấp 0 V khi có nước dẫn điện | DO vào GPIO 34 |
+| Module 1 Relay 5 V | Songle SRD-05VDC-SL-C | Cuộn hút 5 V, 70 mA | Tiếp điểm 10 A 250 V AC hoặc 30 V DC, cách ly quang | IN vào GPIO 26, COM-NO |
+| Mạch hạ áp xung | Texas Instruments LM2596S | Vào 4,5 đến 40 V DC | Tần số 150 kHz, dòng tối đa 3 A, hiệu suất 85% | Bản cố định áp ra 5,0 V DC |
 
 <!-- owner: tien -->
 ##! Phụ lục B: Ảnh quá trình làm
 
-[Tiến viết: ảnh các bước lắp ráp và thử nghiệm.]
+Phần này lưu trữ chứng từ mua linh kiện đã che thông tin cá nhân tại Hình B.1 đến Hình B.3, ảnh đối chiếu nhãn thông số ba cụm phần cứng tại Hình B.4 đến Hình B.6 và ảnh chụp màn hình tư liệu khảo sát trực tuyến tại Hình B.7 đến Hình B.8 phục vụ mục 1.2.
+
+![Hình B.1: Hóa đơn mua linh kiện đợt 1 mã đơn 635574 tại Thế Giới IC ngày 28/09/2026](tien-2.png)
+
+![Hình B.2: Hóa đơn mua bổ sung mạch hạ áp LM2596S và đầu nối nguồn mã đơn 636463 ngày 30/09/2026](tien-3.png)
+
+![Hình B.3: Chứng từ đặt mua dây chia nguồn DC5521 loại 1 ra 3 trên sàn thương mại điện tử](tien-4.png)
+
+![Hình B.4: Bộ nguồn Adapter JSY-1230 12 V 3 A kèm dây chia DC5521 và cụm hạ áp LM2596S](tien-6.jpg)
+
+![Hình B.5: Module cảm biến DHT22, bo so sánh LM393 và bộ ba dải dây bẹ nối mạch](tien-7.jpg)
+
+![Hình B.6: Module Relay 5 V Songle, đèn còi báo AD16-22SM và quạt làm mát HA8025M12S-Z](tien-8.jpg)
+
+![Hình B.7: Ảnh chụp màn hình hai bài báo ghi nhận sự cố trung tâm dữ liệu trên VnExpress và Tuổi Trẻ](tien-9.jpg)
+
+![Hình B.8: Ảnh chụp màn hình thảo luận trên diễn đàn VnPro và tủ giám sát công nghiệp của ATPro](tien-10.jpg)
+
+[điền sau: ảnh chụp màn hình đồng hồ vạn năng VOM khi kiểm tra áp ra 5,0 V trên LM2596S và khi đo dòng tiêu thụ]
+
+[điền sau: ảnh chụp hoàn thiện đóng gói toàn bộ mạch vào vỏ hộp mô hình kèm bố trí đầu dò thực tế]
 
 ##! Phụ lục C: Nhật ký công việc theo tuần
 
@@ -114,7 +190,7 @@ Trong lúc mất kết nối, firmware không đứng chờ. Relay luôn tắt k
 
 Phần lưu trữ. Mẫu được lưu thẳng, không tiền xử lý. Lý do giữ số đo 90 ngày ghi ngay trong mã nguồn: dữ liệu nhập từ tháng 10 phải còn đến buổi bảo vệ. Khi cửa sổ thời gian có hơn 500 bản ghi, backend đếm số bản ghi rồi gom theo khoảng thời gian bằng `aggregate`. Kích thước mỗi khoảng bằng độ dài cửa sổ chia cho 499, làm tròn lên, tính bằng mili giây. Chia cho 499 thay vì 500 vì các khoảng căn theo mốc thời gian chuẩn nên khoảng đầu có thể bị cắt thêm một khoảng. Trạng thái rò nước lấy giá trị lớn nhất, nghĩa là chỉ cần một lần rò trong khoảng thì cả khoảng báo rò. `RuleConfig` được thiết kế là singleton, nghĩa là cả hệ thống chỉ có đúng một document. Trường `singleton` luôn mang giá trị cố định và có chỉ mục duy nhất. Chỉ mục này là partial, chỉ áp dụng cho document có trường đó, để document cũ tạo trước khi có trường này không làm hỏng việc tạo chỉ mục. Backend tạo cấu hình bằng upsert. Nếu hai yêu cầu cùng tạo, bên thua nhận lỗi trùng khóa rồi đọc lại bản đã được tạo. Nhóm vẫn chọn MongoDB thường thay vì cơ sở dữ liệu chuỗi thời gian vì cùng một cơ sở dữ liệu lưu được cả tài khoản và cấu hình. Đây là điểm có thể cải tiến.
 
-Phần API. Bảng G.3 ghi đầy đủ mục đích của chín endpoint ở Bảng 3.4.
+Phần API. Bảng G.3 ghi đầy đủ mục đích của chín endpoint ở Bảng 3.5.
 
 Bảng G.3: Danh sách REST API
 
@@ -364,7 +440,7 @@ Mỗi test kiểm một hành vi và đặt tên theo hành vi đó. Cần Node.
 
 Dữ liệu 7 ngày. Nhóm cho mạch chạy 24/7 trong 7 ngày, không rút mạch, không đổi ngưỡng luật và không chuyển sang manual. Một ngày có tối đa 17 280 bản tin và 7 ngày tối đa 120 960, là mức lý thuyết khi không mất bản tin nào.
 
-Khoảng trống dữ liệu đã biết nằm trước đợt chạy 7 ngày: dữ liệu ngừng khoảng 13 giờ do đổi mạng Wi-Fi mà ESP32 chưa được nạp lại thông tin mới (Bảng 4.3). Khoảng trống này nằm ngoài cửa sổ 7 ngày nên không tính vào tỉ lệ nhận đủ ở Bảng 6.5. Bộ dữ liệu cũ gồm 877 bản ghi từ giai đoạn thử nghiệm trước đó, export trong thư mục `data/`. Bộ này có 19 khoảng trống dài hơn 60 giây và 244 bản ghi trên 80 °C do nhóm cố ý gia nhiệt khi thử. Nhóm không dùng bộ này để tính tỉ lệ nhận đủ.
+Khoảng trống dữ liệu đã biết nằm trước đợt chạy 7 ngày: dữ liệu ngừng khoảng 13 giờ do đổi mạng Wi-Fi mà ESP32 chưa được nạp lại thông tin mới (Bảng 4.3). Khoảng trống này nằm ngoài cửa sổ 7 ngày nên không tính vào tỉ lệ nhận đủ ở Bảng 6.6. Bộ dữ liệu cũ gồm 877 bản ghi từ giai đoạn thử nghiệm trước đó, export trong thư mục `data/`. Bộ này có 19 khoảng trống dài hơn 60 giây và 244 bản ghi trên 80 °C do nhóm cố ý gia nhiệt khi thử. Nhóm không dùng bộ này để tính tỉ lệ nhận đủ.
 
 ###! G.13 Phân quyền trên broker
 
@@ -404,7 +480,7 @@ Luật dự phòng của firmware: nếu DHT22 đọc lỗi thì chỉ xét rò 
 
 ###! G.16 Cơ sở dữ liệu: các collection
 
-Bảng G.9 mô tả vai trò, trường chính và chỉ mục của từng collection ở Hình 3.3.
+Bảng G.9 mô tả vai trò, trường chính và chỉ mục của từng collection ở Hình 3.4.
 
 Bảng G.9: Các collection và chỉ mục
 

@@ -44,16 +44,31 @@ Backend Node.js trên EC2 sau Caddy nhận số đo, ack và trạng thái từ 
 <!-- owner: tien -->
 ## Sơ đồ nguyên lý mạch
 
-[Tiến viết: sơ đồ nối ESP32, DHT22, cảm biến mưa, relay, nguồn LM2596 và bảng gán chân GPIO. Có hình nguyên lý kèm một đoạn giải thích.]
+Hình 3.2 thể hiện sơ đồ nguyên lý toàn mạch và Bảng 3.3 quy định gán chân khớp firmware.
+
+![Hình 3.2: Sơ đồ nguyên lý đấu nối mạch phần cứng giám sát tủ rack](tien-1.png)
+
+Bảng 3.3: Bảng gán chân GPIO và phân phối nguồn của mạch phần cứng
+
+| Khối linh kiện | Chân module | Kết nối tới | Điện áp và vai trò |
+|---|---|---|---|
+| Hạ áp LM2596S | IN+, IN- / OUT+, OUT- | Nguồn 12 V / Dải +5,0 V, GND | Hạ áp 12 V xuống 5,0 V DC |
+| ESP32 NodeMCU | VIN, GND / 3V3 | Dải +5,0 V, GND / Dải +3,3 V | Nhận 5 V, xuất 3,3 V cho cảm biến |
+| Cảm biến DHT22 | VCC, DATA, GND | Dải +3,3 V, GPIO 23, GND | Đo nhiệt ẩm 1-Wire chu kỳ 5 giây |
+| Cảm biến mưa LM393 | VCC, DO, GND | Dải +3,3 V, GPIO 34, GND | Mức 0 V khi ướt, chân AO để hở |
+| Module Relay 5 V | DC+, IN, DC- | Dải +5,0 V, GPIO 26, GND | Nuôi cuộn hút riêng, kích mức cao |
+| Tiếp điểm lực Relay | COM, NO | Nguồn +12 V, cực dương quạt và còi | Đóng cắt tải 12 V, chân NC để hở |
+
+Ba miền áp 12 V, 5,0 V và 3,3 V chung GND: relay lấy +5,0 V riêng từ LM2596S tránh sụt áp ESP32, cảm biến dùng +3,3 V đồng mức GPIO, tải 12 V qua cặp COM và NO tự ngắt an toàn và phải tháo 12 V kèm VIN khi cắm USB.
 
 <!-- owner: tri -->
 ## Sơ đồ luồng dữ liệu
 
 ### Luồng telemetry, rule và điều khiển
 
-Hình 3.2 mô tả một vòng xử lý. ESP32 gửi `{temperature, humidity, water_leak}` lên `rack01/telemetry` mỗi 5 giây. Backend loại bản tin sai kiểu hoặc ngoài dải đo của DHT22 (nhiệt độ -40 đến 80 độ C, độ ẩm 0 đến 100 phần trăm), chỉ ghi cảnh báo vào log. Bản tin hợp lệ được lưu vào `SensorData` rồi qua rule engine để tính bộ ba lệnh `fan`, `alarm`, `power`, và chỉ publish khi bộ lệnh khác lần gửi gần nhất. Mỗi lệnh gắn `cmd_id` ngẫu nhiên và `sent_at`, backend ghi trước một mẫu độ trễ rồi publish lên `rack01/control`. ESP32 đặt relay và gửi ack kèm `cmd_id` lên `rack01/ack`, backend tính độ trễ bằng hiệu hai mốc.
+Hình 3.3 mô tả một vòng xử lý. ESP32 gửi `{temperature, humidity, water_leak}` lên `rack01/telemetry` mỗi 5 giây. Backend loại bản tin sai kiểu hoặc ngoài dải đo của DHT22 (nhiệt độ -40 đến 80 độ C, độ ẩm 0 đến 100 phần trăm), chỉ ghi cảnh báo vào log. Bản tin hợp lệ được lưu vào `SensorData` rồi qua rule engine để tính bộ ba lệnh `fan`, `alarm`, `power`, và chỉ publish khi bộ lệnh khác lần gửi gần nhất. Mỗi lệnh gắn `cmd_id` ngẫu nhiên và `sent_at`, backend ghi trước một mẫu độ trễ rồi publish lên `rack01/control`. ESP32 đặt relay và gửi ack kèm `cmd_id` lên `rack01/ack`, backend tính độ trễ bằng hiệu hai mốc.
 
-![Hình 3.2: Luồng telemetry, rule engine, điều khiển và ack](seq-telemetry.png)
+![Hình 3.3: Luồng telemetry, rule engine, điều khiển và ack](seq-telemetry.png)
 
 ### Luồng khi mất kết nối
 
@@ -65,9 +80,9 @@ Hệ thống dùng bốn topic, bảng đầy đủ ở Bảng G.10 (Phụ lục
 
 ## Rule engine
 
-Rule engine (`Backend/services/ruleEngine.js`) quyết định bằng một hàm thuần nhận số đo và cấu hình, trả bộ ba lệnh, nên kiểm thử được mà không cần broker hay cơ sở dữ liệu. Giá trị bằng đúng ngưỡng chưa bị coi là vượt. Bảng 3.3 liệt kê bốn luật, mỗi luật có cờ bật tắt riêng, mặc định bật. Luật 2 và 3 cùng điều khiển còi. Không luật nào thỏa thì quạt tắt, còi tắt, nguồn bật.
+Rule engine (`Backend/services/ruleEngine.js`) quyết định bằng một hàm thuần nhận số đo và cấu hình, trả bộ ba lệnh, nên kiểm thử được mà không cần broker hay cơ sở dữ liệu. Giá trị bằng đúng ngưỡng chưa bị coi là vượt. Bảng 3.4 liệt kê bốn luật, mỗi luật có cờ bật tắt riêng, mặc định bật. Luật 2 và 3 cùng điều khiển còi. Không luật nào thỏa thì quạt tắt, còi tắt, nguồn bật.
 
-Bảng 3.3: Bốn luật của rule engine
+Bảng 3.4: Bốn luật của rule engine
 
 | Luật | Điều kiện | Kết quả | Cờ bật tắt | Ngưỡng mặc định |
 |---|---|---|---|---|
@@ -82,9 +97,9 @@ Firmware có luật dự phòng riêng: khi mất MQTT hơn 30 giây, relay bậ
 
 ## Thiết kế cơ sở dữ liệu
 
-Hệ thống dùng MongoDB với năm collection (Hình 3.3), lưu dạng document khớp với payload MQTT. Không có khóa ngoại, liên kết duy nhất là logic: `cmd_id` của mẫu độ trễ trùng `cmd_id` trong bản tin điều khiển và ack.
+Hệ thống dùng MongoDB với năm collection (Hình 3.4), lưu dạng document khớp với payload MQTT. Không có khóa ngoại, liên kết duy nhất là logic: `cmd_id` của mẫu độ trễ trùng `cmd_id` trong bản tin điều khiển và ack.
 
-![Hình 3.3: Sơ đồ ERD của cơ sở dữ liệu](erd.png)
+![Hình 3.4: Sơ đồ ERD của cơ sở dữ liệu](erd.png)
 
 Năm collection là `User`, `SensorData`, `RuleConfig`, `LatencySample` và `DeviceStatusEvent`. Trường và chỉ mục (`username` và `cmd_id` duy nhất, TTL 90 và 30 ngày) nằm ở Bảng G.9 (Phụ lục G.16).
 
@@ -94,9 +109,9 @@ Tần suất ghi là một bản tin mỗi 5 giây, tức 17 280 bản tin mỗi
 
 ## Thiết kế API
 
-Backend cung cấp chín endpoint dưới tiền tố `/api` (Bảng 3.4). Xác thực dùng `Authorization: Bearer <JWT>`, token hết hạn sau 1 giờ. Cột quyền có ba mức: không cần đăng nhập, cần JWT hợp lệ, và cần JWT của admin.
+Backend cung cấp chín endpoint dưới tiền tố `/api` (Bảng 3.5). Xác thực dùng `Authorization: Bearer <JWT>`, token hết hạn sau 1 giờ. Cột quyền có ba mức: không cần đăng nhập, cần JWT hợp lệ, và cần JWT của admin.
 
-Bảng 3.4: Danh sách REST API
+Bảng 3.5: Danh sách REST API
 
 | Phương thức | Đường dẫn | Quyền | Mục đích |
 |---|---|---|---|
@@ -115,4 +130,4 @@ Bảng 3.4: Danh sách REST API
 <!-- owner: tuan -->
 ## Thiết kế giao diện
 
-[Tuấn viết: các màn hình dashboard, đăng nhập, quản trị, luồng thao tác và hình wireframe hoặc ảnh chụp, kèm bảng map màn hình với API ở Bảng 3.4.]
+[Tuấn viết: các màn hình dashboard, đăng nhập, quản trị, luồng thao tác và hình wireframe hoặc ảnh chụp, kèm bảng map màn hình với API ở Bảng 3.5.]

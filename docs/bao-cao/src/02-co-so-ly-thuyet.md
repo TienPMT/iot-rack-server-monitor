@@ -48,22 +48,24 @@ EMQX Cloud là broker MQTT vận hành sẵn, nhóm dùng gói Serverless với 
 <!-- owner: tien -->
 ## Đặc tả linh kiện chính
 
+Thông số năm khối linh kiện chính được trích từ datasheet nhà sản xuất và tổng hợp tại Bảng A.4 Phụ lục A.
+
 ### ESP32
 
-[Tiến viết: thông số trích từ datasheet, chân sử dụng.]
+Nhóm dùng bo ESP32 NodeMCU LuaNode32 30 chân gắn module ESP32-WROOM-32. Theo datasheet [12], chip có hai nhân Xtensa 32-bit LX6 tốc độ 240 MHz, 520 KB SRAM, 4 MB Flash, Wi-Fi 2,4 GHz và mức logic GPIO 3,3 V dòng tối đa 40 mA. Nhóm chọn ESP32 thay vì Arduino UNO hay ESP8266 vì phiên mã hóa MQTT qua TLS cổng 8883 đòi hỏi bộ nhớ đệm và tốc độ tính toán mật mã lớn.
 
 ### Cảm biến nhiệt độ và độ ẩm DHT22
 
-[Tiến viết: dải đo, sai số, chu kỳ đọc tối thiểu, trích datasheet.]
+Module DHT22 tích hợp cảm biến ẩm điện dung và nhiệt điện trở NTC chuẩn 1-Wire. Theo datasheet [13], mạch nhận áp 3,3 đến 5,5 V DC, đo nhiệt độ -40 đến 80 °C sai số ±0,5 °C và độ ẩm 0 đến 100 %RH sai số ±2 %RH, chu kỳ đọc tối thiểu 2 giây. Nhóm chọn DHT22 thay cho DHT11 vốn chỉ đo tới 50 °C sai số ±2 °C để phân biệt tin cậy ngưỡng bật quạt 45 °C và ngưỡng nguy hiểm 50 °C.
 
 ### Cảm biến mưa và nước
 
-[Tiến viết: nguyên lý, ngõ ra số DO và ngõ ra tương tự, ngưỡng.]
+Cụm phát hiện nước gồm bản cực mạ niken đan xen nối với bo so sánh dùng vi mạch LM393 [14] dải nguồn 3,3 đến 5 V DC. Khi nước chạm mặt cực, điện trở giữa hai nhánh sụt mạnh làm điện áp đầu vào thấp hơn ngưỡng đặt trên biến trở tinh chỉnh. Nhóm cấp nguồn 3,3 V và đọc ngõ số DO giữ mức cao 3,3 V khi khô, kéo xuống 0 V tức thời khi ướt an toàn cho chân GPIO.
 
 ### Module relay
 
-[Tiến viết: mức kích, điện áp, dòng tải, lưu ý an toàn.]
+Nhóm dùng module 1 Relay 5 V gắn rơ-le Songle SRD-05VDC-SL-C có cách ly quang. Theo datasheet [15], cuộn hút dùng áp 5 V DC dòng 70 đến 75 mA, tiếp điểm chịu tối đa 10 A ở 250 V AC hoặc 30 V DC. Cách ly quang ngăn nhiễu cảm ứng từ động cơ quạt dội về ESP32, kết hợp kích mức cao và tiếp điểm thường hở đóng cắt quạt HA8025M12S-Z dòng 0,25 A cùng đèn còi AD16-22SM dòng 20 mA ở 12 V DC.
 
 ### Nguồn 12 V và mạch giảm áp LM2596
 
-[Tiến viết: thông số và sơ đồ cấp nguồn.]
+Hệ thống dùng Adapter JSY-1230 12 V DC 3 A qua dây chia DC5521 cấp riêng nhánh tải 12 V và nhánh hạ áp LM2596S. Theo datasheet [16], vi mạch xung LM2596S đóng cắt ở 150 kHz, nhận áp vào 4,5 đến 40 V DC, dòng tối đa 3 A với hiệu suất khoảng 85%. Bản cố định 5,0 V DC cấp dòng đỉnh 350 đến 500 mA khi phát Wi-Fi kèm hút relay mà không nóng gắt hay sụt áp khởi động lại như ổn áp tuyến tính 7805.

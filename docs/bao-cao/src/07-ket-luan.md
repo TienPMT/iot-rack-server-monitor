@@ -41,4 +41,6 @@ Có hai hướng. Một là bán thiết bị kèm tài khoản trên đám mây
 <!-- owner: tien -->
 ### Giá thành và giá bán dự kiến
 
-[Tiến viết: giá thành khi làm 100 bộ, giá bán dự kiến.]
+Chi phí mua lẻ linh kiện bộ nguyên mẫu theo hóa đơn thực tế là 368.079 đồng gồm 348.079 đồng vật tư và 20.000 đồng vận chuyển, hoặc khoảng 493.079 đồng nếu mua lẻ mới cả nguồn và quạt tận dụng theo Phụ lục A. Khi sản xuất lô 100 bộ dùng linh kiện mua sỉ, mạch in PCB hai lớp và vỏ nhựa ABS, giá thành trực tiếp giảm còn **365.000 đồng mỗi bộ** theo Bảng A.3 Phụ lục A.
+
+Nhóm đề xuất giá bán lẻ **790.000 đồng mỗi bộ**, tạo lợi nhuận gộp 425.000 đồng bù chi phí bán hàng và bảo hành. Với gói thuê bao đám mây dùng chung **50.000 đồng mỗi tủ một tháng** trên máy chủ AWS EC2 chi phí 10 USD tương đương 255.000 đồng mỗi tháng, hệ thống chỉ cần tối thiểu **6 thiết bị đang hoạt động trả phí** để hòa vốn vận hành đám mây.

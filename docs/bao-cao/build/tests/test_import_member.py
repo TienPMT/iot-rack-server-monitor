@@ -244,8 +244,10 @@ class ImageTest(ImportTestCase):
         png = tiny_png(7)
         code, _, _ = self.run_main(self.add_figure(png), "tien")
         self.assertEqual(code, 0)
-        self.assertEqual((self.diagrams / "tien-1.png").read_bytes(), png)
-        self.assertTrue(any("![Hình 9.9: Ảnh thử](tien-1.png)" in p.read_text(encoding="utf-8")
+        name = next(f"tien-{n}.png" for n in range(1, 1000)
+                    if not (build_report.DIAGRAMS / f"tien-{n}.png").exists())
+        self.assertEqual((self.diagrams / name).read_bytes(), png)
+        self.assertTrue(any(f"![Hình 9.9: Ảnh thử]({name})" in p.read_text(encoding="utf-8")
                             for p in self.src.glob("*.md")))
 
     def test_importing_same_image_twice_is_idempotent(self) -> None:

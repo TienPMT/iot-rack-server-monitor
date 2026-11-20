@@ -72,14 +72,23 @@ Sai số theo hãng lấy từ datasheet AM2302/DHT22 (dải đo -40 đến 80 �
 <!-- owner: tien -->
 ### Mức tiêu thụ điện
 
-[Tiến viết: công suất đo được ở trạng thái chờ và khi relay đóng.]
+Nhóm dùng đồng hồ vạn năng số đo áp ra một chiều của LM2596S và mắc nối tiếp thang đo dòng một chiều tại cực dương nguồn tổng 12 V ở hai chế độ chờ và cảnh báo. Công suất tính theo P = U x I tính bằng W và điện năng 30 ngày tính theo A = P x 24 x 30 / 1000 tính bằng kWh tại Bảng 6.5.
+
+Bảng 6.5: Kết quả đo điện áp, dòng điện và công suất tiêu thụ của hệ thống
+
+| Chế độ vận hành | Áp nguồn, V | Áp ra LM2596, V | Dòng tổng, A | Công suất P, W | Điện năng tháng, kWh |
+|---|---|---|---|---|---|
+| Giám sát chờ khi relay tắt | [điền sau: V] | [điền sau: V] | [điền sau: A] | [điền sau: W] | [điền sau: kWh] |
+| Cảnh báo khi relay bật tải 12 V | [điền sau: V] | [điền sau: V] | [điền sau: A] | [điền sau: W] | Không chạy cả tháng |
+
+Nhận xét thực nghiệm: [điền sau: độ ổn định áp 5,0 V khi đóng tải, nhiệt độ LM2596S và chi phí tiền điện mỗi tháng].
 
 <!-- owner: tri -->
 ### Dữ liệu vận hành 7 ngày
 
-Đề bài yêu cầu ít nhất 7 ngày dữ liệu liên tục và 48 giờ không can thiệp. Mạch chạy 24/7, không đổi ngưỡng luật, không chuyển sang manual. Can thiệp duy nhất là tách tài khoản broker trong giờ đầu (mục 7.2), khiến backend khởi động lại và dữ liệu ngừng khoảng 1 phút, nên 48 giờ tính từ sau lần đó. Đo độ trễ chỉ làm sau khi hết 7 ngày. Một ngày có tối đa 17 280 bản tin, 7 ngày tối đa 120 960 (Bảng 6.5), dữ liệu thu thập ở Bảng G.7.
+Đề bài yêu cầu ít nhất 7 ngày dữ liệu liên tục và 48 giờ không can thiệp. Mạch chạy 24/7, không đổi ngưỡng luật, không chuyển sang manual. Can thiệp duy nhất là tách tài khoản broker trong giờ đầu (mục 7.2), khiến backend khởi động lại và dữ liệu ngừng khoảng 1 phút, nên 48 giờ tính từ sau lần đó. Đo độ trễ chỉ làm sau khi hết 7 ngày. Một ngày có tối đa 17 280 bản tin, 7 ngày tối đa 120 960 (Bảng 6.6), dữ liệu thu thập ở Bảng G.7.
 
-Bảng 6.5: Số bản ghi thực tế trong 7 ngày
+Bảng 6.6: Số bản ghi thực tế trong 7 ngày
 
 | Chỉ tiêu | Giá trị |
 |---|---|
@@ -95,22 +104,22 @@ Bảng 6.5: Số bản ghi thực tế trong 7 ngày
 
 Hình 6.1 và 6.2 (biểu đồ nhiệt độ, độ ẩm, các khoảng trống trong 7 ngày): [điền sau: biểu đồ xuất từ dashboard hoặc dữ liệu đã export].
 
-Khoảng trống 13 giờ do đổi Wi-Fi (Bảng 4.3) nằm trước đợt này nên không tính vào Bảng 6.5, và bộ dữ liệu cũ 877 bản ghi trong `data/` cũng không dùng (Phụ lục G.12).
+Khoảng trống 13 giờ do đổi Wi-Fi (Bảng 4.3) nằm trước đợt này nên không tính vào Bảng 6.6, và bộ dữ liệu cũ 877 bản ghi trong `data/` cũng không dùng (Phụ lục G.12).
 
 ## So sánh với mục tiêu ban đầu
 
-Bảng 6.6 đối chiếu yêu cầu ở Bảng 3.1 và 3.2 với cách kiểm chứng.
+Bảng 6.7 đối chiếu yêu cầu ở Bảng 3.1 và 3.2 với cách kiểm chứng.
 
-Bảng 6.6: Đối chiếu mục tiêu và kết quả
+Bảng 6.7: Đối chiếu mục tiêu và kết quả
 
 | Mục tiêu | Cách kiểm chứng | Kết quả |
 |---|---|---|
-| Gửi số đo mỗi 5 giây và lưu vào cơ sở dữ liệu | Dữ liệu 7 ngày (Bảng 6.5) | [điền sau: tỉ lệ nhận đủ] |
+| Gửi số đo mỗi 5 giây và lưu vào cơ sở dữ liệu | Dữ liệu 7 ngày (Bảng 6.6) | [điền sau: tỉ lệ nhận đủ] |
 | Loại bản tin sai kiểu hoặc ngoài dải | `telemetryValidator.test.js` | Đạt trong test tự động (9 test) |
 | Bốn luật tự động bật quạt, còi, cắt nguồn | `ruleEngine.test.js`, thử nóng cảm biến | Test đạt. Thử phần cứng: [điền sau]. `power` chưa có cơ cấu chấp hành (mục 7.2) |
 | Đo độ trễ và số lệnh mất | Bảng 6.3 | [điền sau: p95 so với chỉ tiêu] |
 | Thiết bị an toàn khi mất mạng | Rút router và rút nguồn thử tay: offline, luật dự phòng sau 30 giây, tự nối lại | Đạt trong lần thử tay, chưa lặp lại |
 | Hiển thị trạng thái online và offline | `deviceStatus.test.js` | Đạt trong test tự động (12 test) |
 | Phân quyền admin và user, giới hạn đăng nhập sai | `auth`, `loginRateLimit`, `control` | Đạt trong test tự động |
-| Chạy 7 ngày, 48 giờ không can thiệp | Bảng 6.5 | [điền sau: có đạt không] |
+| Chạy 7 ngày, 48 giờ không can thiệp | Bảng 6.6 | [điền sau: có đạt không] |
 | Sai số cảm biến sau hiệu chuẩn | Bảng 6.4 | [điền sau: độ lệch còn lại] |
