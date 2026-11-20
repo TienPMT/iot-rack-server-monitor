@@ -65,6 +65,29 @@ test('decideCommands keeps the alarm ON from humidity when only the leak rule is
     assert.equal(cmds.alarm, 'ON');
 });
 
+// Gói lỗi cảm biến: thiếu nhiệt độ/độ ẩm thì luật dựa trên số đo đó không kích hoạt, luật rò nước vẫn chạy.
+test('decideCommands without temperature: fan and critical power rules never fire', () => {
+    for (const temperature of [undefined, null, NaN]) {
+        const cmds = decideCommands({ humidity: 50, water_leak: true, temperature }, config({ fan_temp_threshold: -100, critical_temp_threshold: -50 }));
+        assert.deepEqual(cmds, { fan: 'OFF', alarm: 'ON', power: 'ON' }, String(temperature));
+    }
+});
+
+test('decideCommands for a leak-only sensor-error packet', () => {
+    const table = [
+        [{ water_leak: true, sensor_error: 'dht22' }, { fan: 'OFF', alarm: 'ON', power: 'ON' }],
+        [{ water_leak: false, sensor_error: 'dht22' }, { fan: 'OFF', alarm: 'OFF', power: 'ON' }]
+    ];
+    for (const [payload, expected] of table) {
+        assert.deepEqual(decideCommands(payload, config({ humidity_alert_threshold: 0 })), expected, JSON.stringify(payload));
+    }
+});
+
+test('decideCommands without humidity: humidity alarm does not fire, temperature rules still do', () => {
+    const cmds = decideCommands({ temperature: 60, humidity: null, water_leak: false }, config({ humidity_alert_threshold: 0 }));
+    assert.deepEqual(cmds, { fan: 'ON', alarm: 'OFF', power: 'ON' });
+});
+
 test('decideCommands returns null in manual mode', () => {
     assert.equal(decideCommands(reading({ temperature: 99 }), config({ mode: 'manual' })), null);
 });

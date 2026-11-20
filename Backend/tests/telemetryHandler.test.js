@@ -1,0 +1,90 @@
+const { test, mock } = require('node:test');
+const assert = require('node:assert/strict');
+
+Object.assign(process.env, {
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test_telemetry',
+    JWT_SECRET: 'test-secret',
+    MQTT_URL: 'mqtts://127.0.0.1:1',
+    MQTT_USER: 'u',
+    MQTT_PASS: 'p'
+});
+const mongoose = require('mongoose');
+const SensorData = require('../models/SensorData');
+const RuleConfig = require('../models/RuleConfig');
+const { setControlClient, resetControlCache } = require('../services/controlPublisher');
+const { handleTelemetry, SENSOR_ERROR_LOG } = require('../services/telemetryHandler');
+
+const fakeClient = () => {
+    const published = [];
+    return {
+        published,
+        publish: (topic, payload, options, cb) => { published.push({ topic, payload: JSON.parse(payload) }); cb(null); }
+    };
+};
+const message = (payload) => Buffer.from(JSON.stringify(payload));
+
+let client;
+test.before(async () => {
+    await mongoose.connect(process.env.MONGO_URI);
+    await RuleConfig.init();
+});
+test.after(async () => { await mongoose.disconnect(); });
+test.beforeEach((t) => {
+    client = fakeClient();
+    setControlClient(client);
+    // Handler log mỗi gói; tắt log để output test gọn, vẫn kiểm tra được qua mock.calls
+    t.mock.method(console, 'log', () => {});
+    t.mock.method(console, 'warn', () => {});
+});
+test.afterEach(async () => {
+    await SensorData.deleteMany({});
+    await RuleConfig.deleteMany({});
+    setControlClient(null);
+    resetControlCache();
+});
+
+test('sensor-error packet with a leak is saved without readings and turns the alarm ON', async () => {
+    assert.equal(await handleTelemetry(message({ water_leak: true, sensor_error: 'dht22' })), true);
+
+    const rows = await SensorData.find().lean();
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].temperature, null);
+    assert.equal(rows[0].humidity, null);
+    assert.equal(rows[0].water_leak, true);
+    assert.equal(rows[0].sensor_error, 'dht22');
+    assert.equal(client.published.length, 1);
+    assert.deepEqual(
+        { fan: client.published[0].payload.fan, alarm: client.published[0].payload.alarm, power: client.published[0].payload.power },
+        { fan: 'OFF', alarm: 'ON', power: 'ON' }
+    );
+});
+
+test('sensor-error packet logs one warning naming the sensor, without the payload', async () => {
+    await handleTelemetry(message({ water_leak: false, sensor_error: 'dht22' }));
+
+    const warnings = console.warn.mock.calls.map((c) => c.arguments.join(' '));
+    assert.deepEqual(warnings, [SENSOR_ERROR_LOG('dht22')]);
+});
+
+test('normal packet is saved without a sensor_error field', async () => {
+    assert.equal(await handleTelemetry(message({ temperature: 30, humidity: 50, water_leak: false })), true);
+
+    const [row] = await SensorData.find().lean();
+    assert.equal(row.temperature, 30);
+    assert.equal(Object.hasOwn(row, 'sensor_error'), false);
+});
+
+test('invalid or ambiguous packets are not saved and do not trigger rules', async () => {
+    for (const bad of [{ water_leak: true, sensor_error: 'bmp280' }, { temperature: 30, humidity: 50, water_leak: true, sensor_error: 'dht22' }]) {
+        assert.equal(await handleTelemetry(message(bad)), false);
+    }
+    assert.equal(await SensorData.countDocuments(), 0);
+    assert.equal(client.published.length, 0);
+});
+
+test('non-JSON message is logged and dropped', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    assert.equal(await handleTelemetry(Buffer.from('not json')), false);
+    assert.equal(logged.mock.callCount(), 1);
+    assert.equal(await SensorData.countDocuments(), 0);
+});

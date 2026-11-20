@@ -1,14 +1,13 @@
 const mqtt = require('mqtt');
 const config = require('../config/env');
-const SensorData = require('../models/SensorData');
-const { evaluateRules } = require('./ruleEngine');
 const { recordAck } = require('./latencyService');
 const { recordStatus } = require('./deviceStatus');
 const { setControlClient } = require('./controlPublisher');
-const { validateTelemetry } = require('../utils/telemetryValidator');
+const { handleTelemetry } = require('./telemetryHandler');
 
 const ACK_TOPIC = 'rack01/ack';
 const STATUS_TOPIC = 'rack01/status';
+const TELEMETRY_TOPIC = 'rack01/telemetry';
 
 const initMQTT = () => {
     const mqttClient = mqtt.connect(config.MQTT_URL, {
@@ -21,7 +20,7 @@ const initMQTT = () => {
 
     mqttClient.on('connect', () => {
         console.log('Backend Node.js da ket noi EMQX Cloud!');
-        mqttClient.subscribe('rack01/telemetry');
+        mqttClient.subscribe(TELEMETRY_TOPIC);
         mqttClient.subscribe(ACK_TOPIC);
         mqttClient.subscribe(STATUS_TOPIC);
     });
@@ -50,33 +49,8 @@ const initMQTT = () => {
             return;
         }
 
-        if (topic === 'rack01/telemetry') {
-            try {
-                const payload = JSON.parse(message.toString());
-
-                // Bỏ qua dữ liệu sai dải/kiểu trước khi lưu và trước rule engine
-                const { ok, errors } = validateTelemetry(payload);
-                if (!ok) {
-                    console.warn('Bo qua telemetry khong hop le:', errors.join('; '));
-                    return;
-                }
-                console.log('Nhan duoc du lieu moi:', payload);
-
-                // Ghi lịch sử vào Database
-                const newData = new SensorData({
-                    temperature: payload.temperature,
-                    humidity: payload.humidity,
-                    water_leak: payload.water_leak
-                });
-                await newData.save();
-                console.log('Da luu thanh cong vao CSDL!');
-
-                // Kích hoạt Rule Engine ngay sau khi có dữ liệu mới
-                await evaluateRules(payload);
-
-            } catch (error) {
-                console.error('Loi xu ly du lieu:', error.message);
-            }
+        if (topic === TELEMETRY_TOPIC) {
+            await handleTelemetry(message);
         }
     });
 };

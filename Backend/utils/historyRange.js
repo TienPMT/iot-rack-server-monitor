@@ -12,7 +12,8 @@ const historyWindowStart = (rangeMs, now = Date.now()) => new Date(now - rangeMs
 // chia cho (maxPoints - 1) để tổng số bucket vẫn không quá MAX_HISTORY_POINTS.
 const bucketSizeMs = (rangeMs, maxPoints = MAX_HISTORY_POINTS) => Math.ceil(rangeMs / (maxPoints - 1));
 
-const roundToTenth = (value) => Math.round(value * 10) / 10;
+// Bucket chỉ có gói lỗi cảm biến cho $avg = null: giữ null, không làm tròn thành 0.
+const roundToTenth = (value) => (value === null ? null : Math.round(value * 10) / 10);
 
 module.exports = {
     HISTORY_RANGES_MS, MAX_HISTORY_POINTS, parseHistoryRange, historyWindowStart, bucketSizeMs, roundToTenth
