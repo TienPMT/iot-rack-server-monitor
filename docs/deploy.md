@@ -249,11 +249,15 @@ Lưu ý: `config.js` được Express phục vụ công khai, nên chỉ đượ
 
 Bản này sửa sự cố DHT22 treo làm thiết bị im lặng 1,5 ngày.
 
+**Trước khi làm:** nhánh `fix/sensor-error-silence` phải được merge vào `master` (qua Pull Request) trước. Server chạy `master`, nên `git pull` trên server chỉ lấy được bản này sau khi đã merge.
+
 **Thay đổi:**
 
 - Backend: nhận gói chỉ có nước `{"water_leak": bool, "sensor_error": "dht22"}`, log cảnh báo khi im lặng quá 2 phút, `GET /api/device/status` có thêm `last_telemetry_at`, `telemetry_stale`, `sensor_error`.
 - Frontend: hiện "Lỗi cảm biến" và dữ liệu cũ. Kèm frontend mới từ master của Tuấn, bản này đọc MQTT từ `Frontend/config.js` (file bị `.gitignore` bỏ qua, phải tạo trên server).
 - Firmware: gửi gói lỗi cảm biến, khởi tạo lại DHT22, tự khởi động lại. Nạp riêng bằng Arduino IDE (xem bên dưới).
+- Firmware: tự khởi động lại tối đa 3 lần liên tiếp do DHT22 (`DHT_MAX_AUTO_RESTARTS`), sau đó chỉ khởi tạo lại cảm biến và vẫn gửi gói lỗi; bộ đếm về 0 khi đọc lại được hoặc khi cấp điện lại. `ESP.restart()` là soft reset, **không** cắt nguồn DHT22 (cảm biến lấy điện từ ray 3V3), nên không tương đương rút điện.
+- Backend: gói lỗi cảm biến không có nhiệt độ nên rule engine giữ nguyên lệnh quạt/nguồn đã gửi trước đó (quạt đang chạy không bị tắt); luật rò nước vẫn chạy.
 - Không đổi schema. Chỉ thêm trường mới nên dữ liệu cũ vẫn đọc được.
 
 **Các bước trên server:**
@@ -265,13 +269,15 @@ git rev-parse --short HEAD          # ghi lại commit hiện tại để rollba
 git status --short                  # xem có sửa tay nào không
 git checkout -- Frontend/app.js     # chỉ khi app.js còn bản sửa tay (như mục 10)
 git pull
-cp Frontend/config.example.js Frontend/config.js
+[ -f Frontend/config.js ] || cp Frontend/config.example.js Frontend/config.js
 nano Frontend/config.js             # điền URL broker, username, password của tài khoản rack_web (chỉ subscribe)
 npm install --omit=dev
 sudo systemctl restart rack-monitor
 ```
 
 Không dùng `git stash pop`. Không ghi mật khẩu thật vào tài liệu hay commit `config.js`.
+
+Nếu `Frontend/config.js` đã có trên server thì giữ nguyên, không chép đè bằng `config.example.js` (lệnh `[ -f ... ] ||` ở trên chỉ chép khi file chưa có); chỉ mở ra kiểm tra.
 
 **Kiểm tra:**
 
@@ -295,11 +301,14 @@ sudo systemctl restart rack-monitor
 
 `Frontend/config.js` bị git bỏ qua nên giữ nguyên, không ảnh hưởng. Muốn quay lại nhánh chính sau đó: `git checkout master`.
 
+**Cảnh báo rollback:** nếu firmware mới đã được nạp vào ESP32, backend cũ sẽ từ chối gói lỗi cảm biến (`{"water_leak": ..., "sensor_error": "dht22"}`), nên khi DHT22 lỗi thiết bị lại "im lặng" như sự cố cũ (không lưu dữ liệu, không chạy luật rò nước). Khi rollback backend thì nạp lại cả firmware cũ, hoặc giữ backend mới.
+
 **Nạp firmware (Arduino IDE):**
 
 1. Bấm Verify trước, chỉ Upload khi biên dịch không lỗi.
 2. An toàn: rút adapter 12 V và dây VIN trước khi cắm USB vào laptop. Không bao giờ để USB và 12 V cùng cấp.
 3. Mở Serial Monitor 115200. Khi DHT22 lỗi sẽ thấy: `Gui goi loi cam bien: {...}` mỗi 5 giây, `LOI: DHT22 loi lien tiep, khoi tao lai cam bien` (khoảng 30 giây), `LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32...` (5 phút). Khi đọc lại được: `DHT22 doc lai binh thuong`.
+   Dòng khởi động lại có số lần: `... khoi dong lai ESP32 (lan <n>)...`. Sau 3 lần liên tiếp mà DHT22 vẫn lỗi: `LOI: DHT22 van loi sau so lan khoi dong lai toi da, chi khoi tao lai cam bien` (không khởi động lại nữa). Khởi động lại là soft reset, không cắt nguồn DHT22; muốn cắt nguồn thật thì rút adapter, hoặc (sửa phần cứng sau này) cấp VCC của DHT22 từ một chân GPIO.
 
 ## 11. Bảo mật và dọn dẹp
 
