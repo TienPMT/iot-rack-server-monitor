@@ -13,6 +13,7 @@ const jwt = require('jsonwebtoken');
 const app = require('../app');
 const DeviceStatusEvent = require('../models/DeviceStatusEvent');
 const { buildStatusEvent, recordStatus } = require('../services/deviceStatus');
+const { telemetryWatch } = require('../services/telemetryWatch');
 
 test.before(async () => { await mongoose.connect(process.env.MONGO_URI); });
 test.after(async () => { await mongoose.disconnect(); });
@@ -89,7 +90,10 @@ test('GET /device/status returns 401 without token', async (t) => {
 
 test('GET /device/status is unknown when there are no events', async (t) => {
     const body = await (await fetch(await start(t), { headers })).json();
-    assert.deepEqual(body, { status: 'unknown', since: null, events: [] });
+    assert.deepEqual(body, {
+        status: 'unknown', since: null, events: [],
+        last_telemetry_at: null, telemetry_stale: false, sensor_error: null
+    });
 });
 
 test('GET /device/status returns latest status and at most 10 newest events', async (t) => {
@@ -101,4 +105,24 @@ test('GET /device/status returns latest status and at most 10 newest events', as
     assert.equal(body.since, at(11000).toISOString());
     assert.equal(body.events.length, 10);
     assert.equal(body.events[0].at, at(11000).toISOString());
+});
+
+test('GET /device/status includes the telemetry watch snapshot', async (t) => {
+    t.mock.method(console, 'warn', () => {});
+    const lastAt = new Date();
+    telemetryWatch.recordTelemetry({ at: lastAt, sensorError: 'dht22' });
+
+    const body = await (await fetch(await start(t), { headers })).json();
+    assert.equal(body.last_telemetry_at, lastAt.toISOString());
+    assert.equal(body.telemetry_stale, false);
+    assert.equal(body.sensor_error, 'dht22');
+    assert.equal(body.status, 'unknown');
+});
+
+test('GET /device/status reports stale telemetry from the watch', async (t) => {
+    t.mock.method(telemetryWatch, 'getSnapshot', () => ({ last_telemetry_at: T0, telemetry_stale: true, sensor_error: null }));
+
+    const body = await (await fetch(await start(t), { headers })).json();
+    assert.equal(body.telemetry_stale, true);
+    assert.equal(body.last_telemetry_at, T0.toISOString());
 });

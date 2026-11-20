@@ -12,7 +12,8 @@ const mongoose = require('mongoose');
 const SensorData = require('../models/SensorData');
 const RuleConfig = require('../models/RuleConfig');
 const { setControlClient, resetControlCache } = require('../services/controlPublisher');
-const { handleTelemetry, SENSOR_ERROR_LOG } = require('../services/telemetryHandler');
+const { handleTelemetry } = require('../services/telemetryHandler');
+const { telemetryWatch } = require('../services/telemetryWatch');
 
 const fakeClient = () => {
     const published = [];
@@ -35,6 +36,7 @@ test.beforeEach((t) => {
     // Handler log mỗi gói; tắt log để output test gọn, vẫn kiểm tra được qua mock.calls
     t.mock.method(console, 'log', () => {});
     t.mock.method(console, 'warn', () => {});
+    t.mock.method(telemetryWatch, 'recordTelemetry', () => {});
 });
 test.afterEach(async () => {
     await SensorData.deleteMany({});
@@ -59,11 +61,27 @@ test('sensor-error packet with a leak is saved without readings and turns the al
     );
 });
 
-test('sensor-error packet logs one warning naming the sensor, without the payload', async () => {
-    await handleTelemetry(message({ water_leak: false, sensor_error: 'dht22' }));
+const recorded = () => telemetryWatch.recordTelemetry.mock.calls.map((c) => c.arguments[0]);
 
-    const warnings = console.warn.mock.calls.map((c) => c.arguments.join(' '));
-    assert.deepEqual(warnings, [SENSOR_ERROR_LOG('dht22')]);
+test('saved packets are recorded into the telemetry watch with their save time and sensor error', async () => {
+    await handleTelemetry(message({ water_leak: false, sensor_error: 'dht22' }));
+    await handleTelemetry(message({ temperature: 30, humidity: 50, water_leak: false }));
+
+    const rows = await SensorData.find().sort({ _id: 1 }).lean();
+    assert.deepEqual(recorded(), [
+        { at: rows[0].timestamp, sensorError: 'dht22' },
+        { at: rows[1].timestamp, sensorError: null }
+    ]);
+});
+
+test('sensor-error packet does not warn per packet (the watch logs per episode)', async () => {
+    await handleTelemetry(message({ water_leak: false, sensor_error: 'dht22' }));
+    assert.equal(console.warn.mock.callCount(), 0);
+});
+
+test('rejected packets are not recorded into the telemetry watch', async () => {
+    await handleTelemetry(message({ water_leak: true, sensor_error: 'bmp280' }));
+    assert.equal(telemetryWatch.recordTelemetry.mock.callCount(), 0);
 });
 
 test('normal packet is saved without a sensor_error field', async () => {

@@ -1,8 +1,7 @@
 const SensorData = require('../models/SensorData');
 const { evaluateRules } = require('./ruleEngine');
 const { validateTelemetry } = require('../utils/telemetryValidator');
-
-const SENSOR_ERROR_LOG = (sensor) => `Canh bao: cam bien ${sensor} loi, van luu trang thai ro nuoc`;
+const { telemetryWatch } = require('./telemetryWatch');
 
 // Gói lỗi cảm biến lưu nhiệt độ/độ ẩm = null (không bỏ trống) để mọi bản ghi lịch sử có cùng các khoá.
 const toSensorDoc = (payload) => {
@@ -26,15 +25,14 @@ const handleTelemetry = async (message) => {
             console.warn('Bo qua telemetry khong hop le:', errors.join('; '));
             return false;
         }
-        // Một dòng mỗi gói (5 s/lần như gói thường) và không cần nhớ trạng thái; cảnh báo im lặng theo đợt thuộc F2.
+        // Lỗi cảm biến không log mỗi gói: telemetryWatch log một lần lúc bắt đầu và lúc hết đợt lỗi
         if (payload.sensor_error === undefined) {
             console.log('Nhan duoc du lieu moi:', payload);
-        } else {
-            console.warn(SENSOR_ERROR_LOG(payload.sensor_error));
         }
 
-        await new SensorData(toSensorDoc(payload)).save();
+        const saved = await new SensorData(toSensorDoc(payload)).save();
         console.log('Da luu thanh cong vao CSDL!');
+        telemetryWatch.recordTelemetry({ at: saved.timestamp, sensorError: payload.sensor_error ?? null });
 
         // Kích hoạt Rule Engine ngay sau khi có dữ liệu mới
         await evaluateRules(payload);
@@ -45,4 +43,4 @@ const handleTelemetry = async (message) => {
     }
 };
 
-module.exports = { handleTelemetry, SENSOR_ERROR_LOG };
+module.exports = { handleTelemetry };
