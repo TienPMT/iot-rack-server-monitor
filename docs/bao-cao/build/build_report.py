@@ -45,6 +45,11 @@ LINE_OLD, LINE_NEW = 'w:line="312"', 'w:line="360"'
 TEXT_WIDTH_DXA = 8503  # 11906 - 1985 - 1418
 TABLE_WIDTH_DXA = 8504
 EMU_PER_DXA = 635
+# Ước lượng độ rộng chữ trong bảng (Times New Roman cỡ bảng) để chia cột.
+CHAR_WIDTH_DXA = 135
+CELL_PADDING_DXA = 270
+MAX_TOKEN_CHARS = 12  # đủ cho số kiểu 158.794.020; từ dài hơn (URL, đường dẫn) được phép bị bẻ
+OVERFLOW_STEP_DXA = 10
 EMU_PER_PX = 9525  # 96 dpi
 MAX_IMG_HEIGHT_EMU = 17 * 360000  # 17 cm
 TOP_LEVEL_TEMPLATE_FRONT_SECT = 137  # đoạn chứa sectPr hết phần front matter
@@ -423,14 +428,40 @@ def image_xml(ids: Ids, media: Media, b: Block) -> str:
     return para("Hinh", drawing) + caption_xml(ids, b, "Caption")
 
 
+def cell_text(cell: str) -> str:
+    """Chữ hiển thị của ô: bỏ dấu đánh dấu đậm, nghiêng, mã."""
+    return re.sub(r"\*\*|`", "", cell)
+
+
+def longest_token_len(cells: list[str]) -> int:
+    return max((len(t) for c in cells for t in cell_text(c).split()), default=0)
+
+
+def mean_text_len(cells: list[str]) -> float:
+    return sum(len(cell_text(c)) for c in cells) / len(cells) if cells else 0.0
+
+
+def fit_floors(floors: list[int], total: int) -> list[int]:
+    """Nếu tổng độ rộng tối thiểu vượt `total`, hạ trần của các cột rộng nhất
+    trước để cột ngắn (STT, SL, số) giữ đủ chỗ."""
+    ceiling = max(floors)
+    while sum(min(f, ceiling) for f in floors) > total and ceiling > OVERFLOW_STEP_DXA:
+        ceiling -= OVERFLOW_STEP_DXA
+    return [min(f, ceiling) for f in floors]
+
+
 def column_widths(rows: list[list[str]], total: int) -> list[int]:
+    """Chia `total` dxa cho các cột: mỗi cột tối thiểu đủ chỗ cho từ dài nhất
+    (không bị bẻ giữa số hay từ), phần dư chia theo độ dài trung bình của ô."""
     ncol = max(len(r) for r in rows)
-    weights = []
-    for c in range(ncol):
-        longest = max((len(r[c]) if c < len(r) else 0) for r in rows)
-        weights.append(min(max(longest, 9), 32))
-    s = sum(weights)
-    widths = [max(700, total * w // s) for w in weights]
+    columns = [[r[c] if c < len(r) else "" for r in rows] for c in range(ncol)]
+    floors = [
+        min(longest_token_len(col), MAX_TOKEN_CHARS) * CHAR_WIDTH_DXA + CELL_PADDING_DXA for col in columns
+    ]
+    floors = fit_floors(floors, total)
+    spare = total - sum(floors)
+    weights = [max(mean_text_len(col), 1.0) for col in columns]
+    widths = [f + int(spare * w / sum(weights)) for f, w in zip(floors, weights)]
     widths[-1] += total - sum(widths)
     return widths
 
