@@ -26,10 +26,11 @@ test('tempLevel thresholds', () => {
   const page = loadPage({ storage });
   try {
     const { tempLevel } = page.window.RackDashboard;
-    assert.strictEqual(tempLevel(44.9, RULES), 'normal');
-    assert.strictEqual(tempLevel(45, RULES), 'warn');
-    assert.strictEqual(tempLevel(49.9, RULES), 'warn');
-    assert.strictEqual(tempLevel(50, RULES), 'critical');
+    // strict comparison, same as the backend rule engine
+    assert.strictEqual(tempLevel(45, RULES), 'normal');
+    assert.strictEqual(tempLevel(45.1, RULES), 'warn');
+    assert.strictEqual(tempLevel(50, RULES), 'warn');
+    assert.strictEqual(tempLevel(50.1, RULES), 'critical');
   } finally {
     page.close();
   }
@@ -39,8 +40,8 @@ test('humidityLevel thresholds', () => {
   const page = loadPage({ storage });
   try {
     const { humidityLevel } = page.window.RackDashboard;
-    assert.strictEqual(humidityLevel(84.9, RULES), 'normal');
-    assert.strictEqual(humidityLevel(85, RULES), 'critical');
+    assert.strictEqual(humidityLevel(85, RULES), 'normal');
+    assert.strictEqual(humidityLevel(85.1, RULES), 'critical');
   } finally {
     page.close();
   }

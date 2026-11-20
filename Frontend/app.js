@@ -18,7 +18,11 @@
   var HISTORY_RANGES = ['realtime', '1h', '24h', '7d'];
   var HISTORY_EMPTY_MSG = 'Chưa có dữ liệu trong khoảng này';
   var HISTORY_ERROR_MSG = 'Không tải được lịch sử';
+  var CHART_MISSING_MSG = 'Không tải được thư viện biểu đồ';
+  var MQTT_INIT_FAIL_MSG = 'Không khởi tạo được MQTT';
   var rulesCardActive = false;
+  var rulesLoaded = false;
+  var RULES_LOAD_FAIL_MSG = 'Không tải được cấu hình, tải lại trang để thử lại';
 
   function $(id) {
     return document.getElementById(id);
@@ -68,14 +72,14 @@
 
   function tempLevel(t, rules) {
     if (!rules) return 'normal';
-    if (t >= rules.critical_temp_threshold) return 'critical';
-    if (t >= rules.fan_temp_threshold) return 'warn';
+    if (t > rules.critical_temp_threshold) return 'critical';
+    if (t > rules.fan_temp_threshold) return 'warn';
     return 'normal';
   }
 
   function humidityLevel(h, rules) {
     if (!rules) return 'normal';
-    if (h >= rules.humidity_alert_threshold) return 'critical';
+    if (h > rules.humidity_alert_threshold) return 'critical';
     return 'normal';
   }
 
@@ -93,8 +97,20 @@
     var res = await window.RackApi.apiFetch('/api/rules');
     if (res.ok && res.data && typeof res.data === 'object') {
       state.rules = res.data;
+      rulesLoaded = true;
       if (state.lastReading) applyLevels(state.lastReading);
-      if (rulesCardActive) fillRuleForm(state.rules);
+      if (rulesCardActive) {
+        fillRuleForm(state.rules);
+        var saveBtn = $('saveRules');
+        if (saveBtn) saveBtn.disabled = false;
+        var msgEl = $('rulesMsg');
+        if (msgEl && msgEl.textContent === RULES_LOAD_FAIL_MSG) {
+          msgEl.className = 'd-none';
+          msgEl.textContent = '';
+        }
+      }
+    } else if (!rulesLoaded && rulesCardActive) {
+      showRulesMsg('danger', RULES_LOAD_FAIL_MSG);
     }
     updateModeBadge();
   }
@@ -202,6 +218,10 @@
 
   async function saveRules() {
     var btn = $('saveRules');
+    if (!rulesLoaded) {
+      showRulesMsg('danger', RULES_LOAD_FAIL_MSG);
+      return;
+    }
     var values = collectRuleForm();
     var errors = validateRuleForm(values);
     if (errors.length) {
@@ -239,6 +259,8 @@
     var card = $('rulesCard');
     if (!card || window.RackApi.getRole() !== 'admin') return false;
     card.classList.remove('d-none');
+    var saveBtn = $('saveRules');
+    if (saveBtn) saveBtn.disabled = true; // enabled only after rules are loaded
     var form = $('rulesForm');
     if (form) {
       form.addEventListener('submit', function (e) {
@@ -291,6 +313,8 @@
         setControlMsg('');
       } else {
         setControlMsg(controlErrorText(res));
+        // Mode may have changed under us: refresh the badge from the server.
+        if (res.status === 409) loadRules();
       }
     } finally {
       if (btn) btn.disabled = false;
@@ -310,8 +334,17 @@
     }
   }
 
+  function setStale(on) {
+    var el = $('staleNote');
+    if (!el) return;
+    // Only meaningful once a reading is on screen.
+    if (on && state.lastReading) el.classList.remove('d-none');
+    else el.classList.add('d-none');
+  }
+
   function applyTelemetry(reading) {
     state.lastReading = reading;
+    setStale(false);
     $('currentTemp').textContent = formatOneDecimal(reading.temperature) + ' °C';
     $('currentHum').textContent = formatOneDecimal(reading.humidity) + ' %';
     applyLevels(reading);
@@ -364,6 +397,7 @@
 
   function drawHistory(range, rows) {
     var fmt = range === '1h' ? formatVnTime : formatVnDateTime;
+    if (!historyChart) return 0;
     var data = historyChart.data;
     data.labels.length = 0;
     data.datasets[0].data.length = 0;
@@ -382,6 +416,11 @@
 
   async function selectRange(range) {
     if (HISTORY_RANGES.indexOf(range) === -1) return;
+    if (!historyChart) {
+      setActiveRange(range);
+      setHistoryMsg(CHART_MISSING_MSG);
+      return;
+    }
     if (range === 'realtime' && state.mode === 'realtime') {
       // Already live: keep the accumulated points.
       setActiveRange(range);
@@ -438,6 +477,7 @@
       info = DEVICE_BADGES[res.data.status];
     }
     setBadge(info);
+    if (info === DEVICE_BADGES.offline) setStale(true);
   }
 
   function createChart() {
@@ -446,8 +486,8 @@
       data: {
         labels: [],
         datasets: [
-          { label: 'Nhiệt độ (°C)', borderColor: '#dc3545', backgroundColor: 'rgba(220, 53, 69, 0.1)', borderWidth: 2, tension: 0.4, fill: true, data: [], yAxisID: 'y' },
-          { label: 'Độ ẩm (%)', borderColor: '#0d6efd', backgroundColor: 'rgba(13, 110, 253, 0.1)', borderWidth: 2, tension: 0.4, fill: true, data: [], yAxisID: 'y1' },
+          { label: 'Nhiệt độ (°C)', borderColor: '#dc3545', backgroundColor: 'rgba(220, 53, 69, 0.1)', borderWidth: 2, tension: 0.4, cubicInterpolationMode: 'monotone', fill: true, data: [], yAxisID: 'y' },
+          { label: 'Độ ẩm (%)', borderColor: '#0d6efd', backgroundColor: 'rgba(13, 110, 253, 0.1)', borderWidth: 2, tension: 0.4, cubicInterpolationMode: 'monotone', fill: true, data: [], yAxisID: 'y1' },
         ],
       },
       options: {
@@ -455,8 +495,8 @@
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         scales: {
-          y: { type: 'linear', position: 'left', min: 20, max: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
-          y1: { type: 'linear', position: 'right', min: 40, max: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
+          y: { type: 'linear', position: 'left', suggestedMin: 20, suggestedMax: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
+          y1: { type: 'linear', position: 'right', min: 0, max: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
         },
       },
     });
@@ -491,9 +531,11 @@
     });
     client.on('offline', function () {
       statusEl.textContent = 'Mất kết nối MQTT';
+      setStale(true);
     });
     client.on('close', function () {
       statusEl.textContent = 'Mất kết nối MQTT';
+      setStale(true);
     });
     client.on('error', function () {
       statusEl.textContent = 'Lỗi kết nối MQTT';
@@ -523,16 +565,27 @@
   function init() {
     if (!window.RackApi.requireLogin()) return;
     state.role = window.RackApi.getRole();
+    // API-driven setup first: it must not depend on the CDN libraries.
     setupSession();
-    historyChart = createChart();
     setupRangeButtons();
-    connectMqtt();
     rulesCardActive = setupRulesCard();
     setupControlCard();
     updateModeBadge();
     loadRules();
     refreshDeviceStatus();
     window.setInterval(refreshDeviceStatus, DEVICE_POLL_MS);
+    try {
+      historyChart = createChart();
+    } catch (_) {
+      historyChart = null;
+      setHistoryMsg(CHART_MISSING_MSG);
+    }
+    try {
+      connectMqtt();
+    } catch (_) {
+      var statusEl = $('mqttStatus');
+      if (statusEl) statusEl.textContent = MQTT_INIT_FAIL_MSG;
+    }
   }
 
   window.RackDashboard = {

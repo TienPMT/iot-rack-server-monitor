@@ -81,7 +81,7 @@ Later branches may depend on earlier unmerged PRs; if so, branch from the previo
 
 - **Test location:** `tests/frontend/*.test.js` at repo root (not under `Frontend/`, which Express serves publicly). `npm test` becomes `node --test Backend/tests/ tests/frontend/`. jsdom tests need no Mongo.
 - **PR1 scope:** `apiFetch` 401 → redirect to `login.html` ships in PR1, and the dashboard redirects to login when no token is stored (needed for the badge call anyway). PR2 keeps logout button, 429 message on login, and token-expiry handling. PRs 2–5 branch from the previous feature branch until merged.
-- **Threshold colours:** temperature card orange at ≥ `fan_temp_threshold`, red at ≥ `critical_temp_threshold`; humidity red at ≥ `humidity_alert_threshold`; leak red when `water_leak` true.
+- **Threshold colours:** temperature card orange at > `fan_temp_threshold`, red at > `critical_temp_threshold`; humidity red at > `humidity_alert_threshold` (same strict comparison as the backend rule engine); leak red when `water_leak` true.
 - **Word length (from iot_instruct.txt):** Ch2 WebSocket ~1 page, Ch3 UI design ~1.5 pages, Ch4 frontend ~1.5 pages. Format = the existing `IoT_BaoCao_Tuan.docx` styles; replace yellow `[Tuấn viết ...]` notes; every figure has a caption below; no invented numbers.
 - **Control UI (Tuấn approved option B):** one admin-only form with two selects (Quạt ON/OFF, Còi ON/OFF) and a "Gửi lệnh" button; every request sends both `fan` and `alarm`. The UI never claims relay state; it shows only "Lệnh gần nhất: quạt X, còi Y (cmd_id …)" from the server response. 409 → "Đang ở chế độ tự động…", 503 → "Mất kết nối MQTT…", 403 → "Cần quyền admin". Mode badge (auto/manual) read from `GET /api/rules`.
 
