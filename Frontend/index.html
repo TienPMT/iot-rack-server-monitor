@@ -26,6 +26,7 @@
         <h2>Giám sát Tủ Rack Server - Node 01</h2>
         <div class="d-flex align-items-center gap-3">
           <span id="deviceBadge" class="badge bg-secondary">Đang tải...</span>
+          <span id="modeBadge" class="badge bg-secondary">Chế độ: chưa rõ</span>
           <small id="mqttStatus" class="text-muted"></small>
           <span id="userRole" class="text-muted"></span>
           <button id="logoutBtn" class="btn btn-outline-secondary btn-sm">
@@ -114,14 +115,44 @@
         </form>
       </div>
 
+      <!-- Điều khiển thủ công (chỉ Admin) -->
+      <div id="controlCard" class="card shadow-sm p-3 mb-4 d-none">
+        <h5 class="mb-3">Điều khiển thiết bị</h5>
+        <form id="controlForm" novalidate>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="fanCmd" class="form-label">Quạt</label>
+              <select class="form-select" id="fanCmd">
+                <option value="ON">Bật</option>
+                <option value="OFF" selected>Tắt</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="alarmCmd" class="form-label">Còi</label>
+              <select class="form-select" id="alarmCmd">
+                <option value="ON">Bật</option>
+                <option value="OFF" selected>Tắt</option>
+              </select>
+            </div>
+          </div>
+          <div id="controlMsg" class="text-danger mb-2" role="alert"></div>
+          <button type="submit" id="sendCmd" class="btn btn-primary">Gửi lệnh</button>
+          <div id="lastCmd" class="text-muted mt-3">Chưa gửi lệnh nào trong phiên này</div>
+        </form>
+      </div>
+
       <!-- Biểu đồ -->
       <div class="card shadow-sm p-3 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
           <h5>Biểu đồ Lịch sử</h5>
           <div class="btn-group btn-group-sm">
-            <button class="btn btn-outline-secondary active">Realtime</button>
+            <button type="button" class="btn btn-outline-secondary active" data-range="realtime">Realtime</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="1h">1 giờ</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="24h">24 giờ</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="7d">7 ngày</button>
           </div>
         </div>
+        <small id="historyMsg" class="d-block text-muted mb-2"></small>
         <div class="w-100" style="height: 400px">
           <canvas id="historyChart"></canvas>
         </div>

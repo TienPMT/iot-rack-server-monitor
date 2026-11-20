@@ -14,6 +14,10 @@
 
   var state = { mode: 'realtime', rules: null, role: null, lastReading: null };
   var historyChart = null;
+  var historyRequestId = 0;
+  var HISTORY_RANGES = ['realtime', '1h', '24h', '7d'];
+  var HISTORY_EMPTY_MSG = 'Chưa có dữ liệu trong khoảng này';
+  var HISTORY_ERROR_MSG = 'Không tải được lịch sử';
   var rulesCardActive = false;
 
   function $(id) {
@@ -28,6 +32,19 @@
     var d = date instanceof Date ? date : new Date(date);
     if (isNaN(d.getTime())) return '';
     return d.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
+  }
+
+  function formatVnDateTime(date) {
+    var d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
   }
 
   function isFiniteNumber(v) {
@@ -79,6 +96,28 @@
       if (state.lastReading) applyLevels(state.lastReading);
       if (rulesCardActive) fillRuleForm(state.rules);
     }
+    updateModeBadge();
+  }
+
+  var MODE_BADGES = {
+    auto: { text: 'Chế độ: Tự động', cls: 'bg-info' },
+    manual: { text: 'Chế độ: Thủ công', cls: 'bg-warning' },
+  };
+  var MODE_BADGE_UNKNOWN = { text: 'Chế độ: chưa rõ', cls: 'bg-secondary' };
+  var MODE_BADGE_CLASSES = ['bg-secondary', 'bg-info', 'bg-warning'];
+
+  function updateModeBadge() {
+    var el = $('modeBadge');
+    if (!el) return;
+    var mode = state.rules && state.rules.mode;
+    var info = Object.prototype.hasOwnProperty.call(MODE_BADGES, mode)
+      ? MODE_BADGES[mode]
+      : MODE_BADGE_UNKNOWN;
+    MODE_BADGE_CLASSES.forEach(function (c) {
+      el.classList.remove(c);
+    });
+    el.classList.add(info.cls);
+    el.textContent = info.text;
   }
 
   var THRESHOLD_FIELDS = [
@@ -176,6 +215,7 @@
         if (res.data && typeof res.data === 'object') {
           state.rules = res.data;
           if (state.lastReading) applyLevels(state.lastReading);
+          updateModeBadge();
         }
         showRulesMsg('success', 'Đã lưu cấu hình');
       } else if (res.status === 400) {
@@ -209,6 +249,67 @@
     return true;
   }
 
+  var CONTROL_MSGS = {
+    conflict: 'Đang ở chế độ Tự động: hãy chuyển sang Thủ công trong Cấu hình quy tắc trước khi điều khiển tay.',
+    mqtt: 'Mất kết nối MQTT, chưa gửi được lệnh.',
+    forbidden: 'Cần quyền Admin',
+    generic: 'Không gửi được lệnh, thử lại sau',
+  };
+
+  function setControlMsg(text) {
+    var el = $('controlMsg');
+    if (el) el.textContent = text;
+  }
+
+  function controlErrorText(res) {
+    if (res.status === 409) return CONTROL_MSGS.conflict;
+    if (res.status === 503) return CONTROL_MSGS.mqtt;
+    if (res.status === 403) return CONTROL_MSGS.forbidden;
+    if (res.status === 400) {
+      var list = res.data && Array.isArray(res.data.errors)
+        ? res.data.errors.filter(function (e) { return typeof e === 'string'; })
+        : [];
+      if (!list.length && res.data && typeof res.data.message === 'string') list = [res.data.message];
+      if (list.length) return list.join('; ');
+    }
+    return CONTROL_MSGS.generic;
+  }
+
+  async function sendControl() {
+    var btn = $('sendCmd');
+    var body = { fan: $('fanCmd').value, alarm: $('alarmCmd').value };
+    if (btn) btn.disabled = true;
+    try {
+      var res = await window.RackApi.apiFetch('/api/control', { method: 'POST', body: body });
+      var cmds = res.data && res.data.commands;
+      if (
+        res.status === 200 && res.ok && cmds && typeof cmds === 'object' &&
+        res.data.cmd_id !== undefined && res.data.cmd_id !== null
+      ) {
+        $('lastCmd').textContent =
+          'Lệnh gần nhất: quạt ' + cmds.fan + ', còi ' + cmds.alarm + ' (cmd_id ' + res.data.cmd_id + ')';
+        setControlMsg('');
+      } else {
+        setControlMsg(controlErrorText(res));
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function setupControlCard() {
+    var card = $('controlCard');
+    if (!card || window.RackApi.getRole() !== 'admin') return;
+    card.classList.remove('d-none');
+    var form = $('controlForm');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        sendControl();
+      });
+    }
+  }
+
   function applyTelemetry(reading) {
     state.lastReading = reading;
     $('currentTemp').textContent = formatOneDecimal(reading.temperature) + ' °C';
@@ -235,6 +336,88 @@
         data.datasets[1].data.shift();
       }
       historyChart.update();
+    }
+  }
+
+  function setHistoryMsg(text) {
+    var el = $('historyMsg');
+    if (el) el.textContent = text;
+  }
+
+  function clearChart() {
+    if (!historyChart) return;
+    var data = historyChart.data;
+    data.labels.length = 0;
+    data.datasets[0].data.length = 0;
+    data.datasets[1].data.length = 0;
+    historyChart.update();
+  }
+
+  function setActiveRange(range) {
+    var buttons = document.querySelectorAll('button[data-range]');
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      if (b.getAttribute('data-range') === range) b.classList.add('active');
+      else b.classList.remove('active');
+    }
+  }
+
+  function drawHistory(range, rows) {
+    var fmt = range === '1h' ? formatVnTime : formatVnDateTime;
+    var data = historyChart.data;
+    data.labels.length = 0;
+    data.datasets[0].data.length = 0;
+    data.datasets[1].data.length = 0;
+    var drawn = 0;
+    rows.forEach(function (r) {
+      if (!r || !isFiniteNumber(r.temperature) || !isFiniteNumber(r.humidity)) return;
+      data.labels.push(fmt(r.timestamp));
+      data.datasets[0].data.push(Number(formatOneDecimal(r.temperature)));
+      data.datasets[1].data.push(Number(formatOneDecimal(r.humidity)));
+      drawn++;
+    });
+    historyChart.update();
+    return drawn;
+  }
+
+  async function selectRange(range) {
+    if (HISTORY_RANGES.indexOf(range) === -1) return;
+    if (range === 'realtime' && state.mode === 'realtime') {
+      // Already live: keep the accumulated points.
+      setActiveRange(range);
+      return;
+    }
+    var requestId = ++historyRequestId;
+    state.mode = range;
+    setActiveRange(range);
+    setHistoryMsg('');
+    clearChart();
+    if (range === 'realtime') return;
+
+    var res = await window.RackApi.apiFetch('/api/history?range=' + encodeURIComponent(range));
+    if (requestId !== historyRequestId) return; // stale response
+    if (!res.ok || !Array.isArray(res.data)) {
+      clearChart();
+      setHistoryMsg(HISTORY_ERROR_MSG);
+      return;
+    }
+    if (res.data.length === 0) {
+      clearChart();
+      setHistoryMsg(HISTORY_EMPTY_MSG);
+      return;
+    }
+    if (drawHistory(range, res.data) === 0) {
+      clearChart();
+      setHistoryMsg(HISTORY_EMPTY_MSG);
+    }
+  }
+
+  function setupRangeButtons() {
+    var buttons = document.querySelectorAll('button[data-range]');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function (e) {
+        selectRange(e.currentTarget.getAttribute('data-range'));
+      });
     }
   }
 
@@ -342,8 +525,11 @@
     state.role = window.RackApi.getRole();
     setupSession();
     historyChart = createChart();
+    setupRangeButtons();
     connectMqtt();
     rulesCardActive = setupRulesCard();
+    setupControlCard();
+    updateModeBadge();
     loadRules();
     refreshDeviceStatus();
     window.setInterval(refreshDeviceStatus, DEVICE_POLL_MS);
@@ -352,6 +538,8 @@
   window.RackDashboard = {
     formatOneDecimal: formatOneDecimal,
     formatVnTime: formatVnTime,
+    formatVnDateTime: formatVnDateTime,
+    selectRange: selectRange,
     parseTelemetry: parseTelemetry,
     applyTelemetry: applyTelemetry,
     refreshDeviceStatus: refreshDeviceStatus,
@@ -359,6 +547,7 @@
     collectRuleForm: collectRuleForm,
     validateRuleForm: validateRuleForm,
     saveRules: saveRules,
+    sendControl: sendControl,
     tempLevel: tempLevel,
     humidityLevel: humidityLevel,
     state: state,
