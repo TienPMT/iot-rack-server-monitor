@@ -14,14 +14,14 @@ Nhóm đã dựng hệ thống giám sát và điều khiển tủ rack chạy t
 
 Mỗi hạn chế dưới đây kiểm tra được trong mã.
 
-- Một relay cho cả quạt và còi, đóng khi `fan` hoặc `alarm` là ON, nên không tắt riêng được từng tải. Lệnh `power` chưa có tác dụng: firmware chỉ đọc `fan` và `alarm`, luật 4 vẫn tạo lệnh nhưng không có cơ cấu chấp hành, và API điều khiển tay không nhận `power`.
+- Một relay cho cả quạt và còi nên không tắt riêng được từng tải, và lệnh `power` chưa có tác dụng vì không có cơ cấu chấp hành (Phụ lục G.18).
 - Firmware gọi `setInsecure()`, nên kết nối có mã hóa nhưng không xác thực broker.
-- Dashboard nối thẳng broker qua WSS, thông tin kết nối nằm trong mã trình duyệt và dữ liệu realtime không đi qua kiểm soát JWT. Ban đầu broker ở chế độ blacklist nên ai lấy được thông tin này có thể publish vào `rack01/control`. Nhóm đã sửa theo nguyên tắc quyền tối thiểu, mỗi thành phần một tài khoản, dashboard chỉ đọc telemetry (Phụ lục G.13). Phần còn lại là ai mở mã trình duyệt vẫn đọc được số liệu realtime.
-- Giới hạn đăng nhập nằm trong bộ nhớ nên mất khi backend chạy lại và không dùng chung nhiều tiến trình. JWT hết hạn sau 1 giờ mà không có danh sách thu hồi.
-- Một tiến trình, một máy, một thiết bị là một điểm lỗi. Topic `rack01` và `SensorData` không có trường định danh thiết bị nên chưa mở rộng được nhiều tủ.
-- Gói miễn phí: EMQX Serverless tối đa 1.000 phiên đồng thời và 1.000 bản tin mỗi giây, hạn mức chi tiêu 0 USD nên vượt thì dịch vụ ngừng. Atlas M0 giới hạn 512 MB, hiện dùng 1,80 MB.
-- Ngưỡng dự phòng 45 °C cứng trong firmware, nên nếu admin đổi ngưỡng quạt thì hai nơi lệch nhau cho đến khi nạp lại.
-- DHT22 sai số khoảng ±0,5 °C và ±2 đến 5 %RH, giá trị trên 80 °C ngoài dải đo nên backend loại bỏ. Telemetry và ack dùng QoS 0 nên không có gửi lại ở tầng ứng dụng, và độ trễ đo sau khi nối lại còn gồm thời gian offline vì lệnh retained.
+- Dashboard nối thẳng broker qua WSS nên thông tin kết nối nằm trong mã trình duyệt và dữ liệu realtime không đi qua kiểm soát JWT. Nhóm đã giảm rủi ro bằng tài khoản chỉ đọc telemetry cho dashboard (Phụ lục G.13), phần còn lại là ai mở mã trình duyệt vẫn đọc được số liệu realtime.
+- Giới hạn đăng nhập nằm trong bộ nhớ và JWT hết hạn sau 1 giờ mà không có danh sách thu hồi.
+- Một tiến trình, một máy, một thiết bị là một điểm lỗi, và dữ liệu chưa có trường định danh thiết bị nên chưa mở rộng được nhiều tủ.
+- Gói miễn phí của EMQX Serverless và Atlas M0 có hạn mức, vượt thì dịch vụ ngừng (Phụ lục G.18).
+- Ngưỡng dự phòng 45 °C cứng trong firmware nên lệch với ngưỡng quạt khi admin đổi.
+- DHT22 có sai số khoảng ±0,5 °C, telemetry và ack dùng QoS 0 nên không gửi lại ở tầng ứng dụng.
 
 ## Hướng phát triển
 
@@ -36,7 +36,7 @@ Mỗi hạn chế dưới đây kiểm tra được trong mã.
 
 Sản phẩm phù hợp với tủ rack nhỏ ở nơi không có người trực thường xuyên, như phòng máy doanh nghiệp nhỏ, cửa hàng, trường học và phòng thí nghiệm. Những nơi này chỉ cần biết khi nào tủ nóng lên hoặc có nước rò.
 
-Có hai hướng. Một là bán thiết bị kèm tài khoản trên đám mây dùng chung do nhóm vận hành, khách chỉ cần cắm nguồn và nối Wi-Fi. Hai là bán thiết bị cùng hướng dẫn để khách tự dựng backend, rẻ hơn cho nhóm nhưng cần khách có kiến thức kỹ thuật. Để bán được, nhóm cần giải quyết các hạn chế trên, nhất là chứng chỉ TLS, nhiều thiết bị và thu hồi token. Chi phí hạ tầng chủ yếu là máy EC2, khoảng 10 USD mỗi tháng theo tính toán của nhóm, chia cho số thiết bị đang chạy. Số thiết bị tối thiểu để hòa vốn: [điền sau: tính theo giá bán của Tiến].
+Có hai hướng: bán thiết bị kèm tài khoản đám mây dùng chung do nhóm vận hành, hoặc bán thiết bị cùng hướng dẫn để khách tự dựng backend. Để bán được, nhóm cần giải quyết các hạn chế trên, nhất là chứng chỉ TLS, nhiều thiết bị và thu hồi token. Chi phí hạ tầng chủ yếu là máy EC2, khoảng 10 USD mỗi tháng theo tính toán của nhóm, chia cho số thiết bị đang chạy. Số thiết bị tối thiểu để hòa vốn: [điền sau: tính theo giá bán của Tiến].
 
 <!-- owner: tien -->
 ### Giá thành và giá bán dự kiến

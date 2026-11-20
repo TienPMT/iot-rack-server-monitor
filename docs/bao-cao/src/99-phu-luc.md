@@ -504,3 +504,15 @@ Bảng G.10: Các topic MQTT của hệ thống
 | `rack01/control` | Backend | ESP32 | `fan`, `alarm`, `power` (ON hoặc OFF), `cmd_id`, `sent_at` | 1, có giữ |
 | `rack01/ack` | ESP32 | Backend | `cmd_id` | 0, không giữ |
 | `rack01/status` | ESP32, hoặc broker phát LWT | Backend | chuỗi `online` hoặc `offline` | 1, có giữ |
+
+###! G.18 Hạn chế: chi tiết
+
+Phần này giữ chi tiết của các hạn chế tóm tắt ở mục 7.2, mỗi điều kiểm tra được trong mã.
+
+- Một relay cho cả quạt và còi, đóng khi `fan` hoặc `alarm` là ON, nên không tắt riêng được từng tải. Lệnh `power` chưa có tác dụng: firmware chỉ đọc `fan` và `alarm`, luật 4 vẫn tạo lệnh nhưng không có cơ cấu chấp hành, và API điều khiển tay không nhận `power`.
+- Ban đầu broker ở chế độ blacklist nên ai lấy được thông tin kết nối trong mã trình duyệt có thể publish vào `rack01/control`. Nhóm đã sửa theo nguyên tắc quyền tối thiểu, mỗi thành phần một tài khoản, dashboard chỉ đọc telemetry (mục G.13).
+- Giới hạn đăng nhập nằm trong bộ nhớ nên mất khi backend chạy lại và không dùng chung nhiều tiến trình.
+- Topic `rack01` và `SensorData` không có trường định danh thiết bị.
+- EMQX Serverless tối đa 1.000 phiên đồng thời và 1.000 bản tin mỗi giây, hạn mức chi tiêu 0 USD nên vượt thì dịch vụ ngừng. Atlas M0 giới hạn 512 MB, hiện dùng 1,80 MB.
+- Ngưỡng dự phòng 45 °C cứng trong firmware, nên nếu admin đổi ngưỡng quạt thì hai nơi lệch nhau cho đến khi nạp lại.
+- DHT22 sai số khoảng ±0,5 °C và ±2 đến 5 %RH, giá trị trên 80 °C ngoài dải đo nên backend loại bỏ. Telemetry và ack dùng QoS 0 nên không có gửi lại ở tầng ứng dụng, và độ trễ đo sau khi nối lại còn gồm thời gian offline vì lệnh retained.
