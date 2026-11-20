@@ -245,6 +245,62 @@ Nếu trên server vẫn còn bản `Frontend/app.js` sửa tay, hãy bỏ thay 
 
 Lưu ý: `config.js` được Express phục vụ công khai, nên chỉ được đặt tài khoản chỉ đọc (subscribe-only) vào đó.
 
+## 10b. Cập nhật lên bản có chịu lỗi cảm biến (fix/sensor-error-silence)
+
+Bản này sửa sự cố DHT22 treo làm thiết bị im lặng 1,5 ngày.
+
+**Thay đổi:**
+
+- Backend: nhận gói chỉ có nước `{"water_leak": bool, "sensor_error": "dht22"}`, log cảnh báo khi im lặng quá 2 phút, `GET /api/device/status` có thêm `last_telemetry_at`, `telemetry_stale`, `sensor_error`.
+- Frontend: hiện "Lỗi cảm biến" và dữ liệu cũ. Kèm frontend mới từ master của Tuấn, bản này đọc MQTT từ `Frontend/config.js` (file bị `.gitignore` bỏ qua, phải tạo trên server).
+- Firmware: gửi gói lỗi cảm biến, khởi tạo lại DHT22, tự khởi động lại. Nạp riêng bằng Arduino IDE (xem bên dưới).
+- Không đổi schema. Chỉ thêm trường mới nên dữ liệu cũ vẫn đọc được.
+
+**Các bước trên server:**
+
+```bash
+ssh -i ~/.ssh/rack-monitor.pem ubuntu@EIP
+cd iot-rack-server-monitor
+git rev-parse --short HEAD          # ghi lại commit hiện tại để rollback
+git status --short                  # xem có sửa tay nào không
+git checkout -- Frontend/app.js     # chỉ khi app.js còn bản sửa tay (như mục 10)
+git pull
+cp Frontend/config.example.js Frontend/config.js
+nano Frontend/config.js             # điền URL broker, username, password của tài khoản rack_web (chỉ subscribe)
+npm install --omit=dev
+sudo systemctl restart rack-monitor
+```
+
+Không dùng `git stash pop`. Không ghi mật khẩu thật vào tài liệu hay commit `config.js`.
+
+**Kiểm tra:**
+
+```bash
+journalctl -u rack-monitor -n 30
+```
+
+- Có dòng `Backend Node.js da ket noi EMQX Cloud!`.
+- Khi ESP32 đang chạy, cứ 5 giây có dòng `Da luu thanh cong vao CSDL!`.
+- `GET /api/device/status` (Bearer token) trả thêm `last_telemetry_at`, `telemetry_stale`, `sensor_error`. Bình thường `telemetry_stale` là `false` và `sensor_error` là `null`.
+- Tắt ESP32 hơn 2 phút: log có dòng `CANH BAO: khong nhan telemetry <n> phut (goi cuoi <thời điểm>)` (đúng một lần), `telemetry_stale` thành `true`. Bật lại thì có dòng `Telemetry phuc hoi sau <n> phut im lang`. Nếu backend vừa khởi động mà chưa có gói nào, dòng là `CANH BAO: chua nhan telemetry nao sau <n> phut tu khi khoi dong backend`.
+- Mở `login.html`, đăng nhập, dashboard nhận số liệu realtime (nếu không, kiểm tra `Frontend/config.js`).
+
+**Rollback:**
+
+```bash
+git checkout <commit đã ghi lại>
+npm install --omit=dev
+sudo systemctl restart rack-monitor
+```
+
+`Frontend/config.js` bị git bỏ qua nên giữ nguyên, không ảnh hưởng. Muốn quay lại nhánh chính sau đó: `git checkout master`.
+
+**Nạp firmware (Arduino IDE):**
+
+1. Bấm Verify trước, chỉ Upload khi biên dịch không lỗi.
+2. An toàn: rút adapter 12 V và dây VIN trước khi cắm USB vào laptop. Không bao giờ để USB và 12 V cùng cấp.
+3. Mở Serial Monitor 115200. Khi DHT22 lỗi sẽ thấy: `Gui goi loi cam bien: {...}` mỗi 5 giây, `LOI: DHT22 loi lien tiep, khoi tao lai cam bien` (khoảng 30 giây), `LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32...` (5 phút). Khi đọc lại được: `DHT22 doc lai binh thuong`.
+
 ## 11. Bảo mật và dọn dẹp
 
 - Không commit: file `.pem`, `/etc/rack-monitor/env`, `.env`, chuỗi `MONGO_URI`.
