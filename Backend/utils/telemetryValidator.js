@@ -9,6 +9,8 @@ const ALLOWED_SENSOR_ERRORS = Object.freeze(['dht22']);
 
 const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const isAbsent = (value) => value === undefined || value === null;
+// sensor_error null/thiếu = gói đo bình thường (firmware hoặc client có thể gửi null).
+const isSensorErrorPacket = (payload) => !isAbsent(payload.sensor_error);
 
 const checkRange = (value, field, min, max, errors) => {
     if (!isFiniteNumber(value)) {
@@ -43,7 +45,7 @@ const validateTelemetry = (payload) => {
         return { ok: false, errors: ['payload phai la object'] };
     }
     const errors = [];
-    if (payload.sensor_error === undefined) {
+    if (!isSensorErrorPacket(payload)) {
         checkRange(payload.temperature, 'temperature', TEMPERATURE_MIN_C, TEMPERATURE_MAX_C, errors);
         checkRange(payload.humidity, 'humidity', HUMIDITY_MIN_PERCENT, HUMIDITY_MAX_PERCENT, errors);
     } else {
@@ -53,4 +55,4 @@ const validateTelemetry = (payload) => {
     return { ok: errors.length === 0, errors };
 };
 
-module.exports = { validateTelemetry, ALLOWED_SENSOR_ERRORS };
+module.exports = { validateTelemetry, isSensorErrorPacket, ALLOWED_SENSOR_ERRORS };

@@ -8,6 +8,8 @@ const isOver = (value, threshold) => isFiniteNumber(value) && value > threshold;
 /**
  * Hàm thuần: từ số đo và cấu hình trả về lệnh {fan, alarm, power}.
  * Trả null ở chế độ manual (rule engine không can thiệp). So sánh dùng ">" nên bằng ngưỡng chưa tính là vượt.
+ * Không biết nhiệt độ (gói lỗi cảm biến) thì bỏ khoá fan/power: publishControl giữ giá trị đã gửi trước,
+ * để quạt đang chạy không bị tắt chỉ vì DHT22 đọc lỗi.
  */
 const decideCommands = (payload, config) => {
     if (config.mode === 'manual') return null;
@@ -20,9 +22,12 @@ const decideCommands = (payload, config) => {
     const humidityAlarm = config.humidity_alarm_enabled && isOver(humidity, config.humidity_alert_threshold);
     const powerOff = config.critical_power_enabled && isLeak && isOver(temperature, config.critical_temp_threshold);
 
+    const alarm = leakAlarm || humidityAlarm ? 'ON' : 'OFF';
+    if (!isFiniteNumber(temperature)) return { alarm };
+
     return {
         fan: fanOn ? 'ON' : 'OFF',
-        alarm: leakAlarm || humidityAlarm ? 'ON' : 'OFF',
+        alarm,
         power: powerOff ? 'OFF' : 'ON'
     };
 };

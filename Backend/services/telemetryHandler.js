@@ -1,11 +1,11 @@
 const SensorData = require('../models/SensorData');
 const { evaluateRules } = require('./ruleEngine');
-const { validateTelemetry } = require('../utils/telemetryValidator');
+const { validateTelemetry, isSensorErrorPacket } = require('../utils/telemetryValidator');
 const { telemetryWatch } = require('./telemetryWatch');
 
 // Gói lỗi cảm biến lưu nhiệt độ/độ ẩm = null (không bỏ trống) để mọi bản ghi lịch sử có cùng các khoá.
 const toSensorDoc = (payload) => {
-    if (payload.sensor_error === undefined) {
+    if (!isSensorErrorPacket(payload)) {
         return { temperature: payload.temperature, humidity: payload.humidity, water_leak: payload.water_leak };
     }
     return { temperature: null, humidity: null, water_leak: payload.water_leak, sensor_error: payload.sensor_error };
@@ -26,12 +26,13 @@ const handleTelemetry = async (message) => {
             return false;
         }
         // Lỗi cảm biến không log mỗi gói: telemetryWatch log một lần lúc bắt đầu và lúc hết đợt lỗi
-        if (payload.sensor_error === undefined) {
+        if (!isSensorErrorPacket(payload)) {
             console.log('Nhan duoc du lieu moi:', payload);
         }
 
         const saved = await new SensorData(toSensorDoc(payload)).save();
         console.log('Da luu thanh cong vao CSDL!');
+        // Chỉ ghi nhận sau khi lưu thành công: DB lỗi thì cảnh báo hiện là "im lặng", cố ý vì dữ liệu không được lưu.
         telemetryWatch.recordTelemetry({ at: saved.timestamp, sensorError: payload.sensor_error ?? null });
 
         // Kích hoạt Rule Engine ngay sau khi có dữ liệu mới

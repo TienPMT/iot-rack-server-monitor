@@ -61,6 +61,29 @@ test('sensor-error packet with a leak is saved without readings and turns the al
     );
 });
 
+const commandsOf = ({ fan, alarm, power }) => ({ fan, alarm, power });
+
+test('a running fan stays ON across sensor-error packets and a leak still turns the alarm ON', async () => {
+    await handleTelemetry(message({ temperature: 60, humidity: 50, water_leak: false }));
+    await handleTelemetry(message({ water_leak: false, sensor_error: 'dht22' }));
+    await handleTelemetry(message({ water_leak: true, sensor_error: 'dht22' }));
+
+    assert.deepEqual(client.published.map((p) => commandsOf(p.payload)), [
+        { fan: 'ON', alarm: 'OFF', power: 'ON' },
+        { fan: 'ON', alarm: 'ON', power: 'ON' }
+    ]);
+});
+
+test('normal packet with sensor_error null is handled as a normal reading', async () => {
+    assert.equal(await handleTelemetry(message({ temperature: 30, humidity: 50, water_leak: false, sensor_error: null })), true);
+
+    const [row] = await SensorData.find().lean();
+    assert.equal(row.temperature, 30);
+    assert.equal(row.humidity, 50);
+    assert.equal(Object.hasOwn(row, 'sensor_error'), false);
+    assert.deepEqual(recorded(), [{ at: row.timestamp, sensorError: null }]);
+});
+
 const recorded = () => telemetryWatch.recordTelemetry.mock.calls.map((c) => c.arguments[0]);
 
 test('saved packets are recorded into the telemetry watch with their save time and sensor error', async () => {

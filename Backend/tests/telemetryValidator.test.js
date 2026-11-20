@@ -66,6 +66,11 @@ test('accepts a leak-only packet with an allowed sensor_error', () => {
     assert.equal(validateTelemetry(sensorError({ water_leak: false })).ok, true);
 });
 
+test('treats sensor_error null as a normal reading packet', () => {
+    assert.deepEqual(validateTelemetry({ ...valid(), sensor_error: null }), { ok: true, errors: [] });
+    assert.equal(validateTelemetry({ water_leak: true, sensor_error: null }).ok, false);
+});
+
 test('accepts a sensor-error packet whose temperature and humidity are null', () => {
     assert.equal(validateTelemetry(sensorError({ temperature: null, humidity: null })).ok, true);
 });
