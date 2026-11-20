@@ -56,6 +56,64 @@
         </div>
       </div>
 
+      <!-- Cấu hình quy tắc (chỉ Admin) -->
+      <div id="rulesCard" class="card shadow-sm p-3 mb-4 d-none">
+        <h5 class="mb-3">Cấu hình quy tắc</h5>
+        <form id="rulesForm" novalidate>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="fan_temp_threshold" class="form-label">Ngưỡng bật quạt (°C)</label>
+              <input type="number" class="form-control" id="fan_temp_threshold" min="0" max="100" step="any" />
+            </div>
+            <div class="col-md-4">
+              <label for="critical_temp_threshold" class="form-label">Ngưỡng nhiệt độ nguy hiểm (°C)</label>
+              <input type="number" class="form-control" id="critical_temp_threshold" min="0" max="100" step="any" />
+            </div>
+            <div class="col-md-4">
+              <label for="humidity_alert_threshold" class="form-label">Ngưỡng cảnh báo độ ẩm (%)</label>
+              <input type="number" class="form-control" id="humidity_alert_threshold" min="0" max="100" step="any" />
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="fan_rule_enabled" />
+                <label class="form-check-label" for="fan_rule_enabled">Quy tắc quạt</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="leak_alarm_enabled" />
+                <label class="form-check-label" for="leak_alarm_enabled">Báo động rò nước</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="humidity_alarm_enabled" />
+                <label class="form-check-label" for="humidity_alarm_enabled">Báo động độ ẩm</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="critical_power_enabled" />
+                <label class="form-check-label" for="critical_power_enabled">Ngắt nguồn khi nguy hiểm</label>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="mode" class="form-label">Chế độ</label>
+              <select class="form-select" id="mode">
+                <option value="auto">Tự động</option>
+                <option value="manual">Thủ công</option>
+              </select>
+            </div>
+          </div>
+          <div id="rulesMsg" class="d-none" role="alert"></div>
+          <button type="submit" id="saveRules" class="btn btn-primary">Lưu cấu hình</button>
+        </form>
+      </div>
+
       <!-- Biểu đồ -->
       <div class="card shadow-sm p-3 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
