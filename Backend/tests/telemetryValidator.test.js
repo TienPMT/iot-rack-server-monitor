@@ -57,3 +57,48 @@ test('SensorData has a 90-day TTL index on timestamp', () => {
     const ttl = SensorData.schema.indexes().find(([fields]) => fields.timestamp === 1);
     assert.equal(ttl[1].expireAfterSeconds, 90 * 24 * 60 * 60);
 });
+
+// ---- gói lỗi cảm biến (DHT22 hỏng): chỉ có water_leak + sensor_error ----
+const sensorError = (over = {}) => ({ water_leak: true, sensor_error: 'dht22', ...over });
+
+test('accepts a leak-only packet with an allowed sensor_error', () => {
+    assert.deepEqual(validateTelemetry(sensorError()), { ok: true, errors: [] });
+    assert.equal(validateTelemetry(sensorError({ water_leak: false })).ok, true);
+});
+
+test('treats sensor_error null as a normal reading packet', () => {
+    assert.deepEqual(validateTelemetry({ ...valid(), sensor_error: null }), { ok: true, errors: [] });
+    assert.equal(validateTelemetry({ water_leak: true, sensor_error: null }).ok, false);
+});
+
+test('accepts a sensor-error packet whose temperature and humidity are null', () => {
+    assert.equal(validateTelemetry(sensorError({ temperature: null, humidity: null })).ok, true);
+});
+
+test('rejects a sensor-error packet that also carries temperature or humidity as ambiguous', () => {
+    assert.equal(validateTelemetry(sensorError({ temperature: 30 })).ok, false);
+    assert.equal(validateTelemetry(sensorError({ humidity: 50 })).ok, false);
+    assert.equal(validateTelemetry({ ...valid(), sensor_error: 'dht22' }).ok, false);
+});
+
+test('rejects a sensor_error that is not in the allowed list', () => {
+    for (const bad of ['DHT22', 'bmp280', '', null, 1, true, ['dht22'], { name: 'dht22' }]) {
+        assert.equal(validateTelemetry(sensorError({ sensor_error: bad })).ok, false, String(bad));
+    }
+});
+
+test('rejects a sensor-error packet without a boolean water_leak', () => {
+    assert.equal(validateTelemetry({ sensor_error: 'dht22' }).ok, false);
+    assert.equal(validateTelemetry(sensorError({ water_leak: 'true' })).ok, false);
+});
+
+test('sensor_error errors never contain the raw value', () => {
+    const { errors } = validateTelemetry(sensorError({ sensor_error: 'SECRET-456', temperature: 'SECRET-789' }));
+    assert.ok(!errors.join(' ').includes('SECRET-'));
+});
+
+test('SensorData has an optional sensor_error string without a default', () => {
+    const path = SensorData.schema.path('sensor_error');
+    assert.equal(path.instance, 'String');
+    assert.equal(new SensorData({ water_leak: false }).sensor_error, undefined);
+});

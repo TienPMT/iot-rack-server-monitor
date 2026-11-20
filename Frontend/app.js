@@ -10,7 +10,10 @@
     offline: { text: 'Thiết bị mất kết nối', cls: 'bg-danger' },
   };
   var DEVICE_BADGE_UNKNOWN = { text: 'Chưa rõ trạng thái', cls: 'bg-secondary' };
-  var BADGE_CLASSES = ['bg-secondary', 'bg-success', 'bg-danger'];
+  var SENSOR_ERROR_TEXT = 'Lỗi cảm biến';
+  var DEVICE_BADGE_SENSOR_ERROR = { text: SENSOR_ERROR_TEXT, cls: 'bg-warning' };
+  var TELEMETRY_STALE_TEXT = 'Mất dữ liệu';
+  var BADGE_CLASSES = ['bg-secondary', 'bg-success', 'bg-danger', 'bg-warning'];
 
   var state = { mode: 'realtime', rules: null, role: null, lastReading: null };
   var historyChart = null;
@@ -55,6 +58,13 @@
     return typeof v === 'number' && isFinite(v);
   }
 
+  // DHT22 failed: the device still reports water_leak but no temperature/humidity.
+  function isSensorErrorPacket(obj) {
+    return typeof obj.sensor_error === 'string' && obj.sensor_error !== '' &&
+      typeof obj.water_leak === 'boolean' &&
+      !isFiniteNumber(obj.temperature) && !isFiniteNumber(obj.humidity);
+  }
+
   function parseTelemetry(text) {
     var obj;
     try {
@@ -63,6 +73,9 @@
       return null;
     }
     if (!obj || typeof obj !== 'object') return null;
+    if (isSensorErrorPacket(obj)) {
+      return { sensor_error: obj.sensor_error, water_leak: obj.water_leak };
+    }
     if (!isFiniteNumber(obj.temperature) || !isFiniteNumber(obj.humidity)) return null;
     if (typeof obj.water_leak !== 'boolean') return null;
     return { temperature: obj.temperature, humidity: obj.humidity, water_leak: obj.water_leak };
@@ -89,6 +102,7 @@
   }
 
   function applyLevels(reading) {
+    if (reading.sensor_error) return;
     setLevelClass($('currentTemp'), tempLevel(reading.temperature, state.rules));
     setLevelClass($('currentHum'), humidityLevel(reading.humidity, state.rules));
   }
@@ -342,12 +356,24 @@
     else el.classList.add('d-none');
   }
 
+  function showSensorError() {
+    ['currentTemp', 'currentHum'].forEach(function (id) {
+      var el = $(id);
+      el.textContent = SENSOR_ERROR_TEXT;
+      setLevelClass(el, 'normal');
+    });
+  }
+
   function applyTelemetry(reading) {
     state.lastReading = reading;
     setStale(false);
-    $('currentTemp').textContent = formatOneDecimal(reading.temperature) + ' °C';
-    $('currentHum').textContent = formatOneDecimal(reading.humidity) + ' %';
-    applyLevels(reading);
+    if (reading.sensor_error) {
+      showSensorError();
+    } else {
+      $('currentTemp').textContent = formatOneDecimal(reading.temperature) + ' °C';
+      $('currentHum').textContent = formatOneDecimal(reading.humidity) + ' %';
+      applyLevels(reading);
+    }
 
     var waterEl = $('currentWater');
     if (reading.water_leak) {
@@ -358,7 +384,7 @@
       waterEl.className = 'text-success';
     }
 
-    if (state.mode === 'realtime' && historyChart) {
+    if (!reading.sensor_error && state.mode === 'realtime' && historyChart) {
       var data = historyChart.data;
       data.labels.push(formatVnTime(new Date()));
       data.datasets[0].data.push(reading.temperature);
@@ -470,12 +496,25 @@
     el.textContent = info.text;
   }
 
+  function staleBadge(lastTelemetryAt) {
+    var when = lastTelemetryAt ? formatVnDateTime(lastTelemetryAt) : '';
+    var text = when ? TELEMETRY_STALE_TEXT + ' (lần cuối ' + when + ')' : TELEMETRY_STALE_TEXT;
+    return { text: text, cls: 'bg-warning' };
+  }
+
+  // Ưu tiên: mất kết nối (LWT offline) > mất dữ liệu > lỗi cảm biến > trạng thái online.
+  function pickDeviceBadge(data) {
+    if (!data) return DEVICE_BADGE_UNKNOWN;
+    if (data.status === 'offline') return DEVICE_BADGES.offline;
+    if (data.telemetry_stale === true) return staleBadge(data.last_telemetry_at);
+    if (data.sensor_error) return DEVICE_BADGE_SENSOR_ERROR;
+    if (Object.prototype.hasOwnProperty.call(DEVICE_BADGES, data.status)) return DEVICE_BADGES[data.status];
+    return DEVICE_BADGE_UNKNOWN;
+  }
+
   async function refreshDeviceStatus() {
     var res = await window.RackApi.apiFetch('/api/device/status');
-    var info = DEVICE_BADGE_UNKNOWN;
-    if (res.ok && res.data && Object.prototype.hasOwnProperty.call(DEVICE_BADGES, res.data.status)) {
-      info = DEVICE_BADGES[res.data.status];
-    }
+    var info = res.ok ? pickDeviceBadge(res.data) : DEVICE_BADGE_UNKNOWN;
     setBadge(info);
     if (info === DEVICE_BADGES.offline) setStale(true);
   }

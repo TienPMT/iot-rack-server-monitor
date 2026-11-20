@@ -109,6 +109,44 @@ test('downsamples over 500 points, averages to 0.1 and keeps leak flag', async (
     }
 });
 
+test('range keeps a sensor-error row with null readings among normal rows', async () => {
+    await SensorData.insertMany([
+        reading(30 * MINUTE_MS, { temperature: 31 }),
+        reading(20 * MINUTE_MS, { temperature: null, humidity: null, water_leak: true, sensor_error: 'dht22' }),
+        reading(10 * MINUTE_MS, { temperature: 33 })
+    ]);
+    const body = await (await get('/api/history?range=1h')).json();
+    assert.deepEqual(body.map((r) => [r.temperature, r.humidity, r.water_leak]), [[31, 50, false], [null, null, true], [33, 50, false]]);
+    assert.deepEqual(Object.keys(body[1]).sort(), ['humidity', 'temperature', 'timestamp', 'water_leak']);
+});
+
+test('downsampling ignores null readings in averages and keeps leak from a sensor-error row', async () => {
+    // 1200 điểm trong 55 phút; điểm 600 là gói lỗi cảm biến có rò rỉ, đứng riêng một bucket với các điểm 30 °C.
+    const docs = Array.from({ length: 1200 }, (_, i) => reading((1200 - i) * 2750,
+        i === 600 ? { temperature: null, humidity: null, water_leak: true, sensor_error: 'dht22' } : {}));
+    await SensorData.insertMany(docs);
+    const body = await (await get('/api/history?range=1h')).json();
+    assert.ok(body.length > 1 && body.length <= MAX_HISTORY_POINTS);
+    assert.equal(body.filter((p) => p.water_leak).length, 1);
+    for (const p of body) {
+        assert.equal(p.temperature, 30);
+        assert.equal(p.humidity, 50);
+    }
+});
+
+test('downsampling returns null readings for a bucket holding only sensor-error rows', async () => {
+    // Toàn bộ là gói lỗi cảm biến: $avg ra null, không được làm tròn thành 0
+    const docs = Array.from({ length: 600 }, (_, i) => reading((600 - i) * 5000,
+        { temperature: null, humidity: null, water_leak: false, sensor_error: 'dht22' }));
+    await SensorData.insertMany(docs);
+    const body = await (await get('/api/history?range=1h')).json();
+    assert.ok(body.length > 0);
+    for (const p of body) {
+        assert.equal(p.temperature, null);
+        assert.equal(p.humidity, null);
+    }
+});
+
 test('history returns generic 500 and logs the error when the database fails', async (t) => {
     mock.method(SensorData, 'find', () => { throw new Error('db-secret-detail'); });
     const logged = mock.method(console, 'error', () => {});

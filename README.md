@@ -78,6 +78,9 @@ flowchart LR
 
 Cứ 5 giây ESP32 gửi `{temperature, humidity, water_leak}`; backend lưu vào MongoDB, chạy rule engine rồi gửi lệnh điều khiển về cho ESP32. Trạng thái thiết bị nằm ở topic `rack01/status` (LWT `online`/`offline`).
 
+Khi DHT22 lỗi hoặc treo, ESP32 vẫn gửi gói chỉ có nước: `{"water_leak": bool, "sensor_error": "dht22"}`. Backend lưu gói này với nhiệt độ và độ ẩm là `null`, vẫn bật còi khi có rò nước, và giữ nguyên lệnh quạt/nguồn đã gửi trước đó vì không biết nhiệt độ (quạt đang chạy không bị tắt). Dashboard hiện "Lỗi cảm biến". Sau 6 lần lỗi liên tiếp (khoảng 30 giây) ESP32 khởi tạo lại DHT22, sau 5 phút lỗi liên tục thì tự khởi động lại.
+Tự khởi động lại tối đa 3 lần liên tiếp (`DHT_MAX_AUTO_RESTARTS`), sau đó chỉ khởi tạo lại cảm biến. `ESP.restart()` là soft reset, không cắt nguồn DHT22 (cảm biến lấy điện từ ray 3V3), nên không tương đương rút điện.
+
 ## Cài đặt tái lập
 
 1. Sao chép cấu hình: `cp .env.example .env`, rồi điền giá trị thật (không commit `.env`).
@@ -107,7 +110,7 @@ Cứ 5 giây ESP32 gửi `{temperature, humidity, water_leak}`; backend lưu và
 | PUT | `/api/rules` | JWT + admin | Cập nhật ngưỡng |
 | POST | `/api/control` | JWT + admin | Điều khiển thủ công thiết bị |
 | GET | `/api/metrics/latency` | JWT | Số đo độ trễ |
-| GET | `/api/device/status` | JWT | Trạng thái online/offline của thiết bị |
+| GET | `/api/device/status` | JWT | Trạng thái online/offline của thiết bị, kèm `last_telemetry_at`, `telemetry_stale` (quá 120 s không có telemetry), `sensor_error` (`dht22` hoặc `null`) |
 
 Đặc tả đầy đủ (body, mã lỗi, bảo mật) nằm ở `docs/api/openapi.json` (OpenAPI 3.0.3), được test `Backend/tests/openapi.test.js` đối chiếu với router. Xem bằng cách import file vào Postman (Import > File) hoặc dán nội dung vào https://editor.swagger.io. Hướng dẫn làm bộ test Postman: `docs/api/HUONG-DAN-POSTMAN.md`.
 

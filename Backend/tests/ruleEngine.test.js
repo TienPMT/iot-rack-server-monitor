@@ -65,6 +65,29 @@ test('decideCommands keeps the alarm ON from humidity when only the leak rule is
     assert.equal(cmds.alarm, 'ON');
 });
 
+// Gói lỗi cảm biến: không biết nhiệt độ thì bỏ khoá fan/power (publishControl giữ lệnh trước), luật rò nước vẫn chạy.
+test('decideCommands without temperature omits fan and power so the previous command is kept', () => {
+    for (const temperature of [undefined, null, NaN]) {
+        const cmds = decideCommands({ humidity: 50, water_leak: true, temperature }, config({ fan_temp_threshold: -100, critical_temp_threshold: -50 }));
+        assert.deepEqual(cmds, { alarm: 'ON' }, String(temperature));
+    }
+});
+
+test('decideCommands for a leak-only sensor-error packet', () => {
+    const table = [
+        [{ water_leak: true, sensor_error: 'dht22' }, { alarm: 'ON' }],
+        [{ water_leak: false, sensor_error: 'dht22' }, { alarm: 'OFF' }]
+    ];
+    for (const [payload, expected] of table) {
+        assert.deepEqual(decideCommands(payload, config({ humidity_alert_threshold: 0 })), expected, JSON.stringify(payload));
+    }
+});
+
+test('decideCommands without humidity: humidity alarm does not fire, temperature rules still do', () => {
+    const cmds = decideCommands({ temperature: 60, humidity: null, water_leak: false }, config({ humidity_alert_threshold: 0 }));
+    assert.deepEqual(cmds, { fan: 'ON', alarm: 'OFF', power: 'ON' });
+});
+
 test('decideCommands returns null in manual mode', () => {
     assert.equal(decideCommands(reading({ temperature: 99 }), config({ mode: 'manual' })), null);
 });
@@ -109,6 +132,18 @@ test('publishControl merges partial manual commands with the last known state', 
     publishControl({ fan: 'OFF' }, 'manual');
 
     assert.deepEqual(withoutTracking(client.calls[1].payload), { fan: 'OFF', alarm: 'ON', power: 'OFF' });
+});
+
+test('publishControl keeps a running fan ON when a sensor-error command omits fan and power', () => {
+    const client = fakeClient();
+    const { publishControl } = createControlPublisher(() => client);
+    publishControl(decideCommands(reading({ temperature: 60 }), config()), 'auto');
+
+    assert.equal(publishControl(decideCommands({ water_leak: false, sensor_error: 'dht22' }, config()), 'auto'), false);
+    publishControl(decideCommands({ water_leak: true, sensor_error: 'dht22' }, config()), 'auto');
+
+    assert.equal(client.calls.length, 2);
+    assert.deepEqual(withoutTracking(client.calls[1].payload), { fan: 'ON', alarm: 'ON', power: 'ON' });
 });
 
 test('publishControl retries after a publish error and returns false without a client', () => {

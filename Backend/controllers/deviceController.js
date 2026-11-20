@@ -1,4 +1,5 @@
 const DeviceStatusEvent = require('../models/DeviceStatusEvent');
+const { telemetryWatch } = require('../services/telemetryWatch');
 
 const RECENT_EVENTS_LIMIT = 10;
 const STATUS_UNKNOWN = 'unknown';
@@ -14,7 +15,8 @@ const getDeviceStatus = async (req, res) => {
         res.json({
             status: latest ? latest.status : STATUS_UNKNOWN,
             since: latest ? latest.at : null,
-            events
+            events,
+            ...telemetryWatch.getSnapshot()
         });
     } catch (error) {
         console.error('Loi lay trang thai thiet bi:', error.message);

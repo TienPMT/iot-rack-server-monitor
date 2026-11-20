@@ -46,3 +46,17 @@ Cảnh báo an toàn: không nối USB laptop khi adapter 12 V đang cấp VIN.
 
 - Backend: bỏ subscribe `rack01/status` và route `/api/device/status`; xóa dữ liệu bằng `db.devicestatusevents.drop()`. Collection mới, không ảnh hưởng dữ liệu cũ.
 - Firmware: nạp lại phiên bản trước (`git show HEAD:esp32/esp32.ino`, rồi nhập lại thông tin Wi-Fi/MQTT).
+
+## Kịch bản 3: DHT22 lỗi hoặc treo
+
+Cách làm: rút dây DATA của DHT22 (GPIO23) khi ESP32 đang chạy. Cắm lại để kiểm tra phục hồi. Dây còn nối với relay nên chú ý an toàn điện như các kịch bản trên.
+
+| Bước | Thao tác | Kết quả mong đợi | Kết quả thực tế |
+|---|---|---|---|
+| 1 | Rút dây DATA DHT22 | Serial: `Gui goi loi cam bien: {...}` mỗi 5 s, gói chỉ có `water_leak` và `sensor_error` | |
+| 2 | Chờ khoảng 30 s | Serial: `LOI: DHT22 loi lien tiep, khoi tao lai cam bien` | |
+| 3 | Làm ướt cảm biến nước | Backend vẫn lưu gói, còi ON (rò nước vẫn báo), lệnh quạt/nguồn giữ như lần gửi trước (thiếu nhiệt độ nên không đổi; quạt đang chạy không bị tắt) | |
+| 4 | Mở dashboard | Hiện "Lỗi cảm biến", không hiện nhiệt độ cũ như số mới | |
+| 5 | Chờ khoảng 5 phút | Serial: `LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32 (lan <n>)...`, ESP32 khởi động lại (soft reset, không cắt nguồn DHT22). Tối đa 3 lần liên tiếp, sau đó `LOI: DHT22 van loi sau so lan khoi dong lai toi da, chi khoi tao lai cam bien` | |
+| 6 | Tắt hẳn ESP32 hơn 2 phút | Log backend: `CANH BAO: khong nhan telemetry ...` một lần; `GET /api/device/status` có `telemetry_stale: true` | |
+| 7 | Cắm lại DHT22 | Serial: `DHT22 doc lai binh thuong`; log backend `Cam bien dht22 hoat dong lai` và `Telemetry phuc hoi sau ...` | |

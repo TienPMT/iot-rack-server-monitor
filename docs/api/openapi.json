@@ -895,13 +895,24 @@
             "description": "Chỉ có khi không truyền range."
           },
           "temperature": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "null ở bản ghi lỗi cảm biến (sensor_error có giá trị)."
           },
           "humidity": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "null ở bản ghi lỗi cảm biến (sensor_error có giá trị)."
           },
           "water_leak": {
             "type": "boolean"
+          },
+          "sensor_error": {
+            "type": "string",
+            "enum": [
+              "dht22"
+            ],
+            "description": "Chỉ có ở bản ghi lỗi cảm biến và chỉ khi không truyền range."
           },
           "timestamp": {
             "type": "string",
@@ -1111,7 +1122,10 @@
         "required": [
           "status",
           "since",
-          "events"
+          "events",
+          "last_telemetry_at",
+          "telemetry_stale",
+          "sensor_error"
         ],
         "properties": {
           "status": {
@@ -1151,6 +1165,24 @@
                 }
               }
             }
+          },
+          "last_telemetry_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Thời điểm lưu gói telemetry hợp lệ gần nhất (kể cả gói lỗi cảm biến) kể từ khi backend khởi động; null nếu chưa có gói nào."
+          },
+          "telemetry_stale": {
+            "type": "boolean",
+            "description": "true khi quá 120 s (TELEMETRY_SILENCE_MS) không có telemetry; chưa có gói nào thì tính từ lúc backend khởi động."
+          },
+          "sensor_error": {
+            "type": "string",
+            "enum": [
+              "dht22"
+            ],
+            "nullable": true,
+            "description": "Cảm biến lỗi nếu gói telemetry gần nhất là gói lỗi cảm biến, ngược lại null."
           }
         }
       }

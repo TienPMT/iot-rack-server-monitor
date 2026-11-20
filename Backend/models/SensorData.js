@@ -7,6 +7,8 @@ const sensorSchema = new mongoose.Schema({
     temperature: Number,
     humidity: Number,
     water_leak: Boolean,
+    // Chỉ có ở gói lỗi cảm biến (khi đó temperature/humidity = null); gói bình thường không có trường này
+    sensor_error: String,
     timestamp: { type: Date, default: Date.now }
 });
 
