@@ -11,6 +11,9 @@
     />
     <!-- Thư viện vẽ biểu đồ Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Plugin zoom/pan cho biểu đồ (lăn chuột để phóng to, kéo để di chuyển) -->
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 
     <!-- MQTT Client -->
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -157,6 +160,7 @@
         <div class="w-100 chart-box">
           <canvas id="historyChart"></canvas>
         </div>
+        <small class="d-block text-muted mt-2">Lăn chuột trên biểu đồ để phóng to tại con trỏ, kéo để di chuyển, nhấp đúp để đặt lại.</small>
       </div>
     </div>
 

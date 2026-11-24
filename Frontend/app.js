@@ -440,6 +440,10 @@
     return drawn;
   }
 
+  function resetChartZoom() {
+    if (historyChart && typeof historyChart.resetZoom === 'function') historyChart.resetZoom();
+  }
+
   async function selectRange(range) {
     if (HISTORY_RANGES.indexOf(range) === -1) return;
     if (!historyChart) {
@@ -456,6 +460,7 @@
     state.mode = range;
     setActiveRange(range);
     setHistoryMsg('');
+    resetChartZoom();
     clearChart();
     if (range === 'realtime') return;
 
@@ -520,6 +525,14 @@
   }
 
   function createChart() {
+    // Đăng ký plugin zoom (vô hại nếu đã tự đăng ký)
+    if (window.ChartZoom && typeof window.Chart.register === 'function') {
+      try {
+        window.Chart.register(window.ChartZoom);
+      } catch (_) {
+        // bỏ qua: plugin đã được đăng ký
+      }
+    }
     return new window.Chart($('historyChart'), {
       type: 'line',
       data: {
@@ -536,6 +549,13 @@
         scales: {
           y: { type: 'linear', position: 'left', suggestedMin: 20, suggestedMax: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
           y1: { type: 'linear', position: 'right', min: 0, max: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
+        },
+        plugins: {
+          zoom: {
+            zoom: { wheel: { enabled: true, speed: 0.1 }, pinch: { enabled: true }, mode: 'x' },
+            pan: { enabled: true, mode: 'x' },
+            limits: { x: { minRange: 3 } },
+          },
         },
       },
     });
@@ -615,6 +635,8 @@
     window.setInterval(refreshDeviceStatus, DEVICE_POLL_MS);
     try {
       historyChart = createChart();
+      var canvas = $('historyChart');
+      if (canvas) canvas.addEventListener('dblclick', resetChartZoom);
     } catch (_) {
       historyChart = null;
       setHistoryMsg(CHART_MISSING_MSG);
