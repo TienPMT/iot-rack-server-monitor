@@ -1,0 +1,26 @@
+.alert-text { 
+    color: #dc3545; 
+    font-weight: bold; 
+    animation: blinker 1s linear infinite; 
+}
+@keyframes blinker { 
+    50% { opacity: 0; } 
+}
+
+.chart-box {
+    position: relative;
+    height: 400px;
+}
+@media (max-width: 767.98px) {
+    .chart-box {
+        height: 60vh;
+        max-height: 320px;
+        min-height: 240px;
+    }
+}
+@media (min-width: 768px) {
+    .fs-md-2 { font-size: calc(1.325rem + .9vw) !important; }
+}
+@media (min-width: 1200px) {
+    .fs-md-2 { font-size: 2rem !important; }
+}
