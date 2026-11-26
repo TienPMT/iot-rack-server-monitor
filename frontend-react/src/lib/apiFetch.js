@@ -27,6 +27,7 @@ export async function apiFetch(path, options) {
   try {
     res = await window.fetch(path, init);
   } catch (_) {
+    if (errorHandler) errorHandler('danger', 'Không kết nối được máy chủ');
     return { status: 0, ok: false, data: null };
   }
 
@@ -43,5 +44,6 @@ export async function apiFetch(path, options) {
     goToLogin();
     return { status: 401, ok: false, data };
   }
+  if (res.status >= 500 && errorHandler) errorHandler('danger', 'Máy chủ gặp lỗi, thử lại sau');
   return { status: res.status, ok: res.ok, data };
 }
