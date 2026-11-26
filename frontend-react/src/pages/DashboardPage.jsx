@@ -46,26 +46,28 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="container mt-4">
-      <Header
-        roleLabel={ROLE_LABELS[role] || ''}
-        badge={status.badge}
-        modeInfo={modeBadgeFor(rules)}
-        mqttStatus={statusText}
-        onLogout={onLogout}
-      />
-      <MetricCards reading={lastReading} rules={rules} />
-      <div
-        id="staleNote"
-        className={'small text-muted mb-3' + (staleFlag && lastReading ? '' : ' d-none')}
-      >
-        {STALE_NOTE_TEXT}
+    <div className="bg-body-tertiary min-vh-100 pb-4">
+      <div className="container pt-4">
+        <Header
+          roleLabel={ROLE_LABELS[role] || ''}
+          badge={status.badge}
+          modeInfo={modeBadgeFor(rules)}
+          mqttStatus={statusText}
+          onLogout={onLogout}
+        />
+        <MetricCards reading={lastReading} rules={rules} />
+        <div
+          id="staleNote"
+          className={'small text-muted mb-3' + (staleFlag && lastReading ? '' : ' d-none')}
+        >
+          {STALE_NOTE_TEXT}
+        </div>
+        {role === 'admin' && (
+          <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
+        )}
+        {role === 'admin' && <ControlCard onConflict={reload} />}
+        <HistoryPanel liveReading={lastReading} />
       </div>
-      {role === 'admin' && (
-        <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
-      )}
-      {role === 'admin' && <ControlCard onConflict={reload} />}
-      <HistoryPanel liveReading={lastReading} />
     </div>
   );
 }
