@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
 import MetricCards from '../components/MetricCards.jsx';
 import RulesCard from '../components/RulesCard.jsx';
 import ControlCard from '../components/ControlCard.jsx';
+import HistoryPanel from '../components/HistoryPanel.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
 import { useRules } from '../hooks/useRules.js';
@@ -21,11 +22,14 @@ export default function DashboardPage() {
   const { rules, loaded, loadFailed, setRules, reload } = useRules();
   const [lastReading, setLastReading] = useState(null);
   const [staleFlag, setStaleFlag] = useState(false);
+  const seqRef = useRef(0);
 
   const { statusText } = useTelemetry({
     enabled: true,
     onReading: (reading) => {
-      setLastReading(reading);
+      // seq tăng dần: hai lần đo giống hệt nhau vẫn là hai điểm trên biểu đồ.
+      seqRef.current += 1;
+      setLastReading({ ...reading, seq: seqRef.current });
       setStaleFlag(false);
     },
     onDisconnect: () => setStaleFlag(true),
@@ -61,6 +65,7 @@ export default function DashboardPage() {
         <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
       )}
       {role === 'admin' && <ControlCard onConflict={reload} />}
+      <HistoryPanel liveReading={lastReading} />
     </div>
   );
 }
