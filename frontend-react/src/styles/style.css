@@ -26,7 +26,7 @@
 }
 
 .auth-page {
-    background-color: #f4f6f9;
+    background-color: var(--bs-tertiary-bg);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -36,7 +36,7 @@
     width: 100%;
     max-width: 400px;
     padding: 2rem;
-    background: white;
+    background: var(--bs-body-bg);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }

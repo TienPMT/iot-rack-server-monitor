@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { postJson } from '../lib/authApi.js';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { getToken, setSession } from '../lib/session.js';
 
 const MSG_RATE_LIMIT = 'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.';
@@ -67,6 +68,9 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
+      <div className="position-fixed top-0 end-0 p-3">
+        <ThemeToggle />
+      </div>
       {view === 'login' ? (
         <div className="auth-card" id="loginBox">
           <h3 className="text-center mb-4">Đăng Nhập Hệ Thống</h3>

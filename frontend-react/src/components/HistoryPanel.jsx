@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Line } from 'react-chartjs-2';
 import { apiFetch } from '../lib/apiFetch.js';
 import { buildChartOptions, datasetStyles } from '../lib/chartSetup.js';
@@ -11,13 +11,14 @@ import {
   rowsToSeries,
   appendPoint,
 } from '../lib/history.js';
+import { useTheme } from './ThemeProvider.jsx';
 import { historyToCsv, csvFileName } from '../lib/csv.js';
-
-const CHART_OPTIONS = buildChartOptions();
 
 // Port selectRange/drawHistory/applyTelemetry (phần biểu đồ) của Frontend/app.js.
 // liveReading: object mới cho mỗi lần đo, có `seq` tăng dần do Dashboard gán.
 export default function HistoryPanel({ liveReading }) {
+  const { theme } = useTheme();
+  const chartOptions = useMemo(() => buildChartOptions(theme), [theme]);
   const [range, setRange] = useState('realtime');
   const [series, setSeries] = useState(EMPTY_SERIES);
   const [msg, setMsg] = useState('');
@@ -119,7 +120,7 @@ export default function HistoryPanel({ liveReading }) {
       </div>
       <small id="historyMsg" className="d-block text-muted mb-2">{msg}</small>
       <div className="w-100 chart-box" onDoubleClick={resetZoom}>
-        <Line id="historyChart" ref={chartRef} data={data} options={CHART_OPTIONS} />
+        <Line id="historyChart" ref={chartRef} data={data} options={chartOptions} />
       </div>
       <small className="d-block text-muted mt-2">
         Lăn chuột trên biểu đồ để phóng to tại con trỏ, kéo để di chuyển, nhấp đúp để đặt lại.

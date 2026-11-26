@@ -17,6 +17,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   localStorage.clear();
+  document.documentElement.removeAttribute('data-bs-theme');
   window.location.hash = '';
   delete window.RACK_CONFIG;
   vi.restoreAllMocks();

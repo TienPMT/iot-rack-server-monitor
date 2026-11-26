@@ -36,16 +36,39 @@ export const datasetStyles = [
   },
 ];
 
-export function buildChartOptions() {
+const DARK_TICK = '#adb5bd';
+const DARK_GRID = 'rgba(255,255,255,0.1)';
+
+export function buildChartOptions(theme = 'light') {
+  const dark = theme === 'dark';
+  const tickGrid = dark ? { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } } : {};
+  const titleColor = dark ? { color: DARK_TICK } : {};
   return {
     responsive: true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
     scales: {
-      y: { type: 'linear', position: 'left', suggestedMin: 20, suggestedMax: 50, title: { display: true, text: 'Nhiệt độ (°C)' } },
-      y1: { type: 'linear', position: 'right', min: 0, max: 100, title: { display: true, text: 'Độ ẩm (%)' }, grid: { drawOnChartArea: false } },
+      ...(dark ? { x: { ...tickGrid } } : {}),
+      y: {
+        type: 'linear',
+        position: 'left',
+        suggestedMin: 20,
+        suggestedMax: 50,
+        title: { display: true, text: 'Nhiệt độ (°C)', ...titleColor },
+        ...tickGrid,
+      },
+      y1: {
+        type: 'linear',
+        position: 'right',
+        min: 0,
+        max: 100,
+        title: { display: true, text: 'Độ ẩm (%)', ...titleColor },
+        ...tickGrid,
+        grid: { ...(tickGrid.grid || {}), drawOnChartArea: false },
+      },
     },
     plugins: {
+      ...(dark ? { legend: { labels: { color: DARK_TICK } } } : {}),
       zoom: {
         zoom: { wheel: { enabled: true, speed: 0.1 }, pinch: { enabled: true }, mode: 'x' },
         pan: { enabled: true, mode: 'x' },
