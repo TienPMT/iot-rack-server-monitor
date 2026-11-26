@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
 import MetricCards from '../components/MetricCards.jsx';
 import RulesCard from '../components/RulesCard.jsx';
+import ControlCard from '../components/ControlCard.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
 import { useRules } from '../hooks/useRules.js';
@@ -17,7 +18,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const role = getRole();
   const status = useDeviceStatus();
-  const { rules, loaded, loadFailed, setRules } = useRules();
+  const { rules, loaded, loadFailed, setRules, reload } = useRules();
   const [lastReading, setLastReading] = useState(null);
   const [staleFlag, setStaleFlag] = useState(false);
 
@@ -59,6 +60,7 @@ export default function DashboardPage() {
       {role === 'admin' && (
         <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
       )}
+      {role === 'admin' && <ControlCard onConflict={reload} />}
     </div>
   );
 }
