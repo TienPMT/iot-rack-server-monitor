@@ -24,3 +24,15 @@ export function formatVnDateTime(date) {
 export function isFiniteNumber(v) {
   return typeof v === 'number' && isFinite(v);
 }
+
+// ms -> "45 giây" | "5 phút 3 giây" | "2 giờ 3 phút"; giá trị không hợp lệ -> ''.
+export function formatDuration(ms) {
+  if (!isFiniteNumber(ms) || ms < 0) return '';
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return minutes > 0 ? `${hours} giờ ${minutes} phút` : `${hours} giờ`;
+  if (minutes > 0) return seconds > 0 ? `${minutes} phút ${seconds} giây` : `${minutes} phút`;
+  return `${seconds} giây`;
+}

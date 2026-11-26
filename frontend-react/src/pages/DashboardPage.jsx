@@ -5,6 +5,7 @@ import MetricCards from '../components/MetricCards.jsx';
 import RulesCard from '../components/RulesCard.jsx';
 import ControlCard from '../components/ControlCard.jsx';
 import HistoryPanel from '../components/HistoryPanel.jsx';
+import DeviceEvents from '../components/DeviceEvents.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
 import { useRules } from '../hooks/useRules.js';
@@ -67,6 +68,7 @@ export default function DashboardPage() {
         )}
         {role === 'admin' && <ControlCard onConflict={reload} />}
         <HistoryPanel liveReading={lastReading} />
+        <DeviceEvents events={status.data?.events} />
       </div>
     </div>
   );
