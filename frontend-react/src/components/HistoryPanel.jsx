@@ -11,6 +11,7 @@ import {
   rowsToSeries,
   appendPoint,
 } from '../lib/history.js';
+import { historyToCsv, csvFileName } from '../lib/csv.js';
 
 const CHART_OPTIONS = buildChartOptions();
 
@@ -34,6 +35,21 @@ export default function HistoryPanel({ liveReading }) {
   }, []);
 
   const resetZoom = () => chartRef.current?.resetZoom?.();
+
+  const canExport = range !== 'realtime' && series.rows.length > 0;
+
+  function exportCsv() {
+    if (!canExport) return;
+    const blob = new Blob([historyToCsv(series.rows)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = csvFileName(range, new Date());
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
 
   useEffect(() => {
     if (!liveReading || liveReading.seq === lastSeqRef.current) return;
@@ -82,18 +98,23 @@ export default function HistoryPanel({ liveReading }) {
     <div className="card shadow-sm p-3 mb-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
         <h5 className="mb-0">Biểu đồ Lịch sử</h5>
-        <div className="btn-group btn-group-sm flex-wrap">
-          {HISTORY_RANGES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              data-range={r}
-              className={'btn btn-outline-secondary' + (range === r ? ' active' : '')}
-              onClick={() => selectRange(r)}
-            >
-              {RANGE_LABELS[r]}
-            </button>
-          ))}
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="btn-group btn-group-sm flex-wrap">
+            {HISTORY_RANGES.map((r) => (
+              <button
+                key={r}
+                type="button"
+                data-range={r}
+                className={'btn btn-outline-secondary' + (range === r ? ' active' : '')}
+                onClick={() => selectRange(r)}
+              >
+                {RANGE_LABELS[r]}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn btn-outline-primary btn-sm" disabled={!canExport} onClick={exportCsv}>
+            Xuất CSV
+          </button>
         </div>
       </div>
       <small id="historyMsg" className="d-block text-muted mb-2">{msg}</small>
