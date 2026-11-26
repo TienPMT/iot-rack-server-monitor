@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
 import MetricCards from '../components/MetricCards.jsx';
+import RulesCard from '../components/RulesCard.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
+import { useRules } from '../hooks/useRules.js';
 import { getRole, clearSession } from '../lib/session.js';
 import { isOfflineBadge } from '../lib/deviceBadge.js';
-import { MODE_BADGE_UNKNOWN } from '../lib/rules.js';
+import { modeBadgeFor } from '../lib/rules.js';
 
 const ROLE_LABELS = { admin: 'Quản trị viên', user: 'Người dùng' };
 const STALE_NOTE_TEXT = 'Số liệu hiển thị là lần đo cuối, chưa có cập nhật mới';
@@ -15,6 +17,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const role = getRole();
   const status = useDeviceStatus();
+  const { rules, loaded, loadFailed, setRules } = useRules();
   const [lastReading, setLastReading] = useState(null);
   const [staleFlag, setStaleFlag] = useState(false);
 
@@ -42,17 +45,20 @@ export default function DashboardPage() {
       <Header
         roleLabel={ROLE_LABELS[role] || ''}
         badge={status.badge}
-        modeInfo={MODE_BADGE_UNKNOWN}
+        modeInfo={modeBadgeFor(rules)}
         mqttStatus={statusText}
         onLogout={onLogout}
       />
-      <MetricCards reading={lastReading} rules={null} />
+      <MetricCards reading={lastReading} rules={rules} />
       <div
         id="staleNote"
         className={'small text-muted mb-3' + (staleFlag && lastReading ? '' : ' d-none')}
       >
         {STALE_NOTE_TEXT}
       </div>
+      {role === 'admin' && (
+        <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
+      )}
     </div>
   );
 }
