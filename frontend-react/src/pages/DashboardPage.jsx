@@ -1,15 +1,36 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
+import MetricCards from '../components/MetricCards.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
+import { useTelemetry } from '../hooks/useTelemetry.js';
 import { getRole, clearSession } from '../lib/session.js';
+import { isOfflineBadge } from '../lib/deviceBadge.js';
 import { MODE_BADGE_UNKNOWN } from '../lib/rules.js';
 
 const ROLE_LABELS = { admin: 'Quản trị viên', user: 'Người dùng' };
+const STALE_NOTE_TEXT = 'Số liệu hiển thị là lần đo cuối, chưa có cập nhật mới';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const role = getRole();
-  const { badge } = useDeviceStatus();
+  const status = useDeviceStatus();
+  const [lastReading, setLastReading] = useState(null);
+  const [staleFlag, setStaleFlag] = useState(false);
+
+  const { statusText } = useTelemetry({
+    enabled: true,
+    onReading: (reading) => {
+      setLastReading(reading);
+      setStaleFlag(false);
+    },
+    onDisconnect: () => setStaleFlag(true),
+  });
+
+  // Mỗi lần poll trả về một object status mới, nên badge offline lặp lại vẫn bật lại ghi chú.
+  useEffect(() => {
+    if (isOfflineBadge(status.badge)) setStaleFlag(true);
+  }, [status]);
 
   function onLogout() {
     clearSession();
@@ -20,11 +41,18 @@ export default function DashboardPage() {
     <div className="container mt-4">
       <Header
         roleLabel={ROLE_LABELS[role] || ''}
-        badge={badge}
+        badge={status.badge}
         modeInfo={MODE_BADGE_UNKNOWN}
-        mqttStatus=""
+        mqttStatus={statusText}
         onLogout={onLogout}
       />
+      <MetricCards reading={lastReading} rules={null} />
+      <div
+        id="staleNote"
+        className={'small text-muted mb-3' + (staleFlag && lastReading ? '' : ' d-none')}
+      >
+        {STALE_NOTE_TEXT}
+      </div>
     </div>
   );
 }
