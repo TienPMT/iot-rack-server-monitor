@@ -310,6 +310,34 @@ sudo systemctl restart rack-monitor
 3. Mở Serial Monitor 115200. Khi DHT22 lỗi sẽ thấy: `Gui goi loi cam bien: {...}` mỗi 5 giây, `LOI: DHT22 loi lien tiep, khoi tao lai cam bien` (khoảng 30 giây), `LOI: DHT22 loi lien tuc qua lau, khoi dong lai ESP32...` (5 phút). Khi đọc lại được: `DHT22 doc lai binh thuong`.
    Dòng khởi động lại có số lần: `... khoi dong lai ESP32 (lan <n>)...`. Sau 3 lần liên tiếp mà DHT22 vẫn lỗi: `LOI: DHT22 van loi sau so lan khoi dong lai toi da, chi khoi tao lai cam bien` (không khởi động lại nữa). Khởi động lại là soft reset, không cắt nguồn DHT22; muốn cắt nguồn thật thì rút adapter, hoặc (sửa phần cứng sau này) cấp VCC của DHT22 từ một chân GPIO.
 
+## 10c. Chuyển sang giao diện React (frontend-react/dist)
+
+Bản này đưa giao diện React (build sẵn trong `frontend-react/dist/`) lên server. Server không cần build.
+
+**Các bước trên server:**
+
+1. Merge các PR React vào `master`. Các PR này xếp chồng (PR sau có base là nhánh của PR trước), nên phải merge **theo thứ tự từ #12 đến PR cuối**; merge PR #12 trước vào `feat/chart-zoom` rồi `feat/chart-zoom` vào `master`. Sau đó trên server chạy:
+```bash
+cd iot-rack-server-monitor && git pull && npm install --omit=dev
+```
+(server không cần build; `frontend-react/dist/` đã có trong repo)
+
+2. Mở file env bí mật trên server (đường dẫn như mục 5: `/etc/rack-monitor/env`) và thêm dòng:
+```
+FRONTEND_DIR=frontend-react/dist
+```
+
+3. Restart service (như mục 6):
+```bash
+sudo systemctl restart rack-monitor
+```
+
+4. `Frontend/config.js`: không cần chép. Backend tự trả `Frontend/config.js` khi `dist/` không có file này. Giữ nguyên `Frontend/config.js` trên server.
+
+5. Kiểm tra: mở `https://<domain>/#/login`, đăng nhập, thấy số realtime; `curl -I https://<domain>/config.js` trả 200.
+
+6. Rollback: xoá dòng `FRONTEND_DIR`, restart (`sudo systemctl restart rack-monitor`), server quay về `Frontend/` cũ.
+
 ## 11. Bảo mật và dọn dẹp
 
 - Không commit: file `.pem`, `/etc/rack-monitor/env`, `.env`, chuỗi `MONGO_URI`.
@@ -330,6 +358,7 @@ sudo systemctl restart rack-monitor
 | Backend chạy nhưng không có dòng `da ket noi EMQX Cloud!` | MQTT sai user/mật khẩu hoặc URL. Backend không in lỗi MQTT; thử kết nối riêng bằng `node --env-file=... -e` như ở bước 5 |
 | Dữ liệu không đến dù server chạy | ESP32 chưa nạp lại firmware với host và tài khoản EMQX mới. Sửa file `.ino` không đổi firmware trong chip, phải bấm Upload |
 | `EC2 CreateKeyPair ... explicit deny` | Xem bước 3 (import key hoặc user data) |
+| Trang trắng sau khi chuyển React | Kiểm tra `frontend-react/dist/index.html` có trên server và `FRONTEND_DIR` viết đúng; xem console trình duyệt có lỗi tải `config.js` không |
 
 ## Phân quyền broker (EMQX Cloud, đã áp dụng)
 
