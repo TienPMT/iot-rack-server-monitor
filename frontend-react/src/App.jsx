@@ -9,7 +9,8 @@ export default function App() {
   return (
     <ThemeProvider>
       <ToastProvider>
-        <HashRouter>
+        {/* Bật sớm hành vi của React Router v7 (hết cảnh báo future flag, nâng cấp v7 sau này không đổi hành vi) */}
+        <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route

@@ -27,11 +27,12 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 15 | `feat/react-15-device-events` | #26 | Panel lịch sử online/offline |
 | 16 | `feat/react-16-dist` | #27 | Commit bản build `frontend-react/dist/` |
 | 17 | `docs/react-17-deploy` | #28 | `docs/deploy.md` mục 10c (bật React trên EC2), README |
-| 18 | `docs/react-18-handoff` | (PR cuối) | Cập nhật spec frontend, file này |
+| 18 | `docs/react-18-handoff` | #29 | Cập nhật spec frontend, file này |
+| 19 | `fix/react-19-audit` | (PR mới) | Vá phụ thuộc theo `npm audit`, bật future flag React Router, build lại `dist/` |
 
 ## Kết quả test
 
-- `npm run test:react`: 169/169 pass (15 file).
+- `npm run test:react`: 173/173 pass (16 file), sau bước 19.
 - `npm test` ở root: 281/281 pass (lần chạy cuối ở bước 12; các bước sau chỉ sửa `frontend-react/` và tài liệu). Cần MongoDB local; trên máy này là container Docker `nosql-mongo`, phải mở Docker Desktop trước.
 - Kiểm tra qua `Backend/app.js` với `FRONTEND_DIR=frontend-react/dist` (không DB/MQTT): `/` trả trang React (200), `/config.js` trả 200 từ thư mục dự phòng, file JS trả 200.
 
@@ -44,8 +45,11 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 
 ## Lỗi và rủi ro đã biết
 
-- `npm install` trong `frontend-react/` báo 8 lỗ hổng (audit). Chưa xem chi tiết, chưa sửa.
-- Bundle JS khoảng 500 kB, Vite cảnh báo chunk lớn. Chưa tách code.
+- `npm audit` (đã xem và vá ở PR bước 19): đã nâng `react-router-dom` lên 6.30.6, `vite` lên 5.4.21, `vitest` lên 2.1.9. Vẫn còn 8 mục, vì muốn hết phải lên bản major (react-router 7, vite 8, vitest 5), rủi ro cao trước 3/12:
+  - **Code chạy trên web** (`npm audit --omit=dev`): còn 2 mục moderate của react-router, gồm open redirect qua `<Link>`/`useNavigate` khi đường dẫn do người dùng nhập, và lỗi lúc hydrate SSR. App chỉ điều hướng tới đường dẫn cố định (`/`, `/login`) và không dùng SSR, nên không dính.
+  - **Chỉ là công cụ dev/test, không có trong `dist/`**: `vite`/`esbuild` (dev server), `vitest`/`tinypool`/`@vitest/mocker` (bộ chạy test). Chỉ ảnh hưởng máy lập trình khi chạy `vite dev` hoặc test. Không mở dev server ra mạng ngoài (không dùng `--host`).
+- Bundle JS 717 kB (gzip 228 kB), Vite cảnh báo chunk lớn hơn 500 kB. Chưa tách code. Đây là cảnh báo, không phải lỗi.
+- Build in cảnh báo `<script src="config.js"> can't be bundled without type="module"`. Đây là chủ ý: `config.js` phải nạp lúc chạy, không được bundle.
 - Có 2 test cũ không port sang React: "thiếu thư viện CDN (Chart/MQTT)". Thư viện đã được bundle nên các test này không còn ý nghĩa.
 - Sửa gì trong `frontend-react/src/` thì phải build lại và commit lại `dist/` trong cùng PR.
-- Stderr khi chạy test có cảnh báo "future flag" của React Router. Không ảnh hưởng gì.
+- Cảnh báo "future flag" của React Router đã hết từ bước 19 (bật `v7_startTransition`, `v7_relativeSplatPath`). Sau bước 19 test không còn in cảnh báo nào.
