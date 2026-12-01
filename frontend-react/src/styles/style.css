@@ -1,10 +1,154 @@
-.alert-text { 
-    color: #dc3545; 
-    font-weight: bold; 
-    animation: blinker 1s linear infinite; 
+/* ===== Bảng màu "phòng điều khiển" (IoT). Ghi đè biến Bootstrap, không thêm framework UI mới. ===== */
+:root,
+[data-bs-theme="light"] {
+    --rack-accent: #0891b2;
+    --rack-accent-rgb: 8, 145, 178;
+    --rack-accent-2: #0d9488;
+    --rack-ok: #16a34a;
+    --rack-ok-rgb: 22, 163, 74;
+    --rack-warn: #d97706;
+    --rack-warn-rgb: 217, 119, 6;
+    --rack-crit: #dc2626;
+    --rack-crit-rgb: 220, 38, 38;
+    --rack-surface: #ffffff;
+    --rack-surface-2: #f4f7fb;
+    --rack-border: #d5dfea;
+    --rack-muted: #5b6b80;
+    --rack-track: #e3e9f1;
+    --rack-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.06);
+
+    --bs-body-bg: #eef3f8;
+    --bs-body-bg-rgb: 238, 243, 248;
+    --bs-body-color: #0f1d2e;
+    --bs-body-color-rgb: 15, 29, 46;
+    --bs-tertiary-bg: #eef3f8;
+    --bs-tertiary-bg-rgb: 238, 243, 248;
+    --bs-secondary-color: rgba(15, 29, 46, 0.7);
+    --bs-border-color: #d5dfea;
+    --bs-primary: #0891b2;
+    --bs-primary-rgb: 8, 145, 178;
+    --bs-success-rgb: 22, 163, 74;
+    --bs-warning-rgb: 217, 119, 6;
+    --bs-danger-rgb: 220, 38, 38;
+    --bs-info-rgb: 8, 145, 178;
+    --bs-link-color: #0e7490;
+    --bs-link-color-rgb: 14, 116, 144;
 }
-@keyframes blinker { 
-    50% { opacity: 0; } 
+
+[data-bs-theme="dark"] {
+    --rack-accent: #22d3ee;
+    --rack-accent-rgb: 34, 211, 238;
+    --rack-accent-2: #2dd4bf;
+    --rack-ok: #22c55e;
+    --rack-ok-rgb: 34, 197, 94;
+    --rack-warn: #f59e0b;
+    --rack-warn-rgb: 245, 158, 11;
+    --rack-crit: #f43f5e;
+    --rack-crit-rgb: 244, 63, 94;
+    --rack-surface: #111c30;
+    --rack-surface-2: #16233b;
+    --rack-border: #223352;
+    --rack-muted: #8ea2bf;
+    --rack-track: #1e2d47;
+    --rack-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.25);
+
+    --bs-body-bg: #0b1424;
+    --bs-body-bg-rgb: 11, 20, 36;
+    --bs-body-color: #dbe6f5;
+    --bs-body-color-rgb: 219, 230, 245;
+    --bs-tertiary-bg: #0b1424;
+    --bs-tertiary-bg-rgb: 11, 20, 36;
+    --bs-secondary-bg: #16233b;
+    --bs-secondary-color: rgba(219, 230, 245, 0.72);
+    --bs-emphasis-color: #f1f6fd;
+    --bs-border-color: #223352;
+    --bs-primary: #22d3ee;
+    --bs-primary-rgb: 34, 211, 238;
+    --bs-success-rgb: 34, 197, 94;
+    --bs-warning-rgb: 245, 158, 11;
+    --bs-danger-rgb: 244, 63, 94;
+    --bs-info-rgb: 34, 211, 238;
+    --bs-link-color: #67e8f9;
+    --bs-link-color-rgb: 103, 232, 249;
+    --bs-list-group-bg: transparent;
+}
+
+body {
+    background-color: var(--bs-body-bg);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Thẻ: cùng nền, viền, bo góc */
+.card {
+    --bs-card-bg: var(--rack-surface);
+    --bs-card-border-color: var(--rack-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--rack-shadow) !important;
+}
+.card-title-icon {
+    color: var(--rack-accent);
+}
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Nút chính màu cyan; chữ tối cho đủ tương phản trên nền sáng của nút */
+.btn-primary {
+    --bs-btn-bg: var(--rack-accent);
+    --bs-btn-border-color: var(--rack-accent);
+    --bs-btn-hover-bg: var(--rack-accent-2);
+    --bs-btn-hover-border-color: var(--rack-accent-2);
+    --bs-btn-active-bg: var(--rack-accent-2);
+    --bs-btn-active-border-color: var(--rack-accent-2);
+    --bs-btn-disabled-bg: var(--rack-accent);
+    --bs-btn-disabled-border-color: var(--rack-accent);
+}
+[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-color: #04212b;
+    --bs-btn-hover-color: #04212b;
+    --bs-btn-active-color: #04212b;
+    --bs-btn-disabled-color: #04212b;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--rack-accent);
+    --bs-btn-border-color: var(--rack-accent);
+    --bs-btn-hover-bg: var(--rack-accent);
+    --bs-btn-hover-border-color: var(--rack-accent);
+    --bs-btn-active-bg: var(--rack-accent);
+    --bs-btn-active-border-color: var(--rack-accent);
+    --bs-btn-disabled-color: var(--rack-accent);
+    --bs-btn-disabled-border-color: var(--rack-accent);
+}
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-hover-color: #04212b;
+    --bs-btn-active-color: #04212b;
+}
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--rack-accent);
+    box-shadow: 0 0 0 0.2rem rgba(var(--rack-accent-rgb), 0.25);
+}
+.form-check-input:checked {
+    background-color: var(--rack-accent);
+    border-color: var(--rack-accent);
+}
+
+.alert-text {
+    color: var(--rack-crit);
+    font-weight: bold;
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .alert-text { animation: none; }
 }
 
 .chart-box {
@@ -36,7 +180,8 @@
     width: 100%;
     max-width: 400px;
     padding: 2rem;
-    background: var(--bs-body-bg);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: var(--rack-surface);
+    border: 1px solid var(--rack-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--rack-shadow);
 }

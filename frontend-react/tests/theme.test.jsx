@@ -16,12 +16,14 @@ function setup(storage = { token: 't', role: 'user' }) {
 }
 
 describe('theme', () => {
-  it('default theme is light', () => {
+  // Bước 21: giao diện IoT mặc định tối (trước đây mặc định sáng).
+  it('default theme is dark', () => {
     setup();
-    expect(attr()).toBe('light');
+    expect(attr()).toBe('dark');
   });
 
   it('toggle switches to dark and persists in localStorage theme', async () => {
+    localStorage.setItem(THEME_KEY, 'light');
     setup();
     const toggle = screen.getByRole('button', { name: 'Giao diện tối' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -37,7 +39,7 @@ describe('theme', () => {
 
   it('toggle is also on the login page', async () => {
     setup({});
-    expect(screen.getByRole('button', { name: 'Giao diện tối' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Giao diện sáng' })).toBeInTheDocument();
   });
 
   it('stored dark theme applied on start', () => {
@@ -49,11 +51,11 @@ describe('theme', () => {
     expect(screen.getByRole('button', { name: 'Giao diện sáng' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('invalid stored value falls back to light', () => {
+  it('invalid stored value falls back to the default (dark)', () => {
     localStorage.setItem(THEME_KEY, 'purple');
-    expect(getStoredTheme()).toBe('light');
+    expect(getStoredTheme()).toBe('dark');
     applyTheme(getStoredTheme());
-    expect(attr()).toBe('light');
+    expect(attr()).toBe('dark');
   });
 });
 
@@ -71,6 +73,7 @@ describe('chart theme colours', () => {
   });
 
   it('chart re-renders with dark options when toggled', async () => {
+    localStorage.setItem(THEME_KEY, 'light');
     setup();
     expect(chartState.props.options.scales.y.ticks?.color).toBeUndefined();
     await userEvent.click(screen.getByRole('button', { name: 'Giao diện tối' }));

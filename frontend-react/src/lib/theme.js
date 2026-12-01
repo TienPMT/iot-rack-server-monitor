@@ -1,12 +1,14 @@
 export const THEME_KEY = 'theme';
 export const THEMES = ['light', 'dark'];
+// Giao diện "phòng điều khiển": mặc định tối; người dùng vẫn đổi sang sáng được (lưu trong localStorage).
+export const DEFAULT_THEME = 'dark';
 
 export function getStoredTheme() {
   try {
     const v = window.localStorage.getItem(THEME_KEY);
-    return THEMES.includes(v) ? v : 'light';
+    return THEMES.includes(v) ? v : DEFAULT_THEME;
   } catch (_) {
-    return 'light';
+    return DEFAULT_THEME;
   }
 }
 
