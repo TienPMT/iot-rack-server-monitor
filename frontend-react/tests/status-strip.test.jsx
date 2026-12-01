@@ -16,14 +16,33 @@ const base = {
 const byId = (id) => document.getElementById(id);
 
 describe('StatusStrip', () => {
-  it('renders the four tiles with their labels in a row g-3 / col-6 col-lg-3 grid', () => {
+  it('renders four tiles in a row g-3 / col-6 col-lg-3 grid, equal height, no separate label on top', () => {
     const { container } = render(<StatusStrip {...base} />);
     const strip = container.firstElementChild;
     expect(strip).toHaveAttribute('id', 'statusStrip');
     expect(strip).toHaveClass('row', 'g-3');
     expect(Array.from(strip.children).map((c) => c.className)).toEqual(Array(4).fill('col-6 col-lg-3'));
-    for (const label of ['Thiết bị', 'MQTT', 'Chế độ', 'Lần cuối nhận']) {
-      expect(within(strip).getByText(label)).toHaveClass('stat-label');
+    for (const tile of strip.querySelectorAll('.stat-tile')) expect(tile).toHaveClass('h-100');
+    expect(strip.querySelector('.stat-label')).toBeNull();
+  });
+
+  it('each tile has a muted icon square on the left, the value on top and a muted caption below', () => {
+    render(<StatusStrip {...base} />);
+    const expected = [
+      ['deviceBadge', 'bi-cpu', 'ESP32 · rack01/telemetry'],
+      ['mqttStatus', 'bi-broadcast', 'Số đo thời gian thực'],
+      ['modeBadge', 'bi-sliders', 'Quy tắc chạy trên máy chủ'],
+      ['lastSeen', 'bi-clock-history', 'Lần cuối nhận số đo'],
+    ];
+    for (const [id, icon, caption] of expected) {
+      const tile = byId(id).closest('.stat-tile');
+      const sq = tile.querySelector(':scope > .stat-icon');
+      expect(sq, id).not.toBeNull();
+      expect(sq.querySelector('.bi')).toHaveClass(icon);
+      expect(sq).toHaveAttribute('aria-hidden', 'true');
+      const body = tile.querySelector(':scope > .stat-body');
+      expect(body.firstElementChild).toContainElement(byId(id));
+      expect(body.querySelector('.stat-sub')).toHaveTextContent(caption);
     }
   });
 
@@ -35,13 +54,6 @@ describe('StatusStrip', () => {
     expect(byId('modeBadge')).toHaveClass('bg-info');
     expect(byId('mqttStatus')).toHaveTextContent('Đã kết nối MQTT');
     expect(byId('lastSeen')).toHaveTextContent('Chưa có số liệu');
-  });
-
-  it('shows the ESP32 topic as muted text under the device value', () => {
-    render(<StatusStrip {...base} />);
-    const sub = screen.getByText('ESP32 · rack01/telemetry');
-    expect(sub).toHaveClass('stat-sub');
-    expect(byId('deviceBadge').closest('.stat-tile')).toContainElement(sub);
   });
 
   it('every value has an 8px status dot coloured by its state', () => {

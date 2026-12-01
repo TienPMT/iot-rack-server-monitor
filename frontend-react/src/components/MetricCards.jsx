@@ -61,7 +61,8 @@ export default function MetricCards({ reading, rules }) {
 
   return (
     <>
-    <p id="metricsUpdatedAt" className="metrics-updated">
+    <p id="metricsUpdatedAt" className="metrics-updated small text-muted mb-2">
+      <i className="bi bi-arrow-repeat me-1" aria-hidden="true" />
       {reading ? 'Cập nhật lúc ' + formatVnClock(reading.at) : 'Đang chờ số đo đầu tiên...'}
     </p>
     <div className="row g-3 mb-3">

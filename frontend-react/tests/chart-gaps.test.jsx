@@ -5,7 +5,7 @@ import { renderApp } from './helpers/renderApp.jsx';
 import { mqttMock } from './helpers/mqttMock.js';
 import { chartState } from './helpers/chartMock.jsx';
 import { gapThresholdMs, rowsToSeries, appendPoint, EMPTY_SERIES } from '../src/lib/history.js';
-import { buildChartOptions, thresholdLinesPlugin } from '../src/lib/chartSetup.js';
+import { buildChartOptions, thresholdLinesPlugin, niceTimeTicks, timeFormatter } from '../src/lib/chartSetup.js';
 import { historyToCsv } from '../src/lib/csv.js';
 
 const TOPIC = 'rack01/telemetry';
@@ -95,6 +95,42 @@ describe('buildChartOptions: spanGaps and threshold lines', () => {
   it('no thresholds -> no lines', () => {
     expect(buildChartOptions('light', { range: '1h' }).plugins.thresholdLines.lines).toEqual([]);
     expect(buildChartOptions('light', { range: '1h', thresholds: {} }).plugins.thresholdLines.lines).toEqual([]);
+  });
+});
+
+describe('realtime x axis', () => {
+  const T = Date.UTC(2026, 11, 1, 16, 11, 0);
+  const scaleAt = (min, max, opts = {}) => ({ min, max, options: opts });
+
+  it('one realtime point gets a 60 s window ending at the point', () => {
+    const o = buildChartOptions('light', { range: 'realtime' });
+    const s = scaleAt(T - 1, T + 1); // Chart.js đệm ±1 khi min === max
+    o.scales.x.afterDataLimits(s);
+    expect(s.max - s.min).toBe(60000);
+    expect(s.max).toBe(T + 1);
+    const ticks = niceTimeTicks(s.min, s.max);
+    const labels = ticks.map((t) => timeFormatter('realtime')(t));
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(labels.length).toBeGreaterThan(3);
+    expect(labels.every((l) => l !== '00:00:00')).toBe(true);
+  });
+
+  it('keeps the natural range once the span is 60 s or more', () => {
+    const o = buildChartOptions('light', { range: 'realtime' });
+    const s = scaleAt(T, T + 61000);
+    o.scales.x.afterDataLimits(s);
+    expect([s.min, s.max]).toEqual([T, T + 61000]);
+  });
+
+  it('leaves history ranges and user zoom windows alone', () => {
+    const h = buildChartOptions('light', { range: '1h' });
+    const s1 = scaleAt(T, T + 1000);
+    h.scales.x.afterDataLimits(s1);
+    expect(s1.min).toBe(T);
+    const r = buildChartOptions('light', { range: 'realtime' });
+    const s2 = scaleAt(T, T + 20000, { min: T, max: T + 20000 }); // plugin zoom ghi min/max vào options
+    r.scales.x.afterDataLimits(s2);
+    expect(s2.min).toBe(T);
   });
 });
 

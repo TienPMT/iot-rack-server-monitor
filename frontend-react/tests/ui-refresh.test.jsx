@@ -64,6 +64,17 @@ describe('stat panels', () => {
   });
 });
 
+describe('metrics updated caption', () => {
+  it('is a small muted caption with a refresh icon, not a heading', () => {
+    setup();
+    const el = byId('metricsUpdatedAt');
+    expect(el).toHaveClass('metrics-updated', 'small', 'text-muted', 'mb-2');
+    expect(el.querySelector('.bi-arrow-repeat')).toHaveAttribute('aria-hidden', 'true');
+    reading(25, 50);
+    expect(el).toHaveTextContent(/^Cập nhật lúc \d\d:\d\d$/);
+  });
+});
+
 describe('event board', () => {
   it('is a light panel titled Bảng sự kiện with a compact table and pill statuses', () => {
     setup();

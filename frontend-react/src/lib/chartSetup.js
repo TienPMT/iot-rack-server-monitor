@@ -92,6 +92,10 @@ export const datasetStyles = [
 // Không cho phóng to hẹp hơn 10 giây (trục x tính bằng ms).
 export const ZOOM_MIN_RANGE_MS = 10000;
 
+// Realtime: một vài điểm đầu chỉ trải vài giây nên mọi mốc trục làm tròn về cùng giây (00:00:00 lặp lại).
+// Cửa sổ tối thiểu 60 s kết thúc ở điểm mới nhất, mốc trục là giờ thật khác nhau.
+export const REALTIME_MIN_SPAN_MS = 60000;
+
 // Nhãn thời gian theo giờ Việt Nam: realtime/1h chỉ giờ, 24h/7d kèm ngày.
 export function timeFormatter(range) {
   return range === 'realtime' || range === '1h' ? formatVnTime : formatVnDateTime;
@@ -144,6 +148,15 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
       x: {
         type: 'linear',
         ...tickGrid,
+        // Gọi lại sau mỗi lần Chart.js tính khoảng dữ liệu, nên options không cần tạo lại khi có điểm mới (zoom giữ nguyên).
+        afterDataLimits: (scale) => {
+          if (range !== 'realtime') return;
+          const o = scale.options || {};
+          if (isFiniteNumber(o.min) || isFiniteNumber(o.max)) return; // người dùng đang zoom/pan: không ép khoảng
+          if (isFiniteNumber(scale.min) && isFiniteNumber(scale.max) && scale.max - scale.min < REALTIME_MIN_SPAN_MS) {
+            scale.min = scale.max - REALTIME_MIN_SPAN_MS;
+          }
+        },
         afterBuildTicks: (scale) => {
           const ticks = niceTimeTicks(scale.min, scale.max, 7);
           if (ticks.length) scale.ticks = ticks.map((value) => ({ value }));
