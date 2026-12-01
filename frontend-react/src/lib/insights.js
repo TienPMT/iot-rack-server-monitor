@@ -1,9 +1,7 @@
-// Tính toán phụ cho giao diện IoT: cảnh báo, thống kê, thời gian tương đối, gauge, sparkline.
+// Tính toán phụ cho giao diện: cảnh báo, thống kê, thời gian tương đối.
 // Chỉ dùng dữ liệu thật (gói MQTT, /api/history, /api/rules, /api/device/status), không sinh số liệu.
 import { formatOneDecimal, isFiniteNumber } from './format.js';
 import { tempLevel, humidityLevel } from './telemetry.js';
-
-export const RECENT_MAX = 30;
 
 const LEAK_TEXT = 'Phát hiện rò nước trong tủ rack';
 const SENSOR_TEXT = 'Lỗi cảm biến nhiệt độ/độ ẩm';
@@ -64,32 +62,4 @@ export function relativeTime(at, now = Date.now()) {
   const h = Math.floor(m / 60);
   if (h < 24) return `${h} giờ trước`;
   return `${Math.floor(h / 24)} ngày trước`;
-}
-
-export function gaugePercent(value, min, max) {
-  if (!isFiniteNumber(value) || max <= min) return 0;
-  return Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
-}
-
-// Đường SVG cho sparkline trong khung w x h (chừa 1px trên/dưới cho nét vẽ).
-export function sparkPath(values, w, h) {
-  const nums = (values || []).filter(isFiniteNumber);
-  if (nums.length < 2) return '';
-  const min = Math.min(...nums);
-  const max = Math.max(...nums);
-  const pad = 1;
-  const span = max - min;
-  return nums
-    .map((v, i) => {
-      const x = (i / (nums.length - 1)) * w;
-      const y = span === 0 ? h / 2 : pad + (1 - (v - min) / span) * (h - 2 * pad);
-      return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
-    })
-    .join(' ');
-}
-
-// Bộ đệm điểm realtime cho sparkline; bỏ gói lỗi cảm biến.
-export function pushRecent(list, reading, at) {
-  if (!reading || !isFiniteNumber(reading.temperature) || !isFiniteNumber(reading.humidity)) return list;
-  return [...list, { at, temperature: reading.temperature, humidity: reading.humidity }].slice(-RECENT_MAX);
 }

@@ -14,7 +14,7 @@ import {
 import { useTheme } from './ThemeProvider.jsx';
 import { historyToCsv, csvFileName } from '../lib/csv.js';
 import { seriesStats } from '../lib/insights.js';
-import { formatOneDecimal } from '../lib/format.js';
+import { formatOneDecimal, formatVnClock } from '../lib/format.js';
 
 function statText(name, unit, st) {
   const f = (v) => formatOneDecimal(v) + ' ' + unit;
@@ -132,13 +132,19 @@ export default function HistoryPanel({ liveReading }) {
 
   const tStats = seriesStats(series.temps);
   const hStats = seriesStats(series.hums);
+  // Mốc đầu và cuối đang có trên biểu đồ (như guide words của bảng giờ).
+  const n = series.labels.length;
+  const spanText = n ? `${formatVnClock(series.labels[0])} → ${formatVnClock(series.labels[n - 1])} · ${n} điểm` : 'Chưa có điểm nào';
 
   return (
     <div id="historyPanel" className={'card shadow-sm p-3 mb-3' + (full ? ' chart-fullscreen' : '')}>
+      <div className="board-head">
+        <h2 className="section-title">
+          <i className="bi bi-graph-up" aria-hidden="true" /> Biểu đồ Lịch sử
+        </h2>
+      </div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-        <h5 className="section-title mb-0">
-          <i className="bi bi-graph-up card-title-icon" aria-hidden="true" /> Biểu đồ Lịch sử
-        </h5>
+        <span id="chartSpan" className="chart-span">{spanText}</span>
         <div className="d-flex flex-wrap align-items-center gap-2">
           <div className="btn-group btn-group-sm flex-wrap">
             {HISTORY_RANGES.map((r) => (

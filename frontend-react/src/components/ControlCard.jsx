@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../lib/apiFetch.js';
 import { controlErrorText, lastCmdText, LAST_CMD_IDLE_TEXT } from '../lib/control.js';
+import { commandEvent } from '../lib/board.js';
 
 // Port sendControl() của Frontend/app.js. onConflict = rules.reload (409: chế độ có thể đã đổi).
-export default function ControlCard({ onConflict }) {
+// onConfirmed: nhận sự kiện lệnh tay khi máy chủ xác nhận (đưa lên bảng sự kiện).
+export default function ControlCard({ onConflict, onConfirmed }) {
   const [fan, setFan] = useState('OFF');
   const [alarm, setAlarm] = useState('OFF');
   const [msg, setMsg] = useState('');
@@ -28,6 +30,8 @@ export default function ControlCard({ onConflict }) {
       if (text) {
         setLastCmd(text);
         setMsg('');
+        const ev = commandEvent(res, Date.now());
+        if (ev && onConfirmed) onConfirmed(ev);
       } else {
         setMsg(controlErrorText(res));
         if (res.status === 409 && onConflict) onConflict();
@@ -39,9 +43,11 @@ export default function ControlCard({ onConflict }) {
 
   return (
     <div id="controlCard" className="card shadow-sm p-3 mb-3">
-      <h5 className="section-title mb-3">
-        <i className="bi bi-toggles card-title-icon" aria-hidden="true" /> Điều khiển thiết bị
-      </h5>
+      <div className="board-head">
+        <h2 className="section-title">
+          <i className="bi bi-toggles" aria-hidden="true" /> Điều khiển thiết bị
+        </h2>
+      </div>
       <form id="controlForm" noValidate onSubmit={onSubmit}>
         <div className="row g-3 mb-3">
           <div className="col-md-4">

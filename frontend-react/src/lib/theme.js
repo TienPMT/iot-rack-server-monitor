@@ -1,7 +1,7 @@
 export const THEME_KEY = 'theme';
 export const THEMES = ['light', 'dark'];
-// Giao diện "phòng điều khiển": mặc định tối; người dùng vẫn đổi sang sáng được (lưu trong localStorage).
-export const DEFAULT_THEME = 'dark';
+// Bảng giờ tàu: mặc định sáng (đọc rõ dưới đèn phòng máy và trên màn chiếu); vẫn đổi sang tối được.
+export const DEFAULT_THEME = 'light';
 
 export function getStoredTheme() {
   try {

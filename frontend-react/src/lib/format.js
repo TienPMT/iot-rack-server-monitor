@@ -36,3 +36,19 @@ export function formatDuration(ms) {
   if (minutes > 0) return seconds > 0 ? `${minutes} phút ${seconds} giây` : `${minutes} phút`;
   return `${seconds} giây`;
 }
+
+// "07:05" theo giờ Việt Nam (cột Giờ của bảng sự kiện).
+export function formatVnClock(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+// "17/11" theo giờ Việt Nam.
+export function formatVnDate(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' }).formatToParts(d);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  return get('day') + '/' + get('month');
+}

@@ -13,12 +13,12 @@ import { formatVnTime, formatVnDateTime } from './format.js';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend, zoomPlugin);
 
-// Theo createChart() của Frontend/app.js; màu theo bảng màu IoT (cam = nhiệt độ, cyan = độ ẩm).
+// Theo createChart() của Frontend/app.js; màu theo bảng giờ tàu (xanh men = nhiệt độ, xanh xám = độ ẩm).
 export const datasetStyles = [
   {
     label: 'Nhiệt độ (°C)',
-    borderColor: '#f97316',
-    backgroundColor: 'rgba(249, 115, 22, 0.12)',
+    borderColor: '#2f5bd3',
+    backgroundColor: 'rgba(47, 91, 211, 0.10)',
     borderWidth: 2,
     tension: 0.4,
     cubicInterpolationMode: 'monotone',
@@ -27,8 +27,8 @@ export const datasetStyles = [
   },
   {
     label: 'Độ ẩm (%)',
-    borderColor: '#06b6d4',
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    borderColor: '#7a8cb5',
+    backgroundColor: 'rgba(122, 140, 181, 0.08)',
     borderWidth: 2,
     tension: 0.4,
     cubicInterpolationMode: 'monotone',

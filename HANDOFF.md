@@ -30,21 +30,24 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 18 | `docs/react-18-handoff` | #29 | Cập nhật spec frontend, file này |
 | 19 | `fix/react-19-audit` | #30 | Vá phụ thuộc theo `npm audit`, bật future flag React Router, build lại `dist/` |
 | 20 | `test/react-20-e2e` | #32 | Playwright e2e (làm riêng, không thuộc bước 21) |
-| 21 | `feat/react-21-iot-ui` | (PR mới, base `fix/react-19-audit`) | Sửa zoom biểu đồ, giao diện IoT (tối mặc định), thanh trạng thái, gauge, cảnh báo, sparkline, thống kê, toàn màn hình |
+| 21 | `feat/react-21-iot-ui` | (PR mới, base `fix/react-19-audit`) | Sửa zoom biểu đồ; giao diện "Bảng giờ tàu" (làm lại bằng skill impeccable), bảng sự kiện, cảnh báo, thống kê, toàn màn hình |
 
 ## Bước 21: zoom và giao diện IoT
 
 - **Nguyên nhân lỗi zoom**: trục x là trục `category`, plugin zoom lưu vùng phóng to theo *chỉ số điểm*. Ở chế độ Realtime (mặc định) mỗi lần đo mới, bộ đệm 20 điểm dịch đi một ô, nên vùng vừa phóng to trôi mất sau vài giây, trông như zoom không ăn. Đã tái hiện bằng Chrome headless (Playwright đặt ngoài repo, MQTT và API giả lập trong trình duyệt): ở 1h/24h/7d zoom vẫn chạy, ở Realtime cửa sổ trôi theo dữ liệu.
 - **Cách sửa**: trục x thành `linear` theo thời gian (ms), nhãn và tooltip định dạng giờ Việt Nam, mốc tròn (giây/phút/giờ/ngày). Giới hạn pan/zoom trong vùng dữ liệu (`'original'`), không zoom hẹp hơn 10 giây. Thêm nút **Đặt lại zoom** (chỉ bật sau khi zoom/kéo), nhấp đúp vẫn đặt lại. Đã kiểm tra trên bản build `dist/`: lăn chuột phóng to, kéo để di chuyển, nút đặt lại đều chạy.
-- **Giao diện**: biến CSS `--rack-*` ghi đè biến Bootstrap cho cả sáng và tối (nền navy, nhấn cyan/teal, trạng thái xanh/vàng/đỏ). **Mặc định là giao diện tối** (trước là sáng). Thêm `bootstrap-icons` 1.11.3 (bundle vào `dist/`, không dùng CDN).
-- **Bố cục**: thanh trạng thái dính trên cùng (thiết bị, chế độ, MQTT có chấm màu, "Lần đo cuối: x giây trước", tài khoản). 3 thẻ số liệu có vòng gauge tô màu theo ngưỡng trong rules, ghi ngưỡng, sparkline 30 lần đo realtime gần nhất. Biểu đồ rộng hết trang. Admin: cấu hình quy tắc bên trái, điều khiển và lịch sử kết nối bên phải.
-- **Tính năng mới**: dải cảnh báo (rò nước, vượt ngưỡng quạt/nguy hiểm, độ ẩm cao, lỗi cảm biến; ẩn khi bình thường), thống kê thấp nhất/cao nhất/trung bình cho khoảng đang xem, nút toàn màn hình cho biểu đồ (Esc để thoát).
+- **Giao diện (làm lại bằng skill impeccable)**: bản đầu của bước 21 (nền navy, cyan, vòng gauge, sparkline) bị đánh giá là kiểu "dashboard AI" chung chung nên đã thay. Quy trình impeccable: ghi `PRODUCT.md` (người dùng: người vận hành và hội đồng chấm; 4 điểm phải nổi: tự động bảo vệ, rò nước, realtime MQTT, lịch sử/CSV; giữ Bootstrap, giống báo cáo, dùng tốt trên điện thoại), roll hướng thiết kế, Tuấn chọn **"Bảng giờ tàu"** trên trang chọn hướng. Hợp đồng thiết kế ở `.impeccable/surfaces/`, hệ thống ghi ở `DESIGN.md` và `.impeccable/design.json`.
+- **Bảng giờ tàu**: biển tên xanh men `#1d3f8f` với vạch vàng tín hiệu `#f2c200` (thanh trên cùng dính), nền xám sân ga, mỗi khối là bảng trắng có dải tên xanh; dải tên của 3 thẻ số đo đổi màu theo ngưỡng trong rules (xanh lá / cam / đỏ). Chữ Barlow Condensed + Barlow tự host qua `@fontsource` (có bộ chữ tiếng Việt, không CDN). Mặc định **giao diện sáng** (đọc rõ trên màn chiếu), vẫn có giao diện tối.
+- **Bảng sự kiện** (thay panel "Lịch sử kết nối thiết bị"): bảng tối kiểu bảng giờ tàu, cột Giờ · Sự kiện · Trạng thái. Gồm sự kiện online/offline do máy chủ ghi (có thời lượng mất kết nối chính xác), cộng cảnh báo vừa bắt đầu và lệnh tay đã được máy chủ xác nhận (kèm cmd_id) **trong phiên này** (ghi rõ "Ghi trong phiên này"; tải lại trang thì mất, vì backend chưa có API lịch sử cảnh báo/lệnh). Không hiện trạng thái relay.
+- **Bố cục**: màn rộng: 3 thẻ số đo và biểu đồ bên trái, bảng sự kiện bên phải (đứng yên khi cuộn); admin: cấu hình quy tắc và điều khiển ở dưới. Điện thoại: biển cảnh báo lên đầu, rồi các thẻ, biểu đồ, bảng sự kiện. Tiêu đề biểu đồ ghi mốc đầu → cuối đang hiển thị. Đã bỏ vòng gauge và sparkline.
+- **Khác báo cáo**: báo cáo ghi biểu đồ nằm cuối trang (sau thẻ admin); bản này đặt biểu đồ ngay dưới 3 thẻ số đo theo bản phác đã chọn. Nếu cần giống báo cáo tuyệt đối thì chuyển `HistoryPanel` xuống dưới `adminPanels` trong `DashboardPage.jsx`.
 - Không có số liệu điện năng/nguồn trong telemetry hiện tại nên **không** làm thẻ điện năng (không đổi backend, không bịa số).
-- Ảnh chụp trong `docs/screenshots/react21-*.png` dùng **số liệu giả lập để chụp** (API và MQTT giả trong Playwright), không phải số đo thật của tủ rack.
+- Ảnh chụp trong `docs/screenshots/react21-station-*.png` (desktop admin, desktop tối, điện thoại 390px có rò nước, đăng nhập) dùng **số liệu giả lập để chụp** (API và MQTT giả trong Playwright), không phải số đo thật của tủ rack.
 
 ## Kết quả test
 
-- `npm run test:react`: 214/214 pass (20 file), sau bước 21 (173 cũ + 41 mới: `zoom.test.jsx`, `iot-theme.test.jsx`, `insights.test.js`, `iot-ui.test.jsx`). Test cũ sửa có chủ ý ở bước 21: `history.test.jsx` (nhãn trục x là thời gian ms, định dạng qua `ticks.callback`; `minRange` 10000), `theme.test.jsx` (mặc định tối).
+- `npm run test:react`: 219/219 pass (21 file), sau khi làm lại giao diện bước 21 (thêm `board.test.js`; sửa có chủ ý `events.test.jsx`, `iot-ui.test.jsx`, `iot-theme.test.jsx`, `theme.test.jsx` (mặc định sáng), `insights.test.js` (bỏ gauge/sparkline)).
+- `npm run test:react`: 214/214 pass (20 file), bản đầu bước 21 (173 cũ + 41 mới: `zoom.test.jsx`, `iot-theme.test.jsx`, `insights.test.js`, `iot-ui.test.jsx`). Test cũ sửa có chủ ý ở bước 21: `history.test.jsx` (nhãn trục x là thời gian ms, định dạng qua `ticks.callback`; `minRange` 10000), `theme.test.jsx` (mặc định tối).
 - `npm run test:react`: 173/173 pass (16 file), sau bước 19.
 - `npm test` ở root: 281/281 pass (lần chạy cuối ở bước 12; các bước sau chỉ sửa `frontend-react/` và tài liệu). Cần MongoDB local; trên máy này là container Docker `nosql-mongo`, phải mở Docker Desktop trước.
 - Kiểm tra qua `Backend/app.js` với `FRONTEND_DIR=frontend-react/dist` (không DB/MQTT): `/` trả trang React (200), `/config.js` trả 200 từ thư mục dự phòng, file JS trả 200.
@@ -64,7 +67,8 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 - Bước 21: thỉnh thoảng một test có `waitFor` bị chậm khi máy bận (lần chạy đầu sau `npm ci`, gặp cả trước khi sửa), chạy lại thì pass. Chưa đụng tới timeout.
 - Bước 21: thống kê thấp nhất/cao nhất/trung bình tính trên cả khoảng đã tải (1h/24h/7d hoặc 20 điểm realtime), không theo vùng đang zoom. Khi đang zoom ở Realtime, điểm mới nằm ngoài khung bên phải; bấm "Đặt lại zoom" để theo dõi tiếp.
 - Bước 21: đổi giao diện sáng/tối sẽ đặt lại zoom (options biểu đồ được tạo mới).
-- Bước 21: font Bootstrap Icons thêm khoảng 130 kB (woff2) vào `dist/`. CSS 315 kB (gzip 47 kB).
+- Bước 21: font Bootstrap Icons thêm khoảng 130 kB (woff2) vào `dist/`, font Barlow (woff2 + woff, mọi bộ chữ) thêm các file nhỏ; trình duyệt chỉ tải bộ chữ cần. CSS 325 kB (gzip 48 kB), JS 727 kB (gzip 232 kB).
+- Bước 21: biểu đồ Realtime khi mới có 1 điểm hiện các mốc trục x trùng nhau (00:00:00); từ điểm thứ 2 trở đi bình thường.
 - Bundle JS 727 kB (gzip 231 kB) sau bước 21 (trước là 717 kB), Vite cảnh báo chunk lớn hơn 500 kB. Chưa tách code. Đây là cảnh báo, không phải lỗi.
 - Build in cảnh báo `<script src="config.js"> can't be bundled without type="module"`. Đây là chủ ý: `config.js` phải nạp lúc chạy, không được bundle.
 - Có 2 test cũ không port sang React: "thiếu thư viện CDN (Chart/MQTT)". Thư viện đã được bundle nên các test này không còn ý nghĩa.

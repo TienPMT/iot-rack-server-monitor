@@ -3,10 +3,6 @@ import {
   alertsFor,
   seriesStats,
   relativeTime,
-  gaugePercent,
-  sparkPath,
-  pushRecent,
-  RECENT_MAX,
 } from '../src/lib/insights.js';
 
 const RULES = { fan_temp_threshold: 30, critical_temp_threshold: 40, humidity_alert_threshold: 80 };
@@ -72,40 +68,5 @@ describe('relativeTime', () => {
     expect(relativeTime('abc', now)).toBe('');
     expect(relativeTime(now + 3000, now)).toBe('vừa xong');
     expect(relativeTime(new Date(now - 60_000).toISOString(), now)).toBe('1 phút trước');
-  });
-});
-
-describe('gaugePercent', () => {
-  it('clamps to 0..100', () => {
-    expect(gaugePercent(30, 0, 60)).toBe(50);
-    expect(gaugePercent(-5, 0, 60)).toBe(0);
-    expect(gaugePercent(80, 0, 60)).toBe(100);
-    expect(gaugePercent(NaN, 0, 60)).toBe(0);
-  });
-});
-
-describe('sparkPath', () => {
-  it('needs at least 2 points', () => {
-    expect(sparkPath([], 100, 20)).toBe('');
-    expect(sparkPath([5], 100, 20)).toBe('');
-  });
-  it('scales points to the box (higher value = smaller y)', () => {
-    expect(sparkPath([0, 10], 100, 20)).toBe('M0.0,19.0 L100.0,1.0');
-  });
-  it('flat line sits in the middle', () => {
-    expect(sparkPath([5, 5, 5], 100, 20)).toBe('M0.0,10.0 L50.0,10.0 L100.0,10.0');
-  });
-});
-
-describe('pushRecent', () => {
-  it('keeps only valid temperature/humidity readings and at most RECENT_MAX', () => {
-    let list = [];
-    list = pushRecent(list, { sensor_error: 'x', water_leak: false }, 1);
-    expect(list).toEqual([]);
-    for (let i = 0; i < RECENT_MAX + 5; i += 1) {
-      list = pushRecent(list, { temperature: i, humidity: 50, water_leak: false }, i);
-    }
-    expect(list).toHaveLength(RECENT_MAX);
-    expect(list[list.length - 1]).toEqual({ at: RECENT_MAX + 4, temperature: RECENT_MAX + 4, humidity: 50 });
   });
 });

@@ -16,10 +16,10 @@ function setup(storage = { token: 't', role: 'user' }) {
 }
 
 describe('theme', () => {
-  // Bước 21: giao diện IoT mặc định tối (trước đây mặc định sáng).
-  it('default theme is dark', () => {
+  // Bảng giờ tàu: mặc định sáng (phòng máy, màn chiếu); vẫn đổi sang tối được.
+  it('default theme is light', () => {
     setup();
-    expect(attr()).toBe('dark');
+    expect(attr()).toBe('light');
   });
 
   it('toggle switches to dark and persists in localStorage theme', async () => {
@@ -39,7 +39,7 @@ describe('theme', () => {
 
   it('toggle is also on the login page', async () => {
     setup({});
-    expect(screen.getByRole('button', { name: 'Giao diện sáng' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Giao diện tối' })).toBeInTheDocument();
   });
 
   it('stored dark theme applied on start', () => {
@@ -51,11 +51,11 @@ describe('theme', () => {
     expect(screen.getByRole('button', { name: 'Giao diện sáng' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('invalid stored value falls back to the default (dark)', () => {
+  it('invalid stored value falls back to the default (light)', () => {
     localStorage.setItem(THEME_KEY, 'purple');
-    expect(getStoredTheme()).toBe('dark');
+    expect(getStoredTheme()).toBe('light');
     applyTheme(getStoredTheme());
-    expect(attr()).toBe('dark');
+    expect(attr()).toBe('light');
   });
 });
 

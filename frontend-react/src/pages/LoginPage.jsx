@@ -73,7 +73,10 @@ export default function LoginPage() {
       </div>
       {view === 'login' ? (
         <div className="auth-card" id="loginBox">
-          <h3 className="text-center mb-4">Đăng Nhập Hệ Thống</h3>
+          <div className="auth-plate">
+            <h3 className="mb-0">Đăng Nhập Hệ Thống</h3>
+            <small>Giám sát Tủ Rack Server · Node 01</small>
+          </div>
           {loginError && (
             <div id="loginError" className="alert alert-danger">
               {loginError}
@@ -119,7 +122,10 @@ export default function LoginPage() {
         </div>
       ) : (
         <div className="auth-card" id="registerBox">
-          <h3 className="text-center mb-4">Tạo Tài Khoản Mới</h3>
+          <div className="auth-plate">
+            <h3 className="mb-0">Tạo Tài Khoản Mới</h3>
+            <small>Tài khoản thường, chỉ xem số liệu</small>
+          </div>
           {registerMsg && (
             <div id="registerMsg" className={'alert ' + registerMsg.cls}>
               {registerMsg.text}

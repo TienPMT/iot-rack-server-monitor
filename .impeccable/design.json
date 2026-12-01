@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Giám sát Tủ Rack Server",
+  "extensions": {
+    "colorMeta": {
+      "enamel-plate": { "role": "primary", "displayName": "Enamel Plate" },
+      "signal-yellow": { "role": "secondary", "displayName": "Signal Yellow" },
+      "platform-grey": { "role": "neutral", "displayName": "Platform Grey" },
+      "departure-board": { "role": "neutral", "displayName": "Departure Board" }
+    },
+    "shadows": [
+      { "name": "board", "value": "0 1px 2px rgba(20,33,61,0.08), 0 6px 16px rgba(20,33,61,0.06)", "purpose": "Boards on the platform ground." }
+    ],
+    "motion": [
+      { "name": "leak-blink", "value": "1s steps(1,end) infinite", "purpose": "Water-leak reading only; off under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "xl", "value": "1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Board head",
+      "kind": "card",
+      "refersTo": "board-head",
+      "description": "Blue name strip at the top of every board; recolours by threshold level on metric boards.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-head\">NHIỆT ĐỘ</div><p class=\"ds-val\">31.2 °C</p><small>Quạt &gt; 30 °C · Nguy hiểm &gt; 40 °C</small></div>",
+      "css": ".ds-board{background:#fff;border:1px solid #c9d0db;border-radius:4px;padding:0 16px 16px;font-family:Barlow,sans-serif;color:#14213d}.ds-head{margin:0 -16px 16px;padding:9px 16px;background:#e8890c;color:#14213d;font:600 1.2rem 'Barlow Condensed',sans-serif;letter-spacing:.06em}.ds-val{font:700 3.6rem/1.05 'Barlow Condensed',sans-serif;color:#b45f06;margin:0}"
+    },
+    {
+      "name": "Departure board row",
+      "kind": "custom",
+      "refersTo": "event-board",
+      "description": "Timetable row: time, event, status word.",
+      "html": "<table class=\"ds-dep\"><tr><td class=\"t\">20:04<br><small>01/12</small></td><td>Thiết bị trực tuyến lại</td><td class=\"s\">SAU 1 PHÚT 35 GIÂY</td></tr></table>",
+      "css": ".ds-dep{background:#14213d;color:#f3f5fa;border-radius:4px;width:100%;font-family:Barlow,sans-serif}.ds-dep td{padding:10px 8px;border-bottom:1px solid #2c3b5e}.ds-dep .t{font:700 1.15rem 'Barlow Condensed',sans-serif}.ds-dep .s{font:600 1.05rem 'Barlow Condensed',sans-serif;color:#5fd38a;text-align:right}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The station board",
+    "overview": "The rack reads like a railway station: an enamel name plate, white boards under blue strips, and a departure board of everything that happened.",
+    "keyCharacteristics": ["Enamel blue shell with a signal-yellow rule", "Condensed station lettering, tabular numerals", "Departure board of real events"],
+    "rules": [
+      { "name": "State colours carry meaning only", "body": "Green/amber/red appear only on name strips, readings and status words, driven by server rules.", "section": "colors" }
+    ],
+    "dos": ["Pair every state with its evidence"],
+    "donts": ["No gauge rings, sparklines or neon", "No guessed relay state"]
+  }
+}

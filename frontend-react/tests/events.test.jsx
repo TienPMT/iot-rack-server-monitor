@@ -5,7 +5,7 @@ import { renderApp } from './helpers/renderApp.jsx';
 import { formatDuration } from '../src/lib/format.js';
 
 const STATUS_URL = 'GET /api/device/status';
-const TITLE = 'Lịch sử kết nối thiết bị';
+const TITLE = 'Bảng sự kiện';
 
 const EVENTS = [
   { status: 'online', at: '2026-11-17T00:00:00.000Z', offline_duration_ms: 303000 },
@@ -33,38 +33,38 @@ describe('formatDuration', () => {
   });
 });
 
-describe('device events panel', () => {
-  it('renders events newest first with Vietnam time', async () => {
+describe('event board (device events from the server)', () => {
+  it('renders events newest first with Vietnam time and exact offline duration', async () => {
     setup({ status: 'online', events: EVENTS });
-    const title = await screen.findByText(TITLE);
-    const card = title.closest('.card');
-    const items = within(card).getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent('Trực tuyến trở lại sau 5 phút 3 giây');
-    expect(items[0]).toHaveTextContent('07:00');
-    expect(items[1]).toHaveTextContent('Mất kết nối');
-    expect(items[1].querySelector('.badge')).toHaveClass('bg-danger');
-    expect(items[0].querySelector('.badge')).toHaveClass('bg-success');
+    await screen.findByText(TITLE);
+    const board = document.getElementById('eventBoard');
+    await waitFor(() => expect(within(board).getAllByRole('row').length).toBe(3));
+    const rows = within(board).getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Thiết bị trực tuyến lại');
+    expect(rows[0]).toHaveTextContent('Sau 5 phút 3 giây');
+    expect(rows[0]).toHaveTextContent('07:00');
+    expect(rows[0].querySelector('.board-status')).toHaveClass('tone-ok');
+    expect(rows[1]).toHaveTextContent('Mất kết nối thiết bị');
+    expect(rows[1].querySelector('.board-status')).toHaveClass('tone-crit');
   });
 
-  it('empty events shows Chưa có sự kiện', async () => {
+  it('empty board shows Chưa có sự kiện', async () => {
     setup({ status: 'unknown', events: [] });
     expect(await screen.findByText(TITLE)).toBeInTheDocument();
     expect(screen.getByText('Chưa có sự kiện')).toBeInTheDocument();
   });
 
-  it('events missing (old backend) hides panel', async () => {
-    const calls = setup({ status: 'online' });
+  it('events missing (old backend) still shows the board, empty', async () => {
+    setup({ status: 'online' });
     await waitFor(() => expect(document.getElementById('deviceBadge')).toHaveTextContent('Thiết bị trực tuyến'));
-    expect(calls.length).toBeGreaterThan(0);
-    expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
+    expect(screen.getByText(TITLE)).toBeInTheDocument();
+    expect(screen.getByText('Chưa có sự kiện')).toBeInTheDocument();
   });
 
-  it('no extra request: panel reuses the status poll', async () => {
+  it('no extra request: board reuses the status poll', async () => {
     const calls = setup({ status: 'online', events: EVENTS });
     await screen.findByText(TITLE);
-    const statusCalls = calls.filter((c) => c.url === '/api/device/status');
-    expect(statusCalls).toHaveLength(1);
+    await waitFor(() => expect(calls.filter((c) => c.url === '/api/device/status')).toHaveLength(1));
     expect(calls.filter((c) => /event/i.test(c.url))).toHaveLength(0);
   });
 });

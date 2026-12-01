@@ -71,16 +71,17 @@ describe('status bar', () => {
 });
 
 describe('metric cards', () => {
-  it('gauge rings show the value level and threshold colour', async () => {
+  it('metric boards carry the threshold level of the reading', async () => {
     setup();
-    await waitFor(() => expect(byId('tempRing')).toBeInTheDocument());
+    await waitFor(() => expect(byId('tempThresholds')).toBeInTheDocument());
     reading(45, 50);
-    await waitFor(() => expect(byId('tempRing')).toHaveClass('ring-critical'));
-    expect(byId('tempRing')).toHaveAttribute('aria-label', 'Nhiệt độ 45.0 °C');
-    expect(byId('humRing')).toHaveClass('ring-normal');
+    expect(byId('tempBoard')).toHaveClass('level-critical');
+    expect(byId('humBoard')).toHaveClass('level-normal');
     reading(31, 90);
-    expect(byId('tempRing')).toHaveClass('ring-warn');
-    expect(byId('humRing')).toHaveClass('ring-critical');
+    expect(byId('tempBoard')).toHaveClass('level-warn');
+    expect(byId('humBoard')).toHaveClass('level-critical');
+    reading(25, 50, true);
+    expect(byId('leakBoard')).toHaveClass('level-critical');
   });
 
   it('cards show the configured thresholds once rules are loaded', async () => {
@@ -89,15 +90,45 @@ describe('metric cards', () => {
     expect(byId('humThresholds')).toHaveTextContent('Cảnh báo > 80 %');
   });
 
-  it('sparkline appears after two realtime readings and ignores sensor errors', () => {
+  it('no gauge rings or sparklines stand in for the readings', () => {
     setup();
-    expect(byId('sparkTemp')).toBeNull();
     reading(25, 50);
-    live({ sensor_error: 'dht22', water_leak: false });
-    expect(byId('sparkTemp')).toBeNull();
     reading(26, 52);
-    expect(byId('sparkTemp').querySelector('path').getAttribute('d')).toMatch(/^M0\.0,/);
-    expect(byId('sparkHum')).not.toBeNull();
+    expect(document.querySelector('.gauge-ring, .sparkline')).toBeNull();
+  });
+});
+
+describe('event board', () => {
+  it('posts a threshold alert once, when it starts', async () => {
+    setup();
+    await waitFor(() => expect(byId('tempThresholds')).toBeInTheDocument());
+    reading(31, 50);
+    reading(32, 50);
+    const board = byId('eventBoard');
+    const hits = within(board).getAllByText(/vượt ngưỡng bật quạt 30 °C/);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].closest('tr').querySelector('.board-status')).toHaveTextContent('Cảnh báo');
+  });
+
+  it('a water leak is posted as danger', () => {
+    setup();
+    reading(25, 50, true);
+    const row = within(byId('eventBoard')).getByText('Phát hiện rò nước trong tủ rack').closest('tr');
+    expect(row.querySelector('.board-status')).toHaveClass('tone-crit');
+  });
+
+  it('a server-confirmed manual command is posted with its cmd_id', async () => {
+    setup({
+      role: 'admin',
+      routes: {
+        'POST /api/control': { status: 200, body: { commands: { fan: 'ON', alarm: 'OFF' }, cmd_id: 'c42' } },
+      },
+    });
+    await waitFor(() => expect(byId('controlCard')).toBeInTheDocument());
+    await act(async () => {
+      fireEvent.click(byId('sendCmd'));
+    });
+    await waitFor(() => expect(byId('eventBoard')).toHaveTextContent('Lệnh tay: quạt BẬT, còi TẮT · cmd_id c42'));
   });
 });
 

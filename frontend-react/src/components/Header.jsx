@@ -12,35 +12,35 @@ export function mqttDotClass(text) {
   return 'dot-crit';
 }
 
-// Thanh trạng thái trên cùng: tên hệ thống, thiết bị, chế độ, MQTT, lần đo cuối, tài khoản.
+// Biển tên ga: tên hệ thống, thiết bị, chế độ, MQTT, lần đo cuối, tài khoản.
 export default function Header({ roleLabel, badge, modeInfo, mqttStatus, lastSeenAt, onLogout }) {
   const now = useNow(1000);
   const seen = relativeTime(lastSeenAt, now);
   return (
-    <header className="rack-topbar mb-3">
-      <div className="container-xl py-2">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div className="d-flex align-items-center gap-2 min-w-0">
-            <span className="brand-icon" aria-hidden="true">
+    <header className="station-plate mb-4">
+      <div className="container-xl py-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div className="d-flex align-items-center gap-3 min-w-0">
+            <span className="plate-mark" aria-hidden="true">
               <i className="bi bi-hdd-rack" />
             </span>
             <div className="min-w-0">
-              <h1 className="page-title fs-5 mb-0">Giám sát Tủ Rack Server - Node 01</h1>
-              <small className="text-body-secondary">Bảng điều khiển IoT · ESP32</small>
+              <h1 className="page-title mb-0">Giám sát Tủ Rack Server - Node 01</h1>
+              <small className="plate-sub">ESP32 · rack01/telemetry</small>
             </div>
           </div>
           <div className="d-flex flex-wrap align-items-center gap-2">
-            <span id="userRole" className="text-body-secondary text-nowrap small">
+            <span id="userRole" className="plate-role text-nowrap">
               <i className="bi bi-person-circle me-1" aria-hidden="true" />
               {roleLabel}
             </span>
-            <ThemeToggle />
-            <button id="logoutBtn" className="btn btn-outline-secondary btn-sm text-nowrap" onClick={onLogout}>
+            <ThemeToggle className="btn-plate" />
+            <button id="logoutBtn" className="btn btn-outline-light btn-plate btn-sm text-nowrap" onClick={onLogout}>
               Đăng xuất
             </button>
           </div>
         </div>
-        <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
+        <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
           <span id="deviceBadge" className={'badge text-nowrap ' + badge.cls}>{badge.text}</span>
           <span id="modeBadge" className={'badge text-nowrap ' + modeInfo.cls}>{modeInfo.text}</span>
           <span className="status-chip">
