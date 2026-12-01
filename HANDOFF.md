@@ -1,6 +1,6 @@
 # HANDOFF: Chuyển frontend sang React (Tuấn)
 
-Cập nhật: 2026-12-01 (bước 29). Kế hoạch đầy đủ: `docs/superpowers/plans/2026-11-26-frontend-react.md` (18 bước, mỗi bước 1 commit + 1 PR).
+Cập nhật: 2026-12-01 (bước 30). Kế hoạch đầy đủ: `docs/superpowers/plans/2026-11-26-frontend-react.md` (18 bước, mỗi bước 1 commit + 1 PR).
 
 ## Cách làm PR
 
@@ -39,17 +39,20 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 27 | `feat/react-27-chart-gaps` | #39 | Đường ngưỡng quạt/nguy hiểm trên biểu đồ, không nối qua chỗ mất dữ liệu (`spanGaps`) |
 | 28 | `feat/react-28-polish` | #40 | Tiêu đề trang, giờ cập nhật số đo, spinner tải lịch sử, footer |
 | 29 | `test/react-29-e2e-sync` | #41 (base `feat/react-28-polish`) | Gộp e2e #32 vào đỉnh chuỗi, cập nhật e2e theo giao diện mới |
+| 30 | `feat/react-30-ui-refresh` | #PR30 (base `test/react-29-e2e-sync`) | Giao diện kiểu Grafana/Vercel (Inter), tách header và dải trạng thái, bỏ sticky bảng sự kiện, sửa trục thời gian realtime, e2e chart-axis và status-strip |
 
-**Chỉ cần merge nhánh `test/react-29-e2e-sync` (PR #41) vào master một lần**: nhánh này chứa toàn bộ #12-#30, #32-#40. Không merge từng PR lẻ.
+**Chỉ cần merge nhánh `feat/react-30-ui-refresh` (PR bước 30) vào master một lần, thay cho #41**: nhánh này là đỉnh chuỗi, chứa toàn bộ #12-#30, #32-#41. Không merge từng PR lẻ.
 
 ## Bước 21: zoom và giao diện IoT
+
+> Phần giao diện "Bảng giờ tàu" dưới đây là lịch sử: bước 30 đã thay toàn bộ bằng giao diện Grafana/Vercel (xem mục Bước 30). Phần sửa zoom vẫn đúng.
 
 - **Nguyên nhân lỗi zoom**: trục x là trục `category`, plugin zoom lưu vùng phóng to theo *chỉ số điểm*. Ở chế độ Realtime (mặc định) mỗi lần đo mới, bộ đệm 20 điểm dịch đi một ô, nên vùng vừa phóng to trôi mất sau vài giây, trông như zoom không ăn. Đã tái hiện bằng Chrome headless (Playwright đặt ngoài repo, MQTT và API giả lập trong trình duyệt): ở 1h/24h/7d zoom vẫn chạy, ở Realtime cửa sổ trôi theo dữ liệu.
 - **Cách sửa**: trục x thành `linear` theo thời gian (ms), nhãn và tooltip định dạng giờ Việt Nam, mốc tròn (giây/phút/giờ/ngày). Giới hạn pan/zoom trong vùng dữ liệu (`'original'`), không zoom hẹp hơn 10 giây. Thêm nút **Đặt lại zoom** (chỉ bật sau khi zoom/kéo), nhấp đúp vẫn đặt lại. Đã kiểm tra trên bản build `dist/`: lăn chuột phóng to, kéo để di chuyển, nút đặt lại đều chạy.
 - **Giao diện (làm lại bằng skill impeccable)**: bản đầu của bước 21 (nền navy, cyan, vòng gauge, sparkline) bị đánh giá là kiểu "dashboard AI" chung chung nên đã thay. Quy trình impeccable: ghi `PRODUCT.md` (người dùng: người vận hành và hội đồng chấm; 4 điểm phải nổi: tự động bảo vệ, rò nước, realtime MQTT, lịch sử/CSV; giữ Bootstrap, giống báo cáo, dùng tốt trên điện thoại), roll hướng thiết kế, Tuấn chọn **"Bảng giờ tàu"** trên trang chọn hướng. Hợp đồng thiết kế ở `.impeccable/surfaces/`, hệ thống ghi ở `DESIGN.md` và `.impeccable/design.json`.
-- **Bảng giờ tàu**: biển tên xanh men `#1d3f8f` với vạch vàng tín hiệu `#f2c200` (thanh trên cùng dính), nền xám sân ga, mỗi khối là bảng trắng có dải tên xanh; dải tên của 3 thẻ số đo đổi màu theo ngưỡng trong rules (xanh lá / cam / đỏ). Chữ Barlow Condensed + Barlow tự host qua `@fontsource` (có bộ chữ tiếng Việt, không CDN). Mặc định **giao diện sáng** (đọc rõ trên màn chiếu), vẫn có giao diện tối.
-- **Bảng sự kiện** (thay panel "Lịch sử kết nối thiết bị"): bảng tối kiểu bảng giờ tàu, cột Giờ · Sự kiện · Trạng thái. Gồm sự kiện online/offline do máy chủ ghi (có thời lượng mất kết nối chính xác), cộng cảnh báo vừa bắt đầu và lệnh tay đã được máy chủ xác nhận (kèm cmd_id) **trong phiên này** (ghi rõ "Ghi trong phiên này"; tải lại trang thì mất, vì backend chưa có API lịch sử cảnh báo/lệnh). Không hiện trạng thái relay.
-- **Bố cục**: màn rộng: 3 thẻ số đo và biểu đồ bên trái, bảng sự kiện bên phải (đứng yên khi cuộn); admin: cấu hình quy tắc và điều khiển ở dưới. Điện thoại: biển cảnh báo lên đầu, rồi các thẻ, biểu đồ, bảng sự kiện. Tiêu đề biểu đồ ghi mốc đầu → cuối đang hiển thị. Đã bỏ vòng gauge và sparkline.
+- **Bảng giờ tàu (đã thay ở bước 30)**: bản bước 21 dùng biển tên xanh men, vạch vàng, chữ Barlow Condensed. Hiện không còn trong code. Vẫn giữ: mặc định **giao diện sáng** (đọc rõ trên màn chiếu), có giao diện tối.
+- **Bảng sự kiện** (thay panel "Lịch sử kết nối thiết bị"; từ bước 30 là bảng sáng gọn với pill trạng thái): cột Giờ · Sự kiện · Trạng thái. Gồm sự kiện online/offline do máy chủ ghi (có thời lượng mất kết nối chính xác), cộng cảnh báo vừa bắt đầu và lệnh tay đã được máy chủ xác nhận (kèm cmd_id) **trong phiên này** (ghi rõ "Ghi trong phiên này"; tải lại trang thì mất, vì backend chưa có API lịch sử cảnh báo/lệnh). Không hiện trạng thái relay.
+- **Bố cục** (bước 21, đã đổi ở bước 30: bảng sự kiện không còn sticky, có dải trạng thái riêng): 3 thẻ số đo và biểu đồ bên trái, bảng sự kiện bên phải; admin: cấu hình quy tắc và điều khiển ở dưới. Tiêu đề biểu đồ ghi mốc đầu → cuối đang hiển thị. Đã bỏ vòng gauge và sparkline.
 - **Khác báo cáo**: báo cáo ghi biểu đồ nằm cuối trang (sau thẻ admin); bản này đặt biểu đồ ngay dưới 3 thẻ số đo theo bản phác đã chọn. Nếu cần giống báo cáo tuyệt đối thì chuyển `HistoryPanel` xuống dưới `adminPanels` trong `DashboardPage.jsx`.
 - Không có số liệu điện năng/nguồn trong telemetry hiện tại nên **không** làm thẻ điện năng (không đổi backend, không bịa số).
 - Ảnh chụp trong `docs/screenshots/react21-station-*.png` (desktop admin, desktop tối, điện thoại 390px có rò nước, đăng nhập) dùng **số liệu giả lập để chụp** (API và MQTT giả trong Playwright), không phải số đo thật của tủ rack.
@@ -67,7 +70,28 @@ Kế hoạch: `docs/superpowers/plans/2026-12-01-giaoviec-tuan.md`. Đã làm xo
 - **28**: tiêu đề trang, dòng "Cập nhật lúc ...", spinner tải lịch sử, footer có link mã nguồn.
 - **29**: gộp nhánh e2e #32 vào đỉnh chuỗi (xung đột chỉ ở `HANDOFF.md`, đã giữ cả hai bên). Cập nhật e2e: mock `GET /api/metrics/latency` (trước đó trả 418), bảng sự kiện thay panel cũ. Thêm e2e: đăng ký nhập lại sai mật khẩu không gửi request, 429 `Retry-After: 120` hiện "2 phút", thẻ độ trễ rỗng, `/sw.js`, `/config.js` và `/manifest.webmanifest` trả 200, 375px có footer và form đăng ký không cuộn ngang. Không phải nới `consoleGuard`: không thấy log đăng ký SW hay cảnh báo autoplay AudioContext trong lần chạy.
 
+## Bước 30: giao diện kiểu Grafana/Vercel
+
+- **Vì sao**: phản hồi của Tuấn khi xem bản chạy: bảng sự kiện (sticky) đè lên thẻ độ trễ lệnh, màu chưa đẹp, header chật (tiêu đề, trạng thái thiết bị, MQTT, chế độ, lần cuối đều dồn vào một thanh). Tuấn chọn hướng canon "Grafana, Vercel / Linear" ngày 2026-12-01 (thay "Bảng giờ tàu").
+- **Làm gì**:
+  - Chữ **Inter** (tự host qua `@fontsource/inter`, 400/500/600/700, có tiếng Việt) thay Barlow. Bảng màu Grafana/Vercel: nền `#fafafa`, panel trắng viền `#e5e5e5` bo 8px, màu nhấn xanh `#2563eb`; giao diện tối theo Grafana (`#111217` / `#181b1f`). Token `--app-*` trong `frontend-react/src/styles/style.css` ghi đè biến Bootstrap.
+  - Header gọn 56px (logo, tiêu đề, thông báo, đổi giao diện, đăng xuất). Trạng thái chuyển sang **dải trạng thái** `StatusStrip` (4 ô: Thiết bị, MQTT, Chế độ, Lần cuối nhận; 2x2 trên điện thoại). Giữ nguyên id `deviceBadge`, `mqttStatus`, `modeBadge`, `lastSeen`.
+  - Ô số đo theo mức: viền đủ bốn cạnh và nền nhạt cùng màu, không vạch một bên. Bảng sự kiện thành bảng sáng với pill trạng thái, không còn sticky nên không đè thẻ độ trễ.
+  - Biểu đồ: màu chuỗi kiểu Grafana (nhiệt độ cam `#ff9830`, độ ẩm xanh `#5794f2`), đường ngưỡng theo giao diện.
+  - **Sửa gốc lỗi trục thời gian Realtime**: ở Realtime với 1-vài điểm, Chart.js đệm ±5% giá trị (hàng chục tỉ ms), mọi mốc trục làm tròn về `00:00:00`. Nay `afterDataLimits` ép cửa sổ tối thiểu 60 s kết thúc ở điểm mới nhất (xét khoảng dữ liệu thật, không xét `scale.min/max`), `bounds: 'data'`, mốc tròn theo giờ Việt Nam. Không ép khi người dùng đang zoom.
+  - E2E mới: `chart-axis.spec.js` (nhãn trục realtime khác nhau, đúng giờ) và `status-strip.spec.js` (dải trạng thái, màn 375px). Cập nhật `dashboard.spec.js`.
+- **Tài liệu**: `DESIGN.md` và `.impeccable/design.json` viết lại theo hệ thống đã build; hợp đồng bề mặt ở `.impeccable/surfaces/frontend-react-src-pages-dashboardpage-jsx.md`.
+- Không đổi backend, không đổi API, không thêm số liệu. Không có thẻ điện năng, không hiện trạng thái relay.
+- Ảnh chụp cũ `docs/screenshots/react21-station-*.png` là của giao diện "Bảng giờ tàu", **không còn đúng**; chưa chụp lại.
+
 ## Kết quả test
+
+Bước 30 (nhánh `feat/react-30-ui-refresh`, Node v24.19.0, Windows):
+
+- `npm run test:react`: 355/355 pass, 0 fail.
+- `npm --prefix frontend-react run build` rồi `git diff --exit-code frontend-react/dist`: không có diff (exit 0).
+- `npm --prefix frontend-react run test:e2e`: 18/18 pass trên Chromium headless (14 cũ + 4 mới).
+- Số liệu `node --test "tests/frontend/*.test.js"` (114) và `npm test` (281) ở dưới là của bước 29; bước 30 không đụng backend hay `Frontend/`.
 
 Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
 
@@ -97,9 +121,9 @@ Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
 
 ## Lỗi và rủi ro đã biết
 
+- **PWA có thể giữ icon cũ**: service worker vẫn đặt tên cache `rack-static-v1` (`frontend-react/public/sw.js`), chưa đổi tên ở bước 30. Ứng dụng đã cài trước đó có thể vẫn hiện icon và tài nguyên cũ cho tới khi gỡ cài đặt hoặc xoá dữ liệu trang. Nếu cần ép cập nhật: đổi sang `rack-static-v2`.
 - **Cần thử trên thiết bị thật** (Tuấn): thông báo trình duyệt, bíp (cần một lần bấm để mở khoá âm thanh) và cài PWA chỉ chạy trên HTTPS hoặc localhost; test tự động chỉ giả lập `Notification`/`AudioContext`/service worker. Chưa thử trên điện thoại.
-- Link "Mã nguồn" ở footer trỏ `https://github.com/TienPMT/iot-rack-server-monitor`; repo có thể đang private cho tới khi PR "chuẩn bị public" được merge nên link sẽ không mở được với người ngoài.
-- Biểu đồ Realtime khi mới có 1 điểm (đã ghi ở bước 21): chưa kiểm lại ở bước 22-29, coi như còn.
+- Link "Mã nguồn" ở footer (có thể là repo private, không mở được với người ngoài) trỏ `https://github.com/TienPMT/iot-rack-server-monitor`; repo có thể đang private cho tới khi PR "chuẩn bị public" được merge nên link sẽ không mở được với người ngoài.
 - Trên Windows có `core.autocrlf=true`: `frontend-react/src/styles/style.css` ra CRLF ở working tree và `iot-theme.test.jsx` (so chuỗi có `
 `) sẽ đỏ 2 test. Nội dung đã commit là LF nên không lỗi trên CI/EC2; ở máy Windows cần `sed -i 's/$//'` file đó hoặc `core.autocrlf=input`.
 
@@ -109,8 +133,8 @@ Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
 - Bước 21: thỉnh thoảng một test có `waitFor` bị chậm khi máy bận (lần chạy đầu sau `npm ci`, gặp cả trước khi sửa), chạy lại thì pass. Chưa đụng tới timeout.
 - Bước 21: thống kê thấp nhất/cao nhất/trung bình tính trên cả khoảng đã tải (1h/24h/7d hoặc 20 điểm realtime), không theo vùng đang zoom. Khi đang zoom ở Realtime, điểm mới nằm ngoài khung bên phải; bấm "Đặt lại zoom" để theo dõi tiếp.
 - Bước 21: đổi giao diện sáng/tối sẽ đặt lại zoom (options biểu đồ được tạo mới).
-- Bước 21: font Bootstrap Icons thêm khoảng 130 kB (woff2) vào `dist/`, font Barlow (woff2 + woff, mọi bộ chữ) thêm các file nhỏ; trình duyệt chỉ tải bộ chữ cần. CSS 325 kB (gzip 48 kB), JS 727 kB (gzip 232 kB).
-- Bước 21: biểu đồ Realtime khi mới có 1 điểm hiện các mốc trục x trùng nhau (00:00:00); từ điểm thứ 2 trở đi bình thường.
+- Bước 21: font Bootstrap Icons thêm khoảng 130 kB (woff2) vào `dist/`; từ bước 30 font là Inter (woff2 + woff, mọi bộ chữ, các file nhỏ); trình duyệt chỉ tải bộ chữ cần. CSS 325 kB (gzip 48 kB), JS 727 kB (gzip 232 kB).
+- Bước 21: biểu đồ Realtime khi mới có 1 điểm hiện các mốc trục x trùng nhau (00:00:00). **Đã sửa ở bước 30** (cửa sổ tối thiểu 60 s, có e2e `chart-axis.spec.js`).
 - Bundle JS 727 kB (gzip 231 kB) sau bước 21 (trước là 717 kB), Vite cảnh báo chunk lớn hơn 500 kB. Chưa tách code. Đây là cảnh báo, không phải lỗi.
 - Build in cảnh báo `<script src="config.js"> can't be bundled without type="module"`. Đây là chủ ý: `config.js` phải nạp lúc chạy, không được bundle.
 - Có 2 test cũ không port sang React: "thiếu thư viện CDN (Chart/MQTT)". Thư viện đã được bundle nên các test này không còn ý nghĩa.
