@@ -64,6 +64,8 @@ export async function mockApi(page, { role = 'admin', overrides = {} } = {}) {
         return json(RULES);
       case 'GET /api/history':
         return json(historyRows(url.searchParams.get('range')));
+      case 'GET /api/metrics/latency':
+        return json({ range: url.searchParams.get('range') || '24h', count: 0, avg: null, p50: null, p95: null, max: null, lost: 0 });
       default:
         unmocked.push(key);
         return json({ message: 'unmocked' }, 418);

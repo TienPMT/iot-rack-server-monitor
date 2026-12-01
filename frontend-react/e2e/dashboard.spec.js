@@ -67,6 +67,56 @@ test.describe('login', () => {
   });
 });
 
+test.describe('login validation', () => {
+  test('register with mismatched confirm shows an error and sends no request', async ({ page }) => {
+    const api = await mockApi(page);
+    await page.goto('/#/login');
+    await page.locator('#showRegister').click();
+    await page.locator('#regUsername').fill('abc');
+    await page.locator('#regPassword').fill('12345678');
+    await page.locator('#regConfirm').fill('87654321');
+    await page.getByRole('button', { name: 'Đăng Ký', exact: true }).click();
+    await expect(page.locator('#regConfirmError')).toHaveText('Mật khẩu nhập lại không khớp');
+    await expect(page.locator('#regConfirm')).toHaveAttribute('aria-invalid', 'true');
+    expect(api.calls.filter((c) => c.key === 'POST /api/register')).toEqual([]);
+  });
+
+  test('429 with Retry-After 120 shows the wait in minutes', async ({ page, consoleGuard }) => {
+    consoleGuard.allow(/Failed to load resource: the server responded with a status of 429/);
+    await mockApi(page, {
+      overrides: {
+        'POST /api/login': (route) =>
+          route.fulfill({
+            status: 429,
+            contentType: 'application/json',
+            headers: { 'Retry-After': '120' },
+            body: JSON.stringify({ message: 'Too many requests' }),
+          }),
+      },
+    });
+    await page.goto('/#/login');
+    await page.locator('#loginUsername').fill('admin');
+    await page.locator('#loginPassword').fill('bad');
+    await page.getByRole('button', { name: 'Đăng Nhập' }).click();
+    await expect(page.locator('#loginError')).toContainText('2 phút');
+    await expect(page.locator('#loginError')).toHaveText('Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 2 phút.');
+    await expect(page.getByRole('button', { name: 'Đăng Nhập' })).toBeEnabled();
+  });
+});
+
+test.describe('static assets', () => {
+  test('sw.js and config.js are served with 200', async ({ page }) => {
+    const sw = await page.request.get('/sw.js');
+    expect(sw.status()).toBe(200);
+    expect(await sw.text()).toContain('rack-static');
+    const cfg = await page.request.get('/config.js');
+    expect(cfg.status()).toBe(200);
+    expect(await cfg.text()).toContain('window.RACK_CONFIG');
+    const manifest = await page.request.get('/manifest.webmanifest');
+    expect(manifest.status()).toBe(200);
+  });
+});
+
 test.describe('dashboard (admin)', () => {
   test.beforeEach(async ({ page }) => {
     await seedSession(page, 'admin');
@@ -94,9 +144,13 @@ test.describe('dashboard (admin)', () => {
     await expect(page.locator('#fan_temp_threshold')).toHaveValue('30');
     await expect(page.locator('#controlCard')).toBeVisible();
 
-    await expect(page.getByText('Lịch sử kết nối thiết bị')).toBeVisible();
-    await expect(page.getByText('Trực tuyến trở lại sau')).toBeVisible();
-    await expect(page.getByText('Mất kết nối', { exact: true })).toBeVisible();
+    const board = page.locator('#eventBoard');
+    await expect(board.getByRole('heading', { name: 'Bảng sự kiện' })).toBeVisible();
+    await expect(board.getByText('Thiết bị trực tuyến lại')).toBeVisible();
+    await expect(board.getByText('Sau 2 phút')).toBeVisible();
+    await expect(board.getByText('Mất kết nối thiết bị')).toBeVisible();
+    await expect(board.getByRole('cell', { name: 'Mất kết nối', exact: true })).toBeVisible();
+    await expect(page.locator('#latencyCard')).toContainText('Chưa có lệnh nào trong 24 giờ');
     expect(api.unmocked).toEqual([]);
     expect(consoleGuard.excluded.length, 'MQTT connection failure was observed').toBeGreaterThan(0);
   });
@@ -197,6 +251,7 @@ test.describe('dashboard (user)', () => {
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
     await expect(page.locator('#userRole')).toHaveText('Người dùng');
     await expect(page.locator('#deviceBadge')).toHaveText('Thiết bị trực tuyến');
+    await expect(page.locator('#latencyCard')).toBeVisible();
     await expect(page.getByText('Biểu đồ Lịch sử')).toBeVisible();
     await expect(page.locator('#rulesCard')).toHaveCount(0);
     await expect(page.locator('#controlCard')).toHaveCount(0);
@@ -211,7 +266,13 @@ test.describe('375px viewport', () => {
     await mockApi(page, { role: 'admin' });
     await page.goto('/#/login');
     await expect(page.getByRole('heading', { name: 'Đăng Nhập Hệ Thống' })).toBeVisible();
+    await expect(page.locator('footer.site-footer')).toBeVisible();
     await noHorizontalScroll(page);
+
+    await page.locator('#showRegister').click();
+    await expect(page.locator('#regConfirm')).toBeVisible();
+    await noHorizontalScroll(page);
+    await page.locator('#showLogin').click();
 
     await page.locator('#loginUsername').fill('admin');
     await page.locator('#loginPassword').fill('pw');
@@ -219,10 +280,18 @@ test.describe('375px viewport', () => {
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
     await expect(page.locator('#deviceBadge')).toHaveText('Thiết bị trực tuyến');
     await expect(page.locator('#rulesCard')).toBeVisible();
+    await expect(page.locator('#latencyCard')).toBeVisible();
     await noHorizontalScroll(page);
 
     await page.getByRole('button', { name: '24 giờ', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Xuất CSV' })).toBeEnabled();
+    await noHorizontalScroll(page);
+
+    // Cuộn tới chân trang: footer nằm trong khung nhìn và không gây cuộn ngang
+    const footer = page.locator('footer.site-footer');
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer).toBeVisible();
+    await expect(footer).toContainText('Bài tập lớn Internet of Things');
     await noHorizontalScroll(page);
   });
 });
