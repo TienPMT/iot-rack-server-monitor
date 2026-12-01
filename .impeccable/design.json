@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Giám sát Tủ Rack Server",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Canvas" },
+      "panel": { "role": "neutral", "displayName": "Panel" },
+      "border": { "role": "neutral", "displayName": "Border" },
+      "accent": { "role": "primary", "displayName": "Accent Blue" },
+      "ok": { "role": "secondary", "displayName": "OK Green" },
+      "warn": { "role": "secondary", "displayName": "Warn Amber" },
+      "crit": { "role": "secondary", "displayName": "Critical Red" },
+      "series-temperature": { "role": "secondary", "displayName": "Series Temperature" },
+      "series-humidity": { "role": "secondary", "displayName": "Series Humidity" }
+    },
+    "shadows": [
+      { "name": "panel", "value": "0 1px 2px rgba(0,0,0,0.04)", "purpose": "Panels and status tiles on the canvas (light theme only; dark uses borders)." },
+      { "name": "segmented-active", "value": "0 0 0 1px #e5e5e5, 0 1px 2px rgba(0,0,0,0.06)", "purpose": "Selected item of the range control." }
+    ],
+    "motion": [
+      { "name": "leak-blink", "value": "1s steps(1,end) infinite", "purpose": "Water-leak critical reading only; off under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "576px" },
+      { "name": "md", "value": "768px" },
+      { "name": "xl", "value": "1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "App header",
+      "kind": "navigation",
+      "refersTo": "app-header",
+      "description": "56px sticky bar on the panel colour with a 1px bottom border: accent mark and title left, ghost buttons right.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-mark\">R</span><h1 class=\"ds-title\">Giám sát Tủ Rack Server - Node 01</h1><button class=\"ds-ghost\">Đăng xuất</button></header>",
+      "css": ".ds-header{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px;background:#fff;border-bottom:1px solid #e5e5e5;font-family:Inter,system-ui,sans-serif;color:#171717}.ds-mark{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#2563eb;color:#fff;font-size:14px}.ds-title{flex:1;margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}.ds-ghost{border:0;background:transparent;color:#525252;font:500 13px Inter,sans-serif;padding:5px 10px;border-radius:6px}"
+    },
+    {
+      "name": "Status strip tile",
+      "kind": "card",
+      "refersTo": "status-tile",
+      "description": "Small tile: icon square, status dot with value, muted caption.",
+      "html": "<div class=\"ds-tile\"><span class=\"ds-icon\">&#9632;</span><div><div class=\"ds-val\"><span class=\"ds-dot\"></span>Trực tuyến</div><div class=\"ds-sub\">ESP32 · rack01/telemetry</div></div></div>",
+      "css": ".ds-tile{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid #e5e5e5;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.04);font-family:Inter,sans-serif;color:#171717}.ds-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#f0f0f0;border:1px solid #e5e5e5;color:#525252;font-size:12px}.ds-val{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.ds-dot{width:8px;height:8px;border-radius:50%;background:#15803d}.ds-sub{margin-top:1px;font-size:12px;color:#525252}"
+    },
+    {
+      "name": "Stat panel (warn)",
+      "kind": "card",
+      "refersTo": "stat-panel-warn",
+      "description": "Metric panel above the fan threshold: full 1px amber border and amber tint, no side stripe.",
+      "html": "<div class=\"ds-stat\"><div class=\"ds-phead\">Nhiệt độ</div><div class=\"ds-body\"><p class=\"ds-num\">31.2 °C</p><small>Quạt &gt; 30 °C · Nguy hiểm &gt; 40 °C</small></div></div>",
+      "css": ".ds-stat{background:#fef3c7;border:1px solid #b45309;border-radius:8px;font-family:Inter,sans-serif;color:#171717;overflow:hidden}.ds-phead{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-bottom:1px solid rgba(180,83,9,.3);font-size:14px;font-weight:600}.ds-body{padding:16px}.ds-num{margin:0 0 6px;font-size:2.5rem;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:#b45309;font-variant-numeric:tabular-nums}.ds-body small{font-size:13px;color:#525252}"
+    },
+    {
+      "name": "Event table row with pill",
+      "kind": "custom",
+      "refersTo": "event-pill",
+      "description": "Compact table row: time and date, event, right-aligned status pill.",
+      "html": "<table class=\"ds-ev\"><tr><td class=\"t\">20:04<small>01/12</small></td><td>Thiết bị trực tuyến lại</td><td class=\"s\"><span class=\"ds-pill\">Sau 1 phút 35 giây</span></td></tr></table>",
+      "css": ".ds-ev{width:100%;border-collapse:collapse;font:13px Inter,sans-serif;color:#171717;background:#fff}.ds-ev td{padding:10px 8px;vertical-align:top;border-bottom:1px solid #e5e5e5}.ds-ev .t{padding-left:16px;color:#525252;font-weight:500;white-space:nowrap}.ds-ev small{display:block;font-size:11px;font-weight:400}.ds-ev .s{padding-right:16px;text-align:right;white-space:nowrap}.ds-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:500;line-height:1.4;background:#dcfce7;color:#15803d}"
+    },
+    {
+      "name": "Alert banner",
+      "kind": "custom",
+      "refersTo": "alert-banner",
+      "description": "Critical alert: full 1px red border, red tint, leading icon, title and reason list.",
+      "html": "<div class=\"ds-alert\"><span class=\"ds-ai\">!</span><div><div class=\"ds-at\">Cảnh báo nguy hiểm</div><ul><li>Phát hiện rò nước</li></ul></div></div>",
+      "css": ".ds-alert{display:flex;gap:8px;padding:12px 16px;background:#fee2e2;border:1px solid #dc2626;border-radius:8px;font:14px Inter,sans-serif;color:#171717}.ds-ai{font-weight:700;color:#b91c1c}.ds-at{font-weight:600;line-height:1.4;color:#b91c1c}.ds-alert ul{margin:2px 0 0;padding-left:16px}"
+    },
+    {
+      "name": "Segmented range control",
+      "kind": "tabs",
+      "refersTo": "segmented-range",
+      "description": "Range switch (Realtime, 1h, 24h, 7d): track background, selected item lifted onto the panel colour.",
+      "html": "<div class=\"ds-seg\"><button>Realtime</button><button class=\"on\">1h</button><button>24h</button><button>7d</button></div>",
+      "css": ".ds-seg{display:inline-flex;gap:2px;padding:2px;background:#f0f0f0;border:1px solid #e5e5e5;border-radius:8px}.ds-seg button{border:0;background:transparent;border-radius:6px;padding:4px 12px;font:500 13px Inter,sans-serif;color:#525252}.ds-seg .on{background:#fff;color:#171717;box-shadow:0 0 0 1px #e5e5e5,0 1px 2px rgba(0,0,0,.06)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The category standard, played straight",
+    "overview": "A monitoring dashboard at the craft level of Grafana panels and Vercel/Linear admin screens: light canvas, white 1px-bordered panels, one blue accent, Inter. Dark theme follows Grafana. Chosen by the user on 2026-12-01.",
+    "keyCharacteristics": ["Canvas #fafafa, panels #fff, 1px border #e5e5e5, radius 8px", "Inter with tabular numerals, one accent blue", "Status colours only where they carry meaning", "Chart series temperature #ff9830, humidity #5794f2"],
+    "rules": [
+      { "name": "State colours carry meaning only", "body": "Green/amber/red appear only on status dots, readings past a threshold, level borders with tint, the alert banner and event pills, driven by server rules.", "section": "colors" },
+      { "name": "Full borders only", "body": "Level states use a 1px border on all four sides plus a tint; never a one-sided stripe.", "section": "shapes" }
+    ],
+    "dos": ["Pair every state with its evidence", "Use the --app-* tokens in both themes", "Keep every element id the tests use"],
+    "donts": ["No side stripes, glow or gradients", "No eyebrows above headings", "No gauge rings or sparklines", "No guessed relay state or invented numbers"]
+  }
+}

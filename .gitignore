@@ -22,3 +22,12 @@ __pycache__/
 
 # Cấu hình MQTT cục bộ của Frontend (chứa mật khẩu broker)
 Frontend/config.js
+
+# Frontend React: không commit config thật; giữ lock của frontend-react
+frontend-react/node_modules/
+frontend-react/public/config.js
+frontend-react/dist/config.js
+# Kết quả chạy E2E Playwright
+frontend-react/test-results/
+frontend-react/playwright-report/
+!frontend-react/package-lock.json
