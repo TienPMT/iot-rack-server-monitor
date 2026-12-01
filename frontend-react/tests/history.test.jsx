@@ -148,13 +148,15 @@ describe('history ranges', () => {
       'GET /api/history?range=1h': { status: 200, body: [rows()[0]] },
       'GET /api/history?range=24h': { status: 200, body: [rows()[0]] },
     });
+    // Trục x là thời gian (ms); nhãn giờ VN do ticks.callback định dạng.
+    const tick = (v) => chartState.props.options.scales.x.ticks.callback(v);
     await click('1h');
     await waitFor(() => expect(labels()).toHaveLength(1));
-    expect(labels()[0]).toContain('07:00');
+    expect(tick(labels()[0])).toContain('07:00');
     await click('24h');
     await waitFor(() => expect(labels()).toHaveLength(1));
-    expect(labels()[0]).toContain('07:00');
-    expect(labels()[0]).toContain('17');
+    expect(tick(labels()[0])).toContain('07:00');
+    expect(tick(labels()[0])).toContain('17');
   });
 
   it('history mode ignores live points for the chart but updates the cards', async () => {
@@ -314,8 +316,8 @@ describe('chart options and zoom', () => {
     const zoom = chartState.props.options.plugins.zoom;
     expect(zoom.zoom.wheel.enabled).toBe(true);
     expect(zoom.zoom.mode).toBe('x');
-    expect(zoom.pan).toEqual({ enabled: true, mode: 'x' });
-    expect(zoom.limits.x.minRange).toBe(3);
+    expect(zoom.pan).toMatchObject({ enabled: true, mode: 'x' });
+    expect(zoom.limits.x.minRange).toBe(10000);
   });
 
   it('switching range resets zoom', async () => {

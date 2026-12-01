@@ -18,8 +18,13 @@ import { historyToCsv, csvFileName } from '../lib/csv.js';
 // liveReading: object mới cho mỗi lần đo, có `seq` tăng dần do Dashboard gán.
 export default function HistoryPanel({ liveReading }) {
   const { theme } = useTheme();
-  const chartOptions = useMemo(() => buildChartOptions(theme), [theme]);
   const [range, setRange] = useState('realtime');
+  const [zoomed, setZoomed] = useState(false);
+  // Giữ nguyên object options giữa các lần render (react-chartjs-2 gán lại options khi đổi tham chiếu, làm mất zoom).
+  const chartOptions = useMemo(
+    () => buildChartOptions(theme, { range, onZoomChange: setZoomed }),
+    [theme, range]
+  );
   const [series, setSeries] = useState(EMPTY_SERIES);
   const [msg, setMsg] = useState('');
   const requestIdRef = useRef(0);
@@ -35,7 +40,15 @@ export default function HistoryPanel({ liveReading }) {
     };
   }, []);
 
-  const resetZoom = () => chartRef.current?.resetZoom?.();
+  const resetZoom = () => {
+    chartRef.current?.resetZoom?.();
+    setZoomed(false);
+  };
+
+  // Đổi theme tạo options mới nên biểu đồ về khung đầy đủ.
+  useEffect(() => {
+    setZoomed(false);
+  }, [theme]);
 
   const canExport = range !== 'realtime' && series.rows.length > 0;
 
@@ -113,6 +126,15 @@ export default function HistoryPanel({ liveReading }) {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            id="resetZoomBtn"
+            className="btn btn-outline-secondary btn-sm"
+            disabled={!zoomed}
+            onClick={resetZoom}
+          >
+            Đặt lại zoom
+          </button>
           <button type="button" className="btn btn-outline-primary btn-sm" disabled={!canExport} onClick={exportCsv}>
             Xuất CSV
           </button>
