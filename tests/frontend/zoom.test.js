@@ -78,3 +78,95 @@ test('works when zoom plugin missing (no resetZoom method)', async () => {
     page.close();
   }
 });
+
+// Stub of the zoom plugin API on the category x axis: the plugin keeps the
+// zoom window as label indexes in options.scales.x.min/max.
+function withZoomApi(window) {
+  const Base = window.Chart;
+  window.Chart = class extends Base {
+    constructor(ctx, cfg) {
+      super(ctx, cfg);
+      this.options = cfg.options;
+      this.options.scales.x = this.options.scales.x || {};
+      this.zoomCalls = [];
+      this.resetCount = 0;
+    }
+    zoomScale(id, range) {
+      this.zoomCalls.push({ id, min: range.min, max: range.max });
+      this.options.scales[id].min = range.min;
+      this.options.scales[id].max = range.max;
+    }
+    resetZoom() {
+      this.resetCount += 1;
+      delete this.options.scales.x.min;
+      delete this.options.scales.x.max;
+    }
+  };
+}
+
+function push(dash, n) {
+  for (let i = 0; i < n; i++) {
+    dash.applyTelemetry({ temperature: 25, humidity: 50, water_leak: false });
+  }
+}
+
+test('realtime: zoomed window keeps the same points when old points shift out', () => {
+  const page = loadPage({ storage, beforeScripts: withZoomApi });
+  try {
+    const dash = page.window.RackDashboard;
+    push(dash, 20); // buffer full (MAX_POINTS)
+    const x = dash.chart.options.scales.x;
+    x.min = 5; // user zoomed into the middle
+    x.max = 14;
+    push(dash, 1); // one point shifted out on the left
+    assert.strictEqual(dash.chart.data.labels.length, 20);
+    assert.deepStrictEqual([x.min, x.max], [4, 13]);
+  } finally {
+    page.close();
+  }
+});
+
+test('realtime: zoomed window on the newest point follows new points', () => {
+  const page = loadPage({ storage, beforeScripts: withZoomApi });
+  try {
+    const dash = page.window.RackDashboard;
+    push(dash, 10);
+    const x = dash.chart.options.scales.x;
+    x.min = 5;
+    x.max = 9; // newest point visible
+    push(dash, 1);
+    assert.deepStrictEqual([x.min, x.max], [6, 10]);
+  } finally {
+    page.close();
+  }
+});
+
+test('realtime: a no-op zoom on few points does not freeze the x axis', () => {
+  const page = loadPage({ storage, beforeScripts: withZoomApi });
+  try {
+    const dash = page.window.RackDashboard;
+    push(dash, 2);
+    const x = dash.chart.options.scales.x;
+    x.min = 0; // wheel with 2 points: plugin pins the full range
+    x.max = 1;
+    push(dash, 3);
+    assert.strictEqual(x.min, undefined);
+    assert.strictEqual(x.max, undefined);
+    assert.ok(dash.chart.resetCount >= 1);
+  } finally {
+    page.close();
+  }
+});
+
+test('visible reset-zoom button resets the chart zoom', () => {
+  const page = loadPage({ storage, beforeScripts: withResetSpy });
+  try {
+    const btn = page.document.getElementById('resetZoomBtn');
+    assert.ok(btn, 'reset zoom button missing');
+    assert.match(btn.textContent, /Đặt lại zoom/);
+    btn.click();
+    assert.strictEqual(page.window.RackDashboard.chart.resetCount, 1);
+  } finally {
+    page.close();
+  }
+});
