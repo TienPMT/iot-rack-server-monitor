@@ -1,6 +1,6 @@
 # HANDOFF: Chuyển frontend sang React (Tuấn)
 
-Cập nhật: 2026-12-01 (bước 21). Kế hoạch đầy đủ: `docs/superpowers/plans/2026-11-26-frontend-react.md` (18 bước, mỗi bước 1 commit + 1 PR).
+Cập nhật: 2026-12-01 (bước 29). Kế hoạch đầy đủ: `docs/superpowers/plans/2026-11-26-frontend-react.md` (18 bước, mỗi bước 1 commit + 1 PR).
 
 ## Cách làm PR
 
@@ -30,7 +30,17 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 18 | `docs/react-18-handoff` | #29 | Cập nhật spec frontend, file này |
 | 19 | `fix/react-19-audit` | #30 | Vá phụ thuộc theo `npm audit`, bật future flag React Router, build lại `dist/` |
 | 20 | `test/react-20-e2e` | #32 | Kiểm tra E2E headless (Playwright 1.65.1) trên bản `dist/`, thay cho kiểm tra tay (làm riêng, không thuộc bước 21) |
-| 21 | `feat/react-21-iot-ui` | (PR mới, base `fix/react-19-audit`) | Sửa zoom biểu đồ; giao diện "Bảng giờ tàu" (làm lại bằng skill impeccable), bảng sự kiện, cảnh báo, thống kê, toàn màn hình |
+| 21 | `feat/react-21-iot-ui` | #33 (base `fix/react-19-audit`) | Sửa zoom biểu đồ; giao diện "Bảng giờ tàu" (làm lại bằng skill impeccable), bảng sự kiện, cảnh báo, thống kê, toàn màn hình |
+| 22 | `fix/react-22-auth-validation` | #35 (base `docs/react-23-licenses`) | Validate đăng nhập/đăng ký: khoá nút khi đang gửi, lỗi dưới từng ô, ô nhập lại mật khẩu, 429 hiện số phút theo `Retry-After` |
+| 23 | `docs/react-23-licenses` | #34 (base `fix/react-19-audit`) | Bảng giấy phép thư viện trong `frontend-react/README.md` (+ `readme.test.js`) |
+| 24 | `feat/react-24-latency-card` | #36 (base `feat/react-21-iot-ui`) | Gộp #34 và #35 vào bản thiết kế #33; thẻ "Độ trễ lệnh (24 giờ)" (p50/p95/lớn nhất/mất/số lệnh) |
+| 25 | `feat/react-25-alerts` | #37 | Banner đỏ cho offline/mất dữ liệu/lỗi cảm biến, thông báo trình duyệt và bíp khi chuyển sang nguy hiểm |
+| 26 | `feat/react-26-pwa` | #38 | PWA: manifest, icon, service worker chỉ cache `/assets` và `/icons` |
+| 27 | `feat/react-27-chart-gaps` | #39 | Đường ngưỡng quạt/nguy hiểm trên biểu đồ, không nối qua chỗ mất dữ liệu (`spanGaps`) |
+| 28 | `feat/react-28-polish` | #40 | Tiêu đề trang, giờ cập nhật số đo, spinner tải lịch sử, footer |
+| 29 | `test/react-29-e2e-sync` | #41 (base `feat/react-28-polish`) | Gộp e2e #32 vào đỉnh chuỗi, cập nhật e2e theo giao diện mới |
+
+**Chỉ cần merge nhánh `test/react-29-e2e-sync` (PR #41) vào master một lần**: nhánh này chứa toàn bộ #12-#30, #32-#40. Không merge từng PR lẻ.
 
 ## Bước 21: zoom và giao diện IoT
 
@@ -44,7 +54,28 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 - Không có số liệu điện năng/nguồn trong telemetry hiện tại nên **không** làm thẻ điện năng (không đổi backend, không bịa số).
 - Ảnh chụp trong `docs/screenshots/react21-station-*.png` (desktop admin, desktop tối, điện thoại 390px có rò nước, đăng nhập) dùng **số liệu giả lập để chụp** (API và MQTT giả trong Playwright), không phải số đo thật của tủ rack.
 
+## Bước 22-29: giao việc trước buổi bảo vệ 3/12
+
+Kế hoạch: `docs/superpowers/plans/2026-12-01-giaoviec-tuan.md`. Đã làm xong và đã push cả 8 bước (xem bảng trên).
+
+- **22**: kiểm tra form đăng nhập/đăng ký khớp backend (`Backend/utils/credentialValidator.js`), nút "Đang xử lý..." chặn bấm đúp, nhập lại mật khẩu (không gửi lên server), thông báo 429 theo `Retry-After`.
+- **23**: bảng giấy phép thư viện.
+- **24**: thẻ "Độ trễ lệnh" gọi `GET /api/metrics/latency?range=24h` mỗi 60 s, mọi role.
+- **25**: cảnh báo đỏ cho offline, mất dữ liệu, lỗi cảm biến; thông báo trình duyệt và bíp khi chuyển sang nguy hiểm (chỉ khi tab đang mở, **không phải push từ server**); nút "Bật thông báo" ở header.
+- **26**: PWA cài như ứng dụng. Service worker không cache `/api`, `config.js`, `index.html`, điều hướng.
+- **27**: biểu đồ có đường ngưỡng và ngắt nét ở chỗ mất dữ liệu.
+- **28**: tiêu đề trang, dòng "Cập nhật lúc ...", spinner tải lịch sử, footer có link mã nguồn.
+- **29**: gộp nhánh e2e #32 vào đỉnh chuỗi (xung đột chỉ ở `HANDOFF.md`, đã giữ cả hai bên). Cập nhật e2e: mock `GET /api/metrics/latency` (trước đó trả 418), bảng sự kiện thay panel cũ. Thêm e2e: đăng ký nhập lại sai mật khẩu không gửi request, 429 `Retry-After: 120` hiện "2 phút", thẻ độ trễ rỗng, `/sw.js`, `/config.js` và `/manifest.webmanifest` trả 200, 375px có footer và form đăng ký không cuộn ngang. Không phải nới `consoleGuard`: không thấy log đăng ký SW hay cảnh báo autoplay AudioContext trong lần chạy.
+
 ## Kết quả test
+
+Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
+
+- `npm run test:react`: 328/328 pass (29 file), 0 fail.
+- `node --test "tests/frontend/*.test.js"`: 114/114 pass, 0 fail.
+- `npm test` (backend + frontend cũ): 281/281 pass, 0 fail (167 backend + 114 frontend cũ).
+- `npm --prefix frontend-react run build` rồi `git diff --exit-code frontend-react/dist`: không có diff (exit 0).
+- `npm --prefix frontend-react run test:e2e`: 14/14 pass trên Chromium headless (11 cũ + 3 mới).
 
 - `npm run test:react`: 219/219 pass (21 file), sau khi làm lại giao diện bước 21 (thêm `board.test.js`; sửa có chủ ý `events.test.jsx`, `iot-ui.test.jsx`, `iot-theme.test.jsx`, `theme.test.jsx` (mặc định sáng), `insights.test.js` (bỏ gauge/sparkline)).
 - `npm run test:react`: 214/214 pass (20 file), bản đầu bước 21 (173 cũ + 41 mới: `zoom.test.jsx`, `iot-theme.test.jsx`, `insights.test.js`, `iot-ui.test.jsx`). Test cũ sửa có chủ ý ở bước 21: `history.test.jsx` (nhãn trục x là thời gian ms, định dạng qua `ticks.callback`; `minRange` 10000), `theme.test.jsx` (mặc định tối).
@@ -65,6 +96,12 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 - Sau khi demo ổn có thể gỡ `Frontend/` (chưa làm, không cần trước 3/12).
 
 ## Lỗi và rủi ro đã biết
+
+- **Cần thử trên thiết bị thật** (Tuấn): thông báo trình duyệt, bíp (cần một lần bấm để mở khoá âm thanh) và cài PWA chỉ chạy trên HTTPS hoặc localhost; test tự động chỉ giả lập `Notification`/`AudioContext`/service worker. Chưa thử trên điện thoại.
+- Link "Mã nguồn" ở footer trỏ `https://github.com/TienPMT/iot-rack-server-monitor`; repo có thể đang private cho tới khi PR "chuẩn bị public" được merge nên link sẽ không mở được với người ngoài.
+- Biểu đồ Realtime khi mới có 1 điểm (đã ghi ở bước 21): chưa kiểm lại ở bước 22-29, coi như còn.
+- Trên Windows có `core.autocrlf=true`: `frontend-react/src/styles/style.css` ra CRLF ở working tree và `iot-theme.test.jsx` (so chuỗi có `
+`) sẽ đỏ 2 test. Nội dung đã commit là LF nên không lỗi trên CI/EC2; ở máy Windows cần `sed -i 's/$//'` file đó hoặc `core.autocrlf=input`.
 
 - `npm audit` (đã xem và vá ở PR bước 19): đã nâng `react-router-dom` lên 6.30.6, `vite` lên 5.4.21, `vitest` lên 2.1.9. Vẫn còn 8 mục, vì muốn hết phải lên bản major (react-router 7, vite 8, vitest 5), rủi ro cao trước 3/12:
   - **Code chạy trên web** (`npm audit --omit=dev`): còn 2 mục moderate của react-router, gồm open redirect qua `<Link>`/`useNavigate` khi đường dẫn do người dùng nhập, và lỗi lúc hydrate SSR. App chỉ điều hướng tới đường dẫn cố định (`/`, `/login`) và không dùng SSR, nên không dính.
