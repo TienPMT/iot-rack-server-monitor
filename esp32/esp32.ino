@@ -19,15 +19,19 @@
 
 DHT dht(PIN_DHT, DHTTYPE);
 
+// Bi mat (Wi-Fi, EMQX Cloud) nam trong secrets.h, khong commit len Git.
+// Chep secrets.example.h thanh secrets.h roi dien gia tri that.
+#include "secrets.h"
+
 // Cau hinh Wi-Fi (2.4GHz)
-const char* ssid = "S21 của Phan Minh Tiến";
-const char* password = "12345678";
+const char* ssid = WIFI_SSID;
+const char* password = WIFI_PASSWORD;
 
 // Cau hinh EMQX Cloud
-const char* mqtt_server = "h7ed17af.ala.asia-southeast1.emqxsl.com";
+const char* mqtt_server = MQTT_SERVER;
 const int mqtt_port = 8883;
-const char* mqtt_user = "tien";
-const char* mqtt_pass = "123456789";
+const char* mqtt_user = MQTT_USER;
+const char* mqtt_pass = MQTT_PASS;
 
 // Cac Topic MQTT
 const char* topic_telemetry = "rack01/telemetry";
