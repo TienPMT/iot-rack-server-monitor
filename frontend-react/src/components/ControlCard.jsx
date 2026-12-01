@@ -38,8 +38,10 @@ export default function ControlCard({ onConflict }) {
   }
 
   return (
-    <div id="controlCard" className="card shadow-sm p-3 mb-4">
-      <h5 className="mb-3">Điều khiển thiết bị</h5>
+    <div id="controlCard" className="card shadow-sm p-3 mb-3">
+      <h5 className="section-title mb-3">
+        <i className="bi bi-toggles card-title-icon" aria-hidden="true" /> Điều khiển thiết bị
+      </h5>
       <form id="controlForm" noValidate onSubmit={onSubmit}>
         <div className="row g-3 mb-3">
           <div className="col-md-4">

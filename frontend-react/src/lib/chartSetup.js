@@ -48,6 +48,28 @@ export function timeFormatter(range) {
   return range === 'realtime' || range === '1h' ? formatVnTime : formatVnDateTime;
 }
 
+const SEC = 1000;
+const MIN = 60 * SEC;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+const VN_OFFSET = 7 * HOUR;
+const TICK_STEPS = [
+  SEC, 2 * SEC, 5 * SEC, 10 * SEC, 15 * SEC, 30 * SEC,
+  MIN, 2 * MIN, 5 * MIN, 10 * MIN, 15 * MIN, 30 * MIN,
+  HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY,
+];
+
+// Mốc trục thời gian tròn (giây/phút/giờ/ngày) theo giờ Việt Nam, tối đa maxTicks mốc trong [min, max].
+export function niceTimeTicks(min, max, maxTicks = 7) {
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) return [];
+  const span = max - min;
+  const step = TICK_STEPS.find((s) => span / s <= maxTicks - 1) || Math.ceil(span / (maxTicks - 1) / DAY) * DAY;
+  const first = Math.ceil((min + VN_OFFSET) / step) * step - VN_OFFSET;
+  const ticks = [];
+  for (let t = first; t <= max && ticks.length < maxTicks; t += step) ticks.push(t);
+  return ticks;
+}
+
 // Nguyên nhân lỗi zoom cũ: trục x là category, plugin zoom lưu cửa sổ phóng to theo CHỈ SỐ điểm.
 // Ở chế độ realtime mỗi lần đo mới dịch bộ đệm 20 điểm đi một ô, nên vùng vừa phóng to trôi mất sau vài giây.
 // Nay trục x là linear theo thời gian (ms): cửa sổ zoom gắn với thời điểm, không trôi.
@@ -68,6 +90,10 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
       x: {
         type: 'linear',
         ...tickGrid,
+        afterBuildTicks: (scale) => {
+          const ticks = niceTimeTicks(scale.min, scale.max, 7);
+          if (ticks.length) scale.ticks = ticks.map((value) => ({ value }));
+        },
         ticks: {
           ...(tickGrid.ticks || {}),
           maxRotation: 0,

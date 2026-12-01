@@ -86,8 +86,10 @@ export default function RulesCard({ rules, loaded, loadFailed, onSaved }) {
   }
 
   return (
-    <div id="rulesCard" className="card shadow-sm p-3 mb-4">
-      <h5 className="mb-3">Cấu hình quy tắc</h5>
+    <div id="rulesCard" className="card shadow-sm p-3 mb-3">
+      <h5 className="section-title mb-3">
+        <i className="bi bi-sliders card-title-icon" aria-hidden="true" /> Cấu hình quy tắc
+      </h5>
       <form id="rulesForm" noValidate onSubmit={onSubmit}>
         <div className="row g-3 mb-3">
           {THRESHOLD_INPUTS.map((f) => (

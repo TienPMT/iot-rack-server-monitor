@@ -185,3 +185,128 @@ body {
     border-radius: 0.75rem;
     box-shadow: var(--rack-shadow);
 }
+
+/* ===== Thanh trạng thái trên cùng ===== */
+.rack-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: rgba(var(--bs-body-bg-rgb), 0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rack-border);
+}
+.brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.6rem;
+    font-size: 1.25rem;
+    color: var(--rack-accent);
+    background: rgba(var(--rack-accent-rgb), 0.12);
+    border: 1px solid rgba(var(--rack-accent-rgb), 0.35);
+}
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--rack-border);
+    background: var(--rack-surface);
+    color: var(--bs-body-color);
+}
+.status-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--rack-muted);
+    flex: 0 0 auto;
+}
+.status-dot.dot-ok { background: var(--rack-ok); box-shadow: 0 0 0 3px rgba(var(--rack-ok-rgb), 0.25); }
+.status-dot.dot-warn { background: var(--rack-warn); box-shadow: 0 0 0 3px rgba(var(--rack-warn-rgb), 0.25); }
+.status-dot.dot-crit { background: var(--rack-crit); box-shadow: 0 0 0 3px rgba(var(--rack-crit-rgb), 0.25); }
+
+/* ===== Thẻ số liệu ===== */
+.metric-card {
+    border-top: 3px solid var(--rack-border);
+}
+.metric-card.level-normal { border-top-color: var(--rack-ok); }
+.metric-card.level-warn { border-top-color: var(--rack-warn); }
+.metric-card.level-critical { border-top-color: var(--rack-crit); }
+.metric-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--rack-muted);
+    margin-bottom: 0.35rem;
+}
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    line-height: 1.15;
+}
+.min-w-0 { min-width: 0; }
+
+.gauge-ring { flex: 0 0 auto; }
+.gauge-ring circle { fill: none; stroke-width: 7; }
+.gauge-ring .ring-track { stroke: var(--rack-track); }
+.gauge-ring .ring-value { stroke: var(--rack-muted); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.gauge-ring.ring-normal .ring-value { stroke: var(--rack-ok); }
+.gauge-ring.ring-warn .ring-value { stroke: var(--rack-warn); }
+.gauge-ring.ring-critical .ring-value { stroke: var(--rack-crit); }
+.gauge-ring .ring-text { fill: var(--rack-muted); font-size: 13px; font-weight: 600; }
+
+.sparkline {
+    display: block;
+    width: 100%;
+    height: 32px;
+    margin-top: 0.6rem;
+}
+.sparkline path { fill: none; stroke: var(--rack-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.sparkline.spark-warn path { stroke: var(--rack-warn); }
+.sparkline.spark-critical path { stroke: var(--rack-crit); }
+.spark-empty { display: block; margin-top: 0.6rem; font-size: 0.75rem; }
+
+.leak-icon {
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--rack-muted);
+}
+.leak-icon.leak-normal { color: var(--rack-ok); }
+.leak-icon.leak-critical { color: var(--rack-crit); }
+
+/* ===== Dải cảnh báo ===== */
+.rack-alert {
+    border-left-width: 4px;
+    border-radius: 0.6rem;
+}
+
+/* ===== Biểu đồ ===== */
+.stat-chip {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--rack-surface-2);
+    border: 1px solid var(--rack-border);
+}
+.stat-chip.stat-temp { border-left: 3px solid #f97316; }
+.stat-chip.stat-hum { border-left: 3px solid #06b6d4; }
+.chart-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    margin: 0 !important;
+    border-radius: 0;
+    overflow: auto;
+}
+.chart-fullscreen .chart-box {
+    height: calc(100vh - 12rem);
+    max-height: none;
+}
+
+@media (max-width: 575.98px) {
+    .metric-value { font-size: 1.6rem; }
+}

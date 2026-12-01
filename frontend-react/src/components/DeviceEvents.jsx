@@ -15,8 +15,10 @@ function describe(ev) {
 export default function DeviceEvents({ events }) {
   if (!Array.isArray(events)) return null;
   return (
-    <div className="card shadow-sm p-3 mb-4">
-      <h5 className="mb-2">Lịch sử kết nối thiết bị</h5>
+    <div className="card shadow-sm p-3 mb-3">
+      <h5 className="section-title mb-2">
+        <i className="bi bi-activity card-title-icon" aria-hidden="true" /> Lịch sử kết nối thiết bị
+      </h5>
       {events.length === 0 ? (
         <small className="text-muted">{EVENTS_EMPTY_TEXT}</small>
       ) : (

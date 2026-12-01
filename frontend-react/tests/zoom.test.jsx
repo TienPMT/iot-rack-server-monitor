@@ -4,7 +4,7 @@ import { installFetch } from './helpers/fetchMock.js';
 import { renderApp } from './helpers/renderApp.jsx';
 import { mqttMock } from './helpers/mqttMock.js';
 import { chartState } from './helpers/chartMock.jsx';
-import { buildChartOptions } from '../src/lib/chartSetup.js';
+import { buildChartOptions, niceTimeTicks } from '../src/lib/chartSetup.js';
 
 const TOPIC = 'rack01/telemetry';
 const USER = { token: 't', role: 'user' };
@@ -111,5 +111,34 @@ describe('zoom limits and reset button', () => {
     act(() => chartState.props.options.plugins.zoom.zoom.onZoomComplete({ chart: {} }));
     fireEvent.doubleClick(document.querySelector('.chart-box'));
     expect(screen.getByRole('button', { name: /Đặt lại zoom/ })).toBeDisabled();
+  });
+});
+
+describe('time ticks', () => {
+  it('ticks fall on round steps, at most 7, inside the range', () => {
+    const min = Date.parse('2026-11-30T00:03:17Z');
+    const max = Date.parse('2026-11-30T01:01:00Z'); // ~58 phút -> bước 10 phút
+    const ticks = niceTimeTicks(min, max, 7);
+    expect(ticks.length).toBeLessThanOrEqual(7);
+    expect(ticks.length).toBeGreaterThanOrEqual(3);
+    for (const t of ticks) {
+      expect(t).toBeGreaterThanOrEqual(min);
+      expect(t).toBeLessThanOrEqual(max);
+      expect(t % 600000).toBe(0);
+    }
+  });
+
+  it('day steps align to Vietnam midnight', () => {
+    const min = Date.parse('2026-11-23T00:00:00Z');
+    const max = Date.parse('2026-11-30T00:00:00Z');
+    const ticks = niceTimeTicks(min, max, 8);
+    expect(ticks.length).toBeGreaterThan(0);
+    for (const t of ticks) expect((t + 7 * 3600000) % 86400000).toBe(0);
+  });
+
+  it('chart options use the nice ticks', () => {
+    const scale = { min: Date.parse('2026-11-30T00:00:00Z'), max: Date.parse('2026-11-30T00:01:00Z'), ticks: [] };
+    buildChartOptions('dark').scales.x.afterBuildTicks(scale);
+    expect(scale.ticks.map((t) => t.value)).toContain(Date.parse('2026-11-30T00:00:30Z'));
   });
 });

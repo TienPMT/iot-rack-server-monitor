@@ -13,6 +13,13 @@ import {
 } from '../lib/history.js';
 import { useTheme } from './ThemeProvider.jsx';
 import { historyToCsv, csvFileName } from '../lib/csv.js';
+import { seriesStats } from '../lib/insights.js';
+import { formatOneDecimal } from '../lib/format.js';
+
+function statText(name, unit, st) {
+  const f = (v) => formatOneDecimal(v) + ' ' + unit;
+  return `${name}: thấp nhất ${f(st.min)} · cao nhất ${f(st.max)} · trung bình ${f(st.avg)}`;
+}
 
 // Port selectRange/drawHistory/applyTelemetry (phần biểu đồ) của Frontend/app.js.
 // liveReading: object mới cho mỗi lần đo, có `seq` tăng dần do Dashboard gán.
@@ -20,6 +27,7 @@ export default function HistoryPanel({ liveReading }) {
   const { theme } = useTheme();
   const [range, setRange] = useState('realtime');
   const [zoomed, setZoomed] = useState(false);
+  const [full, setFull] = useState(false);
   // Giữ nguyên object options giữa các lần render (react-chartjs-2 gán lại options khi đổi tham chiếu, làm mất zoom).
   const chartOptions = useMemo(
     () => buildChartOptions(theme, { range, onZoomChange: setZoomed }),
@@ -44,6 +52,20 @@ export default function HistoryPanel({ liveReading }) {
     chartRef.current?.resetZoom?.();
     setZoomed(false);
   };
+
+  // Toàn màn hình: Esc để thoát, khoá cuộn trang phía sau.
+  useEffect(() => {
+    if (!full) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setFull(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('overflow-hidden');
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('overflow-hidden');
+    };
+  }, [full]);
 
   // Đổi theme tạo options mới nên biểu đồ về khung đầy đủ.
   useEffect(() => {
@@ -108,10 +130,15 @@ export default function HistoryPanel({ liveReading }) {
     ],
   };
 
+  const tStats = seriesStats(series.temps);
+  const hStats = seriesStats(series.hums);
+
   return (
-    <div className="card shadow-sm p-3 mb-4">
+    <div id="historyPanel" className={'card shadow-sm p-3 mb-3' + (full ? ' chart-fullscreen' : '')}>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-        <h5 className="mb-0">Biểu đồ Lịch sử</h5>
+        <h5 className="section-title mb-0">
+          <i className="bi bi-graph-up card-title-icon" aria-hidden="true" /> Biểu đồ Lịch sử
+        </h5>
         <div className="d-flex flex-wrap align-items-center gap-2">
           <div className="btn-group btn-group-sm flex-wrap">
             {HISTORY_RANGES.map((r) => (
@@ -133,7 +160,18 @@ export default function HistoryPanel({ liveReading }) {
             disabled={!zoomed}
             onClick={resetZoom}
           >
+            <i className="bi bi-zoom-out me-1" aria-hidden="true" />
             Đặt lại zoom
+          </button>
+          <button
+            type="button"
+            id="fullscreenBtn"
+            className="btn btn-outline-secondary btn-sm"
+            aria-pressed={full}
+            onClick={() => setFull((f) => !f)}
+          >
+            <i className={'bi me-1 ' + (full ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen')} aria-hidden="true" />
+            {full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
           </button>
           <button type="button" className="btn btn-outline-primary btn-sm" disabled={!canExport} onClick={exportCsv}>
             Xuất CSV
@@ -144,6 +182,15 @@ export default function HistoryPanel({ liveReading }) {
       <div className="w-100 chart-box" onDoubleClick={resetZoom}>
         <Line id="historyChart" ref={chartRef} data={data} options={chartOptions} />
       </div>
+      {tStats && hStats && (
+        <div id="historyStats" className="stats-row d-flex flex-wrap gap-2 mt-2 small">
+          <span className="stat-chip stat-temp">{statText('Nhiệt độ', '°C', tStats)}</span>
+          <span className="stat-chip stat-hum">{statText('Độ ẩm', '%', hStats)}</span>
+          <span className="stat-chip">
+            {tStats.count} điểm{range === 'realtime' ? ' realtime gần nhất' : ' · ' + RANGE_LABELS[range]}
+          </span>
+        </div>
+      )}
       <small className="d-block text-muted mt-2">
         Lăn chuột trên biểu đồ để phóng to tại con trỏ, kéo để di chuyển, nhấp đúp để đặt lại.
       </small>
