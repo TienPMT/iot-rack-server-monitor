@@ -60,23 +60,25 @@ describe('theme', () => {
 });
 
 describe('chart theme colours', () => {
-  it('buildChartOptions uses dark tick/grid colours only for dark', () => {
+  it('buildChartOptions takes grid from the border token and ticks from the muted token of each theme', () => {
     const light = buildChartOptions('light');
     const dark = buildChartOptions('dark');
-    expect(light.scales.y.ticks?.color).toBeUndefined();
-    expect(dark.scales.y.ticks.color).toBe('#adb5bd');
-    expect(dark.scales.y.grid.color).toBe('rgba(255,255,255,0.1)');
-    expect(dark.scales.y1.ticks.color).toBe('#adb5bd');
+    expect(light.scales.y.ticks.color).toBe('#525252');
+    expect(light.scales.y.grid.color).toBe('#e5e5e5');
+    expect(light.scales.x.ticks.font.family).toBe("'Inter', system-ui, sans-serif");
+    expect(dark.scales.y.ticks.color).toBe('#9fa7b3');
+    expect(dark.scales.y.grid.color).toBe('#2c3235');
+    expect(dark.scales.y1.ticks.color).toBe('#9fa7b3');
     expect(dark.scales.y1.grid.drawOnChartArea).toBe(false);
-    expect(dark.scales.x.ticks.color).toBe('#adb5bd');
-    expect(dark.scales.x.grid.color).toBe('rgba(255,255,255,0.1)');
+    expect(dark.scales.x.ticks.color).toBe('#9fa7b3');
+    expect(dark.scales.x.grid.color).toBe('#2c3235');
   });
 
   it('chart re-renders with dark options when toggled', async () => {
     localStorage.setItem(THEME_KEY, 'light');
     setup();
-    expect(chartState.props.options.scales.y.ticks?.color).toBeUndefined();
+    expect(chartState.props.options.scales.y.ticks.color).toBe('#525252');
     await userEvent.click(screen.getByRole('button', { name: 'Giao diện tối' }));
-    expect(chartState.props.options.scales.y.ticks.color).toBe('#adb5bd');
+    expect(chartState.props.options.scales.y.ticks.color).toBe('#9fa7b3');
   });
 });

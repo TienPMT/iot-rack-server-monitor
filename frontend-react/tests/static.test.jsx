@@ -50,11 +50,15 @@ describe('responsive layout', () => {
     expect(box.querySelector('canvas').style.height).toBe('');
   });
 
-  it('header status group wraps', async () => {
+  it('status strip is a responsive row of four tiles (2x2 on phones), outside the header', async () => {
     renderDashboard();
     await waitFor(() => expect(document.getElementById('deviceBadge')).not.toBeNull());
-    const group = document.getElementById('deviceBadge').parentElement;
-    expect(group).toHaveClass('flex-wrap');
+    const strip = document.getElementById('statusStrip');
+    expect(strip).toHaveClass('row', 'g-3');
+    const cols = Array.from(strip.children);
+    expect(cols).toHaveLength(4);
+    for (const c of cols) expect(c).toHaveClass('col-6', 'col-lg-3');
+    expect(document.querySelector('header').contains(strip)).toBe(false);
   });
 
   it('dashboard uses bg-body-tertiary wrapper instead of bg-light on body', async () => {

@@ -2,17 +2,21 @@ import { formatOneDecimal, formatVnClock } from '../lib/format.js';
 import { SENSOR_ERROR_TEXT } from '../lib/deviceBadge.js';
 import { LEVEL_CLASSES, tempLevel, humidityLevel } from '../lib/telemetry.js';
 
-// Một bảng số đo kiểu biển ga: dải tên (đổi màu theo mức ngưỡng), con số lớn, dòng bằng chứng bên dưới.
+// Một ô số đo kiểu Grafana stat panel: đầu ô (biểu tượng + tên), con số lớn tô theo mức ngưỡng, dòng bằng chứng bên dưới.
+// Mức warn/critical đổi viền và nền cả ô (CSS theo .level-*), không có vạch một bên.
 function Board({ id, icon, label, level, valueId, valueCls, value, children }) {
   return (
     <div className="col-12 col-md-4">
-      <div id={id} className={'card metric-board h-100 p-3 level-' + level}>
-        <div className="board-head">
-          <i className={'bi ' + icon} aria-hidden="true" />
-          <h2 className="metric-label">{label}</h2>
+      <div id={id} className={'card metric-board h-100 level-' + level}>
+        <div className="panel-head">
+          <h2 className="panel-title">
+            <i className={'bi ' + icon} aria-hidden="true" /> {label}
+          </h2>
         </div>
-        <p id={valueId} className={'metric-value ' + valueCls}>{value}</p>
-        <div className="metric-evidence">{children}</div>
+        <div className="panel-body">
+          <p id={valueId} className={'metric-value ' + valueCls}>{value}</p>
+          <div className="metric-evidence">{children}</div>
+        </div>
       </div>
     </div>
   );

@@ -65,12 +65,13 @@ export default function LatencyCard() {
   }
 
   return (
-    <section id="latencyCard" className="card latency-card p-3 mb-3" aria-labelledby="latencyTitle">
-      <div className="board-head">
-        <i className="bi bi-stopwatch" aria-hidden="true" />
-        <h2 id="latencyTitle" className="section-title">Độ trễ lệnh (24 giờ)</h2>
+    <section id="latencyCard" className="card latency-card mb-3" aria-labelledby="latencyTitle">
+      <div className="panel-head">
+        <h2 id="latencyTitle" className="panel-title">
+          <i className="bi bi-stopwatch" aria-hidden="true" /> Độ trễ lệnh (24 giờ)
+        </h2>
       </div>
-      {body}
+      <div className="panel-body">{body}</div>
     </section>
   );
 }

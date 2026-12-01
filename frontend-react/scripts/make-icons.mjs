@@ -1,13 +1,14 @@
 // Vẽ icon PWA bằng hình chữ nhật/chấm trên buffer RGBA, mã hoá PNG bằng node:zlib + CRC32 tự viết.
 // Chạy: node frontend-react/scripts/make-icons.mjs  (không cần thêm dependency)
-// Hình học trên lưới 512, chỉ dùng màu phẳng trong DESIGN.md: enamel-plate #1d3f8f, signal-yellow #f2c200.
+// Hình học trên lưới 512, chỉ dùng màu phẳng của giao diện Grafana/Vercel: nền #171717, khối rack trắng #ffffff, đèn LED xanh nhấn #2563eb.
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PLATE = [0x1d, 0x3f, 0x8f];
-const YELLOW = [0xf2, 0xc2, 0x00];
+const BG = [0x17, 0x17, 0x17];
+const WHITE = [0xff, 0xff, 0xff];
+const ACCENT = [0x25, 0x63, 0xeb];
 
 // 3 khối rack nằm trong vùng an toàn của icon maskable (vòng tròn bán kính 40%).
 const BAR = { x: 116, w: 280, h: 80, ys: [108, 216, 324] };
@@ -60,13 +61,13 @@ export function drawIcon(size) {
     for (let px = 0; px < size; px++) {
       const x = (px + 0.5) * s;
       const y = (py + 0.5) * s;
-      let color = PLATE;
+      let color = BG;
       for (const by of BAR.ys) {
         if (x >= BAR.x && x < BAR.x + BAR.w && y >= by && y < by + BAR.h) {
-          color = YELLOW;
+          color = WHITE;
           const lx = BAR.x + LED.dx;
           const ly = by + LED.dy;
-          if ((x - lx) ** 2 + (y - ly) ** 2 <= LED.r ** 2) color = PLATE;
+          if ((x - lx) ** 2 + (y - ly) ** 2 <= LED.r ** 2) color = ACCENT;
         }
       }
       const i = (py * size + px) * 4;
@@ -84,11 +85,11 @@ export function svg() {
   const bars = BAR.ys
     .map(
       (y) =>
-        `  <rect x="${BAR.x}" y="${y}" width="${BAR.w}" height="${BAR.h}" fill="${hex(YELLOW)}"/>\n` +
-        `  <circle cx="${BAR.x + LED.dx}" cy="${y + LED.dy}" r="${LED.r}" fill="${hex(PLATE)}"/>`
+        `  <rect x="${BAR.x}" y="${y}" width="${BAR.w}" height="${BAR.h}" fill="${hex(WHITE)}"/>\n` +
+        `  <circle cx="${BAR.x + LED.dx}" cy="${y + LED.dy}" r="${LED.r}" fill="${hex(ACCENT)}"/>`
     )
     .join('\n');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">\n  <rect width="512" height="512" fill="${hex(PLATE)}"/>\n${bars}\n</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">\n  <rect width="512" height="512" fill="${hex(BG)}"/>\n${bars}\n</svg>\n`;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -7,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 const all = { ...pkg.dependencies, ...pkg.devDependencies };
-const LIBS = ['react', 'react-dom', 'react-router-dom', 'vite', 'vitest', '@testing-library/react', 'jsdom'];
+const LIBS = ['react', 'react-dom', 'react-router-dom', 'vite', 'vitest', '@testing-library/react', 'jsdom', '@fontsource/inter'];
 
 describe('frontend-react README license table', () => {
   const readme = readFileSync(resolve(root, 'README.md'), 'utf8');

@@ -1,4 +1,4 @@
-// Dải cảnh báo dưới thanh trạng thái: mất kết nối/mất dữ liệu, rò nước, lỗi cảm biến, vượt ngưỡng (theo rules).
+// Dải cảnh báo dưới dải trạng thái: mất kết nối/mất dữ liệu, rò nước, lỗi cảm biến, vượt ngưỡng (theo rules).
 // Ẩn hẳn khi mọi thứ bình thường.
 export default function AlertBanner({ alerts }) {
   if (!alerts.length) return null;
@@ -6,16 +6,16 @@ export default function AlertBanner({ alerts }) {
   return (
     <div
       id="alertBanner"
-      className={'alert rack-alert d-flex gap-3 align-items-start mb-3 ' + (critical ? 'alert-danger' : 'alert-warning')}
+      className={'alert rack-alert d-flex gap-2 align-items-start mb-3 ' + (critical ? 'alert-danger' : 'alert-warning')}
       role="alert"
     >
       <i
-        className={'bi fs-4 ' + (critical ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill')}
+        className={'bi alert-icon ' + (critical ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill')}
         aria-hidden="true"
       />
       <div>
-        <strong>{critical ? 'Cảnh báo nguy hiểm' : 'Cảnh báo'}</strong>
-        <ul className="mb-0 ps-3">
+        <div className="alert-title">{critical ? 'Cảnh báo nguy hiểm' : 'Cảnh báo'}</div>
+        <ul className="alert-list mb-0 ps-3">
           {alerts.map((a) => (
             <li key={a.key}>{a.text}</li>
           ))}

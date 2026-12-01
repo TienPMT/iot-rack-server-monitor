@@ -124,6 +124,6 @@ describe('dashboard integration', () => {
     expect(card.parentElement).toBe(board.parentElement);
     expect(board.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(card).toHaveClass('card');
-    expect(card.querySelector('.board-head')).not.toBeNull();
+    expect(card.querySelector('.panel-head')).not.toBeNull();
   });
 });

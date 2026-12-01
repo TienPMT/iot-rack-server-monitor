@@ -12,11 +12,17 @@ import zoomPlugin from 'chartjs-plugin-zoom';
 import { formatVnTime, formatVnDateTime, isFiniteNumber } from './format.js';
 import { gapThresholdMs } from './history.js';
 
-// Màu ngưỡng theo token DESIGN.md: state-warn-band (quạt), state-crit (nguy hiểm).
-export const THRESHOLD_WARN = '#e8890c';
-export const THRESHOLD_CRIT = '#c62828';
+export const CHART_FONT = "'Inter', system-ui, sans-serif";
 
-// Vẽ đường ngang nét đứt mảnh tại các ngưỡng nhiệt độ (trục y), nhãn Barlow Condensed ở mép phải; không đổ bóng.
+// Canvas không đọc được CSS variable, nên bảng màu biểu đồ lặp lại token --app-* của style.css theo từng giao diện:
+// lưới = --app-border, nhãn trục = --app-muted, đường ngưỡng quạt = --app-warn, nguy hiểm = --app-crit.
+export const CHART_COLORS = {
+  light: { grid: '#e5e5e5', tick: '#525252', warn: '#b45309', crit: '#dc2626' },
+  dark: { grid: '#2c3235', tick: '#9fa7b3', warn: '#ff9830', crit: '#f2495c' },
+};
+const paletteFor = (theme) => CHART_COLORS[theme === 'dark' ? 'dark' : 'light'];
+
+// Vẽ đường ngang nét đứt mảnh tại các ngưỡng nhiệt độ (trục y), nhãn Inter 11px ở mép phải; không đổ bóng.
 export const thresholdLinesPlugin = {
   id: 'thresholdLines',
   afterDatasetsDraw(chart, _args, opts) {
@@ -28,7 +34,7 @@ export const thresholdLinesPlugin = {
     ctx.save();
     ctx.setLineDash([6, 4]);
     ctx.lineWidth = 1;
-    ctx.font = "600 12px 'Barlow Condensed', sans-serif";
+    ctx.font = "500 11px 'Inter', system-ui, sans-serif";
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
     lines.forEach((line) => {
@@ -47,22 +53,24 @@ export const thresholdLinesPlugin = {
 };
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend, zoomPlugin, thresholdLinesPlugin);
+ChartJS.defaults.font.family = CHART_FONT; // tooltip và mọi chữ khác trên canvas
 
 // thresholds: { fan, critical } (°C) lấy từ /api/rules; thiếu hoặc không hữu hạn thì bỏ đường đó.
-export function thresholdLines(thresholds) {
+export function thresholdLines(thresholds, theme = 'light') {
   const t = thresholds || {};
+  const c = paletteFor(theme);
   const lines = [];
-  if (isFiniteNumber(t.fan)) lines.push({ value: t.fan, label: `Quạt ${t.fan} °C`, color: THRESHOLD_WARN });
-  if (isFiniteNumber(t.critical)) lines.push({ value: t.critical, label: `Nguy hiểm ${t.critical} °C`, color: THRESHOLD_CRIT });
+  if (isFiniteNumber(t.fan)) lines.push({ value: t.fan, label: `Quạt ${t.fan} °C`, color: c.warn });
+  if (isFiniteNumber(t.critical)) lines.push({ value: t.critical, label: `Nguy hiểm ${t.critical} °C`, color: c.crit });
   return lines;
 }
 
-// Theo createChart() của Frontend/app.js; màu theo bảng giờ tàu (xanh men = nhiệt độ, xanh xám = độ ẩm).
+// Theo createChart() của Frontend/app.js; màu chuỗi kiểu Grafana: cam = nhiệt độ, xanh = độ ẩm.
 export const datasetStyles = [
   {
     label: 'Nhiệt độ (°C)',
-    borderColor: '#2f5bd3',
-    backgroundColor: 'rgba(47, 91, 211, 0.10)',
+    borderColor: '#ff9830',
+    backgroundColor: 'rgba(255, 152, 48, 0.08)',
     borderWidth: 2,
     tension: 0.4,
     cubicInterpolationMode: 'monotone',
@@ -71,8 +79,8 @@ export const datasetStyles = [
   },
   {
     label: 'Độ ẩm (%)',
-    borderColor: '#7a8cb5',
-    backgroundColor: 'rgba(122, 140, 181, 0.08)',
+    borderColor: '#5794f2',
+    backgroundColor: 'rgba(87, 148, 242, 0.08)',
     borderWidth: 2,
     tension: 0.4,
     cubicInterpolationMode: 'monotone',
@@ -80,9 +88,6 @@ export const datasetStyles = [
     yAxisID: 'y1',
   },
 ];
-
-const DARK_TICK = '#adb5bd';
-const DARK_GRID = 'rgba(255,255,255,0.1)';
 
 // Không cho phóng to hẹp hơn 10 giây (trục x tính bằng ms).
 export const ZOOM_MIN_RANGE_MS = 10000;
@@ -119,14 +124,15 @@ export function niceTimeTicks(min, max, maxTicks = 7) {
 // Nay trục x là linear theo thời gian (ms): cửa sổ zoom gắn với thời điểm, không trôi.
 // onZoomChange(true) gọi sau mỗi lần người dùng zoom/pan (để bật nút "Đặt lại zoom").
 export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomChange, thresholds } = {}) {
-  const dark = theme === 'dark';
-  const tickGrid = dark ? { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } } : {};
-  const titleColor = dark ? { color: DARK_TICK } : {};
+  const c = paletteFor(theme);
+  const font = { family: CHART_FONT, size: 12 };
+  const tickGrid = { ticks: { color: c.tick, font }, grid: { color: c.grid } };
+  const titleColor = { color: c.tick, font: { family: CHART_FONT, size: 12, weight: '500' } };
   const fmt = timeFormatter(range);
   const changed = () => {
     if (onZoomChange) onZoomChange(true);
   };
-  const lines = thresholdLines(thresholds);
+  const lines = thresholdLines(thresholds, theme);
   const topLine = lines.reduce((m, l) => Math.max(m, l.value), -Infinity);
   return {
     responsive: true,
@@ -169,7 +175,7 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
       },
     },
     plugins: {
-      ...(dark ? { legend: { labels: { color: DARK_TICK } } } : {}),
+      legend: { labels: { color: c.tick, font } },
       thresholdLines: { lines },
       tooltip: {
         callbacks: {

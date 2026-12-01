@@ -80,13 +80,15 @@ describe('buildChartOptions: spanGaps and threshold lines', () => {
     expect(buildChartOptions('light').spanGaps).toBe(15000);
   });
 
-  it('threshold lines come from rules with DESIGN.md warn/crit colours', () => {
+  it('threshold lines come from rules with the --app-warn/--app-crit colours of the theme', () => {
     const o = buildChartOptions('light', { range: '1h', thresholds: { fan: 45, critical: 50 } });
     const lines = o.plugins.thresholdLines.lines;
     expect(lines.map((l) => l.value)).toEqual([45, 50]);
     expect(lines.map((l) => l.label)).toEqual(['Quạt 45 °C', 'Nguy hiểm 50 °C']);
-    expect(lines[0].color).toBe('#e8890c');
-    expect(lines[1].color).toBe('#c62828');
+    expect(lines[0].color).toBe('#b45309'); // --app-warn (sáng)
+    expect(lines[1].color).toBe('#dc2626'); // --app-crit (sáng)
+    const dark = buildChartOptions('dark', { range: '1h', thresholds: { fan: 45, critical: 50 } });
+    expect(dark.plugins.thresholdLines.lines.map((l) => l.color)).toEqual(['#ff9830', '#f2495c']);
     expect(o.scales.y.suggestedMax).toBeGreaterThanOrEqual(55);
   });
 
@@ -112,13 +114,15 @@ describe('thresholdLinesPlugin', () => {
     expect(thresholdLinesPlugin.id).toBe('thresholdLines');
   });
 
-  it('draws dashed lines', () => {
+  it('draws 1px dashed lines with an Inter 11px label', () => {
     const chart = fakeChart();
     thresholdLinesPlugin.afterDatasetsDraw(chart, {}, { lines: [{ value: 45, label: 'a', color: '#000' }, { value: 50, label: 'b', color: '#000' }] });
     expect(chart.ctx.setLineDash).toHaveBeenCalledWith([6, 4]);
     expect(chart.ctx.moveTo).toHaveBeenCalledTimes(2);
     expect(chart.ctx.lineTo).toHaveBeenCalledTimes(2);
     expect(chart.ctx.fillText).toHaveBeenCalledTimes(2);
+    expect(chart.ctx.lineWidth).toBe(1);
+    expect(chart.ctx.font).toBe("500 11px 'Inter', system-ui, sans-serif");
   });
 
   it('skips values outside the chart area', () => {

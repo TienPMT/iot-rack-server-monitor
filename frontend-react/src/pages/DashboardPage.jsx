@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
+import StatusStrip from '../components/StatusStrip.jsx';
 import MetricCards from '../components/MetricCards.jsx';
 import RulesCard from '../components/RulesCard.jsx';
 import ControlCard from '../components/ControlCard.jsx';
@@ -75,15 +76,14 @@ export default function DashboardPage() {
 
   return (
     <div className="bg-body-tertiary min-vh-100 pb-4 dashboard">
-      <Header
-        roleLabel={ROLE_LABELS[role] || ''}
-        badge={status.badge}
-        modeInfo={modeBadgeFor(rules)}
-        mqttStatus={statusText}
-        lastSeenAt={lastSeenAt}
-        onLogout={onLogout}
-      />
-      <main className="container-xl">
+      <Header roleLabel={ROLE_LABELS[role] || ''} onLogout={onLogout} />
+      <main className="container-xl pt-3">
+        <StatusStrip
+          badge={status.badge}
+          modeInfo={modeBadgeFor(rules)}
+          mqttStatus={statusText}
+          lastSeenAt={lastSeenAt}
+        />
         <AlertBanner alerts={alerts} />
         <div className="row g-3">
           <div className="col-12 col-xl-8">

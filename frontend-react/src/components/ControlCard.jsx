@@ -42,13 +42,13 @@ export default function ControlCard({ onConflict, onConfirmed }) {
   }
 
   return (
-    <div id="controlCard" className="card shadow-sm p-3 mb-3">
-      <div className="board-head">
-        <h2 className="section-title">
+    <div id="controlCard" className="card mb-3">
+      <div className="panel-head">
+        <h2 className="panel-title">
           <i className="bi bi-toggles" aria-hidden="true" /> Điều khiển thiết bị
         </h2>
       </div>
-      <form id="controlForm" noValidate onSubmit={onSubmit}>
+      <form id="controlForm" className="panel-body" noValidate onSubmit={onSubmit}>
         <div className="row g-3 mb-3">
           <div className="col-md-4">
             <label htmlFor="fanCmd" className="form-label">Quạt</label>

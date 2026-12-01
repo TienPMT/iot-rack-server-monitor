@@ -18,6 +18,21 @@ const MSG_REGISTER_OK = 'Đăng ký thành công! Đang chuyển về đăng nh�
 const MSG_BUSY = 'Đang xử lý...';
 const REGISTER_REDIRECT_MS = 1500;
 
+// Khối đầu của thẻ: dấu hiệu vuông giống thanh trên cùng của dashboard, tiêu đề và dòng phụ.
+function AuthHead({ title, sub }) {
+  return (
+    <div className="auth-head">
+      <span className="app-mark" aria-hidden="true">
+        <i className="bi bi-hdd-rack" />
+      </span>
+      <div className="min-w-0">
+        <h3 className="auth-title mb-0">{title}</h3>
+        <small className="auth-sub">{sub}</small>
+      </div>
+    </div>
+  );
+}
+
 function FieldError({ id, text }) {
   if (!text) return null;
   return (
@@ -133,10 +148,7 @@ export default function LoginPage() {
       </div>
       {view === 'login' ? (
         <div className="auth-card" id="loginBox">
-          <div className="auth-plate">
-            <h3 className="mb-0">Đăng Nhập Hệ Thống</h3>
-            <small>Giám sát Tủ Rack Server · Node 01</small>
-          </div>
+          <AuthHead title="Đăng Nhập Hệ Thống" sub="Giám sát Tủ Rack Server · Node 01" />
           {loginError && (
             <div id="loginError" className="alert alert-danger" role="alert">
               {loginError}
@@ -184,10 +196,7 @@ export default function LoginPage() {
         </div>
       ) : (
         <div className="auth-card" id="registerBox">
-          <div className="auth-plate">
-            <h3 className="mb-0">Tạo Tài Khoản Mới</h3>
-            <small>Tài khoản thường, chỉ xem số liệu</small>
-          </div>
+          <AuthHead title="Tạo Tài Khoản Mới" sub="Tài khoản thường, chỉ xem số liệu" />
           {registerMsg && (
             <div
               id="registerMsg"

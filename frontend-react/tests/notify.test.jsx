@@ -202,8 +202,8 @@ describe('NotifyToggle', () => {
     setup();
     const btn = screen.getByRole('button', { name: 'Bật thông báo' });
     expect(N.requestPermission).not.toHaveBeenCalled();
-    expect(btn).toHaveClass('btn-plate');
-    expect(btn.closest('.station-plate')).not.toBeNull();
+    expect(btn).toHaveClass('btn-ghost');
+    expect(btn.closest('header.app-header')).not.toBeNull();
     fireEvent.click(btn);
     expect(N.requestPermission).toHaveBeenCalledTimes(1);
     expect(made.count).toBe(1); // unlockAudio chạy trong lần bấm

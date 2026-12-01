@@ -3,20 +3,23 @@ import { formatVnClock, formatVnDate } from '../lib/format.js';
 
 export const EVENTS_EMPTY_TEXT = 'Chưa có sự kiện';
 
-// Bảng sự kiện kiểu bảng giờ tàu: Giờ · Sự kiện · Trạng thái.
+// Bảng sự kiện: panel sáng với bảng gọn Giờ · Sự kiện · Trạng thái (trạng thái là viên thuốc màu theo tone).
 // deviceEvents: từ /api/device/status (máy chủ ghi). sessionEvents: cảnh báo và lệnh tay quan sát được trong phiên này.
 export default function EventBoard({ deviceEvents, sessionEvents }) {
   const rows = boardRows({ deviceEvents, sessionEvents });
   return (
-    <section id="eventBoard" className="event-board mb-3" aria-labelledby="eventBoardTitle">
-      <h2 id="eventBoardTitle" className="section-title">
-        <i className="bi bi-signpost-split" aria-hidden="true" /> Bảng sự kiện
-      </h2>
-      <p className="board-sub mb-2">Kết nối thiết bị do máy chủ ghi; cảnh báo và lệnh tay ghi trong phiên này.</p>
+    <section id="eventBoard" className="card event-board mb-3" aria-labelledby="eventBoardTitle">
+      <div className="panel-head">
+        <h2 id="eventBoardTitle" className="panel-title">
+          <i className="bi bi-list-ul" aria-hidden="true" /> Bảng sự kiện
+        </h2>
+      </div>
+      <p className="board-sub">Kết nối thiết bị do máy chủ ghi; cảnh báo và lệnh tay ghi trong phiên này.</p>
       {rows.length === 0 ? (
         <p className="board-empty mb-0">{EVENTS_EMPTY_TEXT}</p>
       ) : (
-        <table>
+        <div className="table-responsive">
+        <table className="table table-sm event-table mb-0">
           <thead>
             <tr>
               <th scope="col">Giờ</th>
@@ -35,11 +38,14 @@ export default function EventBoard({ deviceEvents, sessionEvents }) {
                   {r.text}
                   {r.source === 'session' && <span className="board-source d-block">Ghi trong phiên này</span>}
                 </td>
-                <td className={'board-status tone-' + r.tone}>{r.status}</td>
+                <td className={'board-status tone-' + r.tone}>
+                  <span className="status-pill">{r.status}</span>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );

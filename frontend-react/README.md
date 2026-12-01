@@ -25,6 +25,7 @@ Phiên bản lấy từ `package.json` (ghim chính xác), giấy phép lấy t�
 | react-dom | 18.3.1 | MIT | Render React ra DOM | https://www.npmjs.com/package/react-dom |
 | react-router-dom | 6.30.6 | MIT | Điều hướng #/login, #/ | https://www.npmjs.com/package/react-router-dom |
 | bootstrap | 5.3.3 | MIT | Bố cục và thành phần giao diện | https://www.npmjs.com/package/bootstrap |
+| @fontsource/inter | 5.3.0 | OFL-1.1 | Phông Inter tự host (có bộ chữ tiếng Việt), không tải từ CDN | https://www.npmjs.com/package/@fontsource/inter |
 | chart.js | 4.4.1 | MIT | Vẽ biểu đồ | https://www.npmjs.com/package/chart.js |
 | react-chartjs-2 | 5.2.0 | MIT | Chart.js cho React | https://www.npmjs.com/package/react-chartjs-2 |
 | chartjs-plugin-zoom | 2.0.1 | MIT | Zoom, kéo biểu đồ | https://www.npmjs.com/package/chartjs-plugin-zoom |

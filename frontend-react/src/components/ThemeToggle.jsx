@@ -7,11 +7,12 @@ export default function ThemeToggle({ className = '' }) {
     <button
       id="themeToggle"
       type="button"
-      className={'btn btn-outline-secondary btn-sm text-nowrap ' + className}
+      className={'btn btn-ghost btn-sm text-nowrap ' + className}
       aria-pressed={dark}
       onClick={toggleTheme}
     >
-      {dark ? 'Giao diện sáng' : 'Giao diện tối'}
+      <i className={'bi ' + (dark ? 'bi-sun' : 'bi-moon')} aria-hidden="true" />
+      <span className="btn-label">{dark ? 'Giao diện sáng' : 'Giao diện tối'}</span>
     </button>
   );
 }

@@ -18,7 +18,7 @@ describe('manifest', () => {
     expect(m.display).toBe('standalone');
     expect(m.start_url).toBe('./');
     expect(m.scope).toBe('./');
-    expect(m.theme_color).toBe('#1d3f8f');
+    expect(m.theme_color).toBe('#171717');
     expect(m.lang).toBe('vi');
     const find = (sizes, purpose) =>
       m.icons.find((i) => i.sizes === sizes && i.type === 'image/png' && (purpose ? i.purpose === purpose : !i.purpose || i.purpose === 'any'));
@@ -41,7 +41,12 @@ describe('png icons', () => {
     expect(size('icon-maskable-512.png')).toEqual([512, 512]);
   });
   it('svg icon exists', () => {
-    expect(readFileSync(pub('icons', 'icon.svg'), 'utf8')).toContain('<svg');
+    const svg = readFileSync(pub('icons', 'icon.svg'), 'utf8');
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('#171717');
+    expect(svg).toContain('#ffffff');
+    expect(svg).toContain('#2563eb');
+    expect(svg).not.toMatch(/#1d3f8f|#f2c200/i);
   });
 });
 
@@ -181,7 +186,7 @@ describe('index.html', () => {
   const html = readFileSync(path.join(root, 'index.html'), 'utf8');
   it('index.html has manifest/theme-color/icon links', () => {
     expect(html).toContain('<link rel="manifest" href="./manifest.webmanifest"');
-    expect(html).toContain('<meta name="theme-color" content="#1d3f8f"');
+    expect(html).toContain('<meta name="theme-color" content="#171717"');
     expect(html).toContain('<link rel="icon" type="image/svg+xml" href="./icons/icon.svg"');
     expect(html).toContain('<link rel="apple-touch-icon" href="./icons/icon-192.png"');
   });

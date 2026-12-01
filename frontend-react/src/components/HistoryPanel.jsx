@@ -146,33 +146,34 @@ export default function HistoryPanel({ liveReading, rules }) {
 
   const tStats = seriesStats(series.temps);
   const hStats = seriesStats(series.hums);
-  // Mốc đầu và cuối đang có trên biểu đồ (như guide words của bảng giờ).
+  // Mốc đầu và cuối đang có trên biểu đồ.
   const n = series.labels.length;
   const spanText = n ? `${formatVnClock(series.labels[0])} → ${formatVnClock(series.labels[n - 1])} · ${n} điểm` : 'Chưa có điểm nào';
 
   return (
-    <div id="historyPanel" className={'card shadow-sm p-3 mb-3' + (full ? ' chart-fullscreen' : '')}>
-      <div className="board-head">
-        <h2 className="section-title">
+    <div id="historyPanel" className={'card mb-3' + (full ? ' chart-fullscreen' : '')}>
+      <div className="panel-head">
+        <h2 className="panel-title">
           <i className="bi bi-graph-up" aria-hidden="true" /> Biểu đồ Lịch sử
         </h2>
+        <div className="btn-group btn-group-sm segmented" role="group" aria-label="Khoảng thời gian">
+          {HISTORY_RANGES.map((r) => (
+            <button
+              key={r}
+              type="button"
+              data-range={r}
+              className={'btn' + (range === r ? ' active' : '')}
+              onClick={() => selectRange(r)}
+            >
+              {RANGE_LABELS[r]}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+      <div className="panel-body">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <span id="chartSpan" className="chart-span">{spanText}</span>
         <div className="d-flex flex-wrap align-items-center gap-2">
-          <div className="btn-group btn-group-sm flex-wrap">
-            {HISTORY_RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                data-range={r}
-                className={'btn btn-outline-secondary' + (range === r ? ' active' : '')}
-                onClick={() => selectRange(r)}
-              >
-                {RANGE_LABELS[r]}
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             id="resetZoomBtn"
@@ -220,6 +221,7 @@ export default function HistoryPanel({ liveReading, rules }) {
       <small className="d-block text-muted mt-2">
         Lăn chuột trên biểu đồ để phóng to tại con trỏ, kéo để di chuyển, nhấp đúp để đặt lại.
       </small>
+      </div>
     </div>
   );
 }
