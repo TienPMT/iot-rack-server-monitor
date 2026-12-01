@@ -29,7 +29,7 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 17 | `docs/react-17-deploy` | #28 | `docs/deploy.md` mục 10c (bật React trên EC2), README |
 | 18 | `docs/react-18-handoff` | #29 | Cập nhật spec frontend, file này |
 | 19 | `fix/react-19-audit` | #30 | Vá phụ thuộc theo `npm audit`, bật future flag React Router, build lại `dist/` |
-| 20 | `test/react-20-e2e` | #32 | Playwright e2e (làm riêng, không thuộc bước 21) |
+| 20 | `test/react-20-e2e` | #32 | Kiểm tra E2E headless (Playwright 1.65.1) trên bản `dist/`, thay cho kiểm tra tay (làm riêng, không thuộc bước 21) |
 | 21 | `feat/react-21-iot-ui` | (PR mới, base `fix/react-19-audit`) | Sửa zoom biểu đồ; giao diện "Bảng giờ tàu" (làm lại bằng skill impeccable), bảng sự kiện, cảnh báo, thống kê, toàn màn hình |
 
 ## Bước 21: zoom và giao diện IoT
@@ -51,10 +51,15 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 - `npm run test:react`: 173/173 pass (16 file), sau bước 19.
 - `npm test` ở root: 281/281 pass (lần chạy cuối ở bước 12; các bước sau chỉ sửa `frontend-react/` và tài liệu). Cần MongoDB local; trên máy này là container Docker `nosql-mongo`, phải mở Docker Desktop trước.
 - Kiểm tra qua `Backend/app.js` với `FRONTEND_DIR=frontend-react/dist` (không DB/MQTT): `/` trả trang React (200), `/config.js` trả 200 từ thư mục dự phòng, file JS trả 200.
+- `npm --prefix frontend-react run test:e2e` (bước 20): 11/11 pass trên Chromium headless. Không nằm trong `npm test` hay `test:react`. Lần đầu cần `npx --prefix frontend-react playwright install chromium`.
+  - Cách chạy: `e2e/server.cjs` nạp `Backend/app.js` với `FRONTEND_DIR=frontend-react/dist`, `config.js` ghi vào thư mục temp ngoài repo (xoá khi tắt). Không gọi `connectDB`/`initMQTT`, biến môi trường chỉ là giá trị giả. Mọi `/api` bị chặn ở server (418) và được mock bằng `page.route` trong test, nên không cần MongoDB.
+  - Đã kiểm: trang login hiện, login đúng vào dashboard và gửi `Bearer` token; login sai hiện thông báo; 401 từ API đưa về `#/login`; tiêu đề, badge thiết bị, badge chế độ, vai trò; card số liệu giữ `--` khi không có broker (app không crash, trạng thái MQTT báo lỗi); card số liệu hiện số và tô màu khi nhận telemetry từ broker MQTT giả (`page.routeWebSocket`); nút 1h/24h/7d đổi `active` và gọi đúng `range`; lỗi 500 hiện toast và thông báo; Xuất CSV tải file đúng tên, có BOM, header và 5 dòng; dark mode còn sau reload; admin thấy card luật và điều khiển, user thì không; màn 375px không cuộn ngang (login, dashboard, sau khi tải lịch sử); console không có lỗi.
+  - Lỗi console được bỏ qua: chỉ `WebSocket connection to 'ws://127.0.0.1:9/mqtt' failed` (broker giả cố ý không tới được, Chrome báo `ERR_UNSAFE_PORT`). Riêng test login sai và token hết hạn bỏ qua `Failed to load resource ... status of 401`, test lỗi lịch sử bỏ qua `... status of 500`: đó là các response lỗi do test cố ý mock. Đã thử bỏ mẫu MQTT thì test fail, tức là bộ bắt lỗi console có tác dụng.
+  - Không phát hiện lỗi app, không sửa `src/`, `dist/` giữ nguyên.
 
 ## Còn lại (chưa làm)
 
-- **Kiểm tra tay trên trình duyệt**: chưa làm vì extension Chrome chưa kết nối. Chạy backend local với `FRONTEND_DIR=frontend-react/dist` (hoặc `npm --prefix frontend-react run dev`) và đi qua checklist "Kiểm tra cuối" trong plan: đăng nhập, số realtime, 1h/24h/7d, zoom, admin/user, toast, CSV mở bằng Excel, dark mode, màn 375px, console không lỗi. **Không thử điều khiển hay đổi luật trên server production.** `npm start` dùng `.env` thật, có thể nối DB/MQTT thật.
+- **Những gì E2E không thay được**: MQTT thật (broker, tài khoản `rack_web`, ESP32 gửi số), backend thật với MongoDB (login thật, rate limit 429 sau 6 lần sai), EC2/Caddy/HTTPS, zoom bằng lăn chuột và nhấp đúp, mở CSV bằng Excel, trình duyệt khác Chromium. Nên xem nhanh một lần trên bản chạy thật trước khi demo. **Không thử điều khiển hay đổi luật trên server production.** `npm start` dùng `.env` thật, có thể nối DB/MQTT thật.
 - **Báo Trí** về thay đổi backend ở PR #13 và cách bật bản React trên EC2 (mục 10c của `docs/deploy.md`), và thứ tự merge các PR.
 - Nếu muốn dùng bản React khi bảo vệ: quay lại cảnh dashboard trong clip (clip cũ quay bằng giao diện cũ).
 - Sau khi demo ổn có thể gỡ `Frontend/` (chưa làm, không cần trước 3/12).
