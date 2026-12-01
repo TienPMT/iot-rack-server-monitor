@@ -10,6 +10,7 @@ import {
   EMPTY_SERIES,
   rowsToSeries,
   appendPoint,
+  seriesIsEmpty,
 } from '../lib/history.js';
 import { useTheme } from './ThemeProvider.jsx';
 import { historyToCsv, csvFileName } from '../lib/csv.js';
@@ -23,15 +24,22 @@ function statText(name, unit, st) {
 
 // Port selectRange/drawHistory/applyTelemetry (phần biểu đồ) của Frontend/app.js.
 // liveReading: object mới cho mỗi lần đo, có `seq` tăng dần do Dashboard gán.
-export default function HistoryPanel({ liveReading }) {
+export default function HistoryPanel({ liveReading, rules }) {
   const { theme } = useTheme();
   const [range, setRange] = useState('realtime');
   const [zoomed, setZoomed] = useState(false);
   const [full, setFull] = useState(false);
   // Giữ nguyên object options giữa các lần render (react-chartjs-2 gán lại options khi đổi tham chiếu, làm mất zoom).
+  const fanThreshold = rules?.fan_temp_threshold;
+  const criticalThreshold = rules?.critical_temp_threshold;
   const chartOptions = useMemo(
-    () => buildChartOptions(theme, { range, onZoomChange: setZoomed }),
-    [theme, range]
+    () =>
+      buildChartOptions(theme, {
+        range,
+        onZoomChange: setZoomed,
+        thresholds: { fan: fanThreshold, critical: criticalThreshold },
+      }),
+    [theme, range, fanThreshold, criticalThreshold]
   );
   const [series, setSeries] = useState(EMPTY_SERIES);
   const [msg, setMsg] = useState('');
@@ -90,7 +98,7 @@ export default function HistoryPanel({ liveReading }) {
   useEffect(() => {
     if (!liveReading || liveReading.seq === lastSeqRef.current) return;
     lastSeqRef.current = liveReading.seq;
-    if (rangeRef.current !== 'realtime' || liveReading.sensor_error) return;
+    if (rangeRef.current !== 'realtime') return;
     const now = new Date();
     setSeries((s) => appendPoint(s, liveReading, now));
   }, [liveReading]);
@@ -114,7 +122,7 @@ export default function HistoryPanel({ liveReading }) {
       return;
     }
     const drawn = rowsToSeries(next, res.data);
-    if (drawn.labels.length === 0) {
+    if (seriesIsEmpty(drawn)) {
       setSeries(EMPTY_SERIES);
       setMsg(HISTORY_EMPTY_MSG);
       return;

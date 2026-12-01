@@ -93,7 +93,7 @@ export default function DashboardPage() {
             >
               {STALE_NOTE_TEXT}
             </div>
-            <HistoryPanel liveReading={lastReading} />
+            <HistoryPanel liveReading={lastReading} rules={rules} />
           </div>
           <div className="col-12 col-xl-4">
             <EventBoard deviceEvents={status.data?.events} sessionEvents={sessionEvents} />

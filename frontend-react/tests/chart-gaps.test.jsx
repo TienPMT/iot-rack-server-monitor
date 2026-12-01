@@ -1,0 +1,189 @@
+import { describe, it, expect, vi } from 'vitest';
+import { waitFor, act, fireEvent } from '@testing-library/react';
+import { installFetch } from './helpers/fetchMock.js';
+import { renderApp } from './helpers/renderApp.jsx';
+import { mqttMock } from './helpers/mqttMock.js';
+import { chartState } from './helpers/chartMock.jsx';
+import { gapThresholdMs, rowsToSeries, appendPoint, EMPTY_SERIES } from '../src/lib/history.js';
+import { buildChartOptions, thresholdLinesPlugin } from '../src/lib/chartSetup.js';
+import { historyToCsv } from '../src/lib/csv.js';
+
+const TOPIC = 'rack01/telemetry';
+const USER = { token: 't', role: 'user' };
+const RULES = {
+  fan_temp_threshold: 45,
+  critical_temp_threshold: 50,
+  humidity_alert_threshold: 80,
+  fan_rule_enabled: true,
+  leak_alarm_enabled: true,
+  humidity_alarm_enabled: true,
+  critical_power_enabled: false,
+  mode: 'auto',
+};
+
+function gapRows() {
+  return [
+    { temperature: 25, humidity: 50, water_leak: false, timestamp: '2026-11-17T00:00:00Z' },
+    { temperature: null, humidity: null, water_leak: false, timestamp: '2026-11-17T00:30:00Z' },
+    { temperature: 26, humidity: 51, water_leak: false, timestamp: '2026-11-17T01:00:00Z' },
+  ];
+}
+
+function setup(routes = {}) {
+  window.RACK_CONFIG = { mqttUrl: 'wss://example.test/mqtt', telemetryTopic: TOPIC };
+  installFetch({ 'GET /api/rules': { status: 200, body: RULES }, ...routes });
+  return renderApp({ storage: USER });
+}
+
+function emit(payload) {
+  act(() => {
+    mqttMock.clients[0].emit('message', TOPIC, Buffer.from(JSON.stringify(payload)));
+  });
+}
+
+describe('gapThresholdMs', () => {
+  it.each([
+    ['realtime', 15000],
+    ['1h', 21645],
+    ['24h', 519441],
+    ['7d', 3636075],
+  ])('%s -> %i', (range, ms) => {
+    expect(gapThresholdMs(range)).toBe(ms);
+  });
+});
+
+describe('series keep real gaps', () => {
+  it('rowsToSeries keeps null rows as null', () => {
+    const s = rowsToSeries('1h', gapRows());
+    expect(s.labels).toHaveLength(3);
+    expect(s.temps[1]).toBeNull();
+    expect(s.hums[1]).toBeNull();
+    expect(s.temps[0]).toBe(25);
+  });
+
+  it('rows with a broken timestamp are still dropped', () => {
+    const rows = [...gapRows(), { temperature: 1, humidity: 1, timestamp: 'nope' }, null];
+    expect(rowsToSeries('1h', rows).labels).toHaveLength(3);
+  });
+
+  it('appendPoint uses null for a sensor_error reading', () => {
+    const s = appendPoint(EMPTY_SERIES, { sensor_error: 'dht22', temperature: undefined, humidity: undefined }, new Date(1000));
+    expect(s.labels).toEqual([1000]);
+    expect(s.temps).toEqual([null]);
+    expect(s.hums).toEqual([null]);
+  });
+});
+
+describe('buildChartOptions: spanGaps and threshold lines', () => {
+  it('spanGaps equals the gap threshold of the range', () => {
+    expect(buildChartOptions('light', { range: '7d' }).spanGaps).toBe(3636075);
+    expect(buildChartOptions('light').spanGaps).toBe(15000);
+  });
+
+  it('threshold lines come from rules with DESIGN.md warn/crit colours', () => {
+    const o = buildChartOptions('light', { range: '1h', thresholds: { fan: 45, critical: 50 } });
+    const lines = o.plugins.thresholdLines.lines;
+    expect(lines.map((l) => l.value)).toEqual([45, 50]);
+    expect(lines.map((l) => l.label)).toEqual(['Quạt 45 °C', 'Nguy hiểm 50 °C']);
+    expect(lines[0].color).toBe('#e8890c');
+    expect(lines[1].color).toBe('#c62828');
+    expect(o.scales.y.suggestedMax).toBeGreaterThanOrEqual(55);
+  });
+
+  it('no thresholds -> no lines', () => {
+    expect(buildChartOptions('light', { range: '1h' }).plugins.thresholdLines.lines).toEqual([]);
+    expect(buildChartOptions('light', { range: '1h', thresholds: {} }).plugins.thresholdLines.lines).toEqual([]);
+  });
+});
+
+describe('thresholdLinesPlugin', () => {
+  function fakeChart() {
+    const ctx = Object.fromEntries(
+      ['save', 'restore', 'beginPath', 'moveTo', 'lineTo', 'stroke', 'setLineDash', 'fillText'].map((n) => [n, vi.fn()])
+    );
+    return {
+      ctx,
+      chartArea: { top: 0, bottom: 200, left: 0, right: 300 },
+      scales: { y: { getPixelForValue: (v) => 200 - v * 2 } },
+    };
+  }
+
+  it('is registered under the id thresholdLines', () => {
+    expect(thresholdLinesPlugin.id).toBe('thresholdLines');
+  });
+
+  it('draws dashed lines', () => {
+    const chart = fakeChart();
+    thresholdLinesPlugin.afterDatasetsDraw(chart, {}, { lines: [{ value: 45, label: 'a', color: '#000' }, { value: 50, label: 'b', color: '#000' }] });
+    expect(chart.ctx.setLineDash).toHaveBeenCalledWith([6, 4]);
+    expect(chart.ctx.moveTo).toHaveBeenCalledTimes(2);
+    expect(chart.ctx.lineTo).toHaveBeenCalledTimes(2);
+    expect(chart.ctx.fillText).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips values outside the chart area', () => {
+    const chart = fakeChart();
+    thresholdLinesPlugin.afterDatasetsDraw(chart, {}, { lines: [{ value: 45 }, { value: 150 }, { value: -5 }] });
+    expect(chart.ctx.moveTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing without lines', () => {
+    const chart = fakeChart();
+    expect(() => thresholdLinesPlugin.afterDatasetsDraw(chart, {}, undefined)).not.toThrow();
+    expect(chart.ctx.moveTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('HistoryPanel integration', () => {
+  it('24h draws a null gap and sets spanGaps', async () => {
+    setup({ 'GET /api/history?range=24h': { status: 200, body: gapRows() } });
+    await act(async () => {
+      fireEvent.click(document.querySelector('button[data-range="24h"]'));
+    });
+    await waitFor(() => expect(chartState.props.data.labels).toHaveLength(3));
+    expect(chartState.props.data.datasets[0].data[1]).toBeNull();
+    expect(chartState.props.options.spanGaps).toBe(519441);
+    expect(document.getElementById('historyMsg').textContent).toBe('');
+  });
+
+  it('chart thresholds come from /api/rules', async () => {
+    setup();
+    await waitFor(() =>
+      expect(chartState.props.options.plugins.thresholdLines.lines.map((l) => l.value)).toEqual([45, 50])
+    );
+  });
+
+  it('options identity is stable across readings (zoom is not reset)', async () => {
+    setup();
+    await waitFor(() => expect(chartState.props.options.plugins.thresholdLines.lines).toHaveLength(2));
+    emit({ temperature: 30, humidity: 50, water_leak: false });
+    const first = chartState.props.options;
+    emit({ temperature: 31, humidity: 51, water_leak: false });
+    expect(chartState.props.options).toBe(first);
+    expect(chartState.props.data.labels).toHaveLength(2);
+  });
+
+  it('realtime sensor_error adds a null point', () => {
+    setup();
+    emit({ temperature: 30, humidity: 50, water_leak: false });
+    emit({ sensor_error: 'dht22', water_leak: false });
+    expect(Array.from(chartState.props.data.datasets[0].data)).toEqual([30, null]);
+  });
+
+  it('a history with only null values shows the empty message', async () => {
+    const allNull = gapRows().map((r) => ({ ...r, temperature: null, humidity: null }));
+    setup({ 'GET /api/history?range=1h': { status: 200, body: allNull } });
+    await act(async () => {
+      fireEvent.click(document.querySelector('button[data-range="1h"]'));
+    });
+    await waitFor(() => expect(document.getElementById('historyMsg').textContent).toBe('Chưa có dữ liệu trong khoảng này'));
+    expect(chartState.props.data.labels).toHaveLength(0);
+  });
+});
+
+describe('csv', () => {
+  it('csv keeps null rows as empty cells', () => {
+    const line = historyToCsv(gapRows()).slice(1).split('\r\n')[2];
+    expect(line.split(',').slice(-3)).toEqual(['', '', 'false']);
+  });
+});

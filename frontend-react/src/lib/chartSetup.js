@@ -9,9 +9,53 @@ import {
   Legend,
 } from 'chart.js';
 import zoomPlugin from 'chartjs-plugin-zoom';
-import { formatVnTime, formatVnDateTime } from './format.js';
+import { formatVnTime, formatVnDateTime, isFiniteNumber } from './format.js';
+import { gapThresholdMs } from './history.js';
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend, zoomPlugin);
+// Màu ngưỡng theo token DESIGN.md: state-warn-band (quạt), state-crit (nguy hiểm).
+export const THRESHOLD_WARN = '#e8890c';
+export const THRESHOLD_CRIT = '#c62828';
+
+// Vẽ đường ngang nét đứt mảnh tại các ngưỡng nhiệt độ (trục y), nhãn Barlow Condensed ở mép phải; không đổ bóng.
+export const thresholdLinesPlugin = {
+  id: 'thresholdLines',
+  afterDatasetsDraw(chart, _args, opts) {
+    const lines = opts && opts.lines;
+    if (!Array.isArray(lines) || lines.length === 0) return;
+    const { ctx, chartArea, scales } = chart;
+    const y = scales && scales.y;
+    if (!y || !chartArea) return;
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1;
+    ctx.font = "600 12px 'Barlow Condensed', sans-serif";
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    lines.forEach((line) => {
+      const py = y.getPixelForValue(line.value);
+      if (!isFiniteNumber(py) || py < chartArea.top || py > chartArea.bottom) return;
+      ctx.strokeStyle = line.color;
+      ctx.fillStyle = line.color;
+      ctx.beginPath();
+      ctx.moveTo(chartArea.left, py);
+      ctx.lineTo(chartArea.right, py);
+      ctx.stroke();
+      if (line.label) ctx.fillText(line.label, chartArea.right - 4, py - 2);
+    });
+    ctx.restore();
+  },
+};
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend, zoomPlugin, thresholdLinesPlugin);
+
+// thresholds: { fan, critical } (°C) lấy từ /api/rules; thiếu hoặc không hữu hạn thì bỏ đường đó.
+export function thresholdLines(thresholds) {
+  const t = thresholds || {};
+  const lines = [];
+  if (isFiniteNumber(t.fan)) lines.push({ value: t.fan, label: `Quạt ${t.fan} °C`, color: THRESHOLD_WARN });
+  if (isFiniteNumber(t.critical)) lines.push({ value: t.critical, label: `Nguy hiểm ${t.critical} °C`, color: THRESHOLD_CRIT });
+  return lines;
+}
 
 // Theo createChart() của Frontend/app.js; màu theo bảng giờ tàu (xanh men = nhiệt độ, xanh xám = độ ẩm).
 export const datasetStyles = [
@@ -74,7 +118,7 @@ export function niceTimeTicks(min, max, maxTicks = 7) {
 // Ở chế độ realtime mỗi lần đo mới dịch bộ đệm 20 điểm đi một ô, nên vùng vừa phóng to trôi mất sau vài giây.
 // Nay trục x là linear theo thời gian (ms): cửa sổ zoom gắn với thời điểm, không trôi.
 // onZoomChange(true) gọi sau mỗi lần người dùng zoom/pan (để bật nút "Đặt lại zoom").
-export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomChange } = {}) {
+export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomChange, thresholds } = {}) {
   const dark = theme === 'dark';
   const tickGrid = dark ? { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } } : {};
   const titleColor = dark ? { color: DARK_TICK } : {};
@@ -82,9 +126,13 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
   const changed = () => {
     if (onZoomChange) onZoomChange(true);
   };
+  const lines = thresholdLines(thresholds);
+  const topLine = lines.reduce((m, l) => Math.max(m, l.value), -Infinity);
   return {
     responsive: true,
     maintainAspectRatio: false,
+    // Số: ngắt đường ở điểm null và ở khoảng cách lớn hơn ngưỡng (đơn vị ms của trục x).
+    spanGaps: gapThresholdMs(range),
     interaction: { mode: 'index', intersect: false },
     scales: {
       x: {
@@ -106,7 +154,7 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
         type: 'linear',
         position: 'left',
         suggestedMin: 20,
-        suggestedMax: 50,
+        suggestedMax: lines.length ? Math.max(50, topLine + 5) : 50,
         title: { display: true, text: 'Nhiệt độ (°C)', ...titleColor },
         ...tickGrid,
       },
@@ -122,6 +170,7 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
     },
     plugins: {
       ...(dark ? { legend: { labels: { color: DARK_TICK } } } : {}),
+      thresholdLines: { lines },
       tooltip: {
         callbacks: {
           title: (items) => (items && items.length ? fmt(items[0].parsed.x) : ''),

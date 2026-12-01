@@ -113,12 +113,13 @@ describe('realtime buffer', () => {
     expect(labels()).toHaveLength(2);
   });
 
-  it('sensor-error packet does not add a chart point', () => {
+  it('sensor-error packet adds a null point', () => {
     setup();
     live(30, 40);
     emitLive({ sensor_error: 'dht22', water_leak: false });
-    expect(labels()).toHaveLength(1);
-    expect(temps()).toEqual([30]);
+    expect(labels()).toHaveLength(2);
+    expect(temps()).toEqual([30, null]);
+    expect(hums()).toEqual([40, null]);
   });
 
   it('clicking Realtime while already realtime keeps the points', async () => {
@@ -193,8 +194,8 @@ describe('history ranges', () => {
 
   it('all rows invalid shows the empty message', async () => {
     const bad = [
-      { temperature: null, humidity: 50, timestamp: '2026-11-17T00:00:00Z' },
-      { temperature: 25, humidity: 'x', timestamp: '2026-11-17T01:00:00Z' },
+      { temperature: null, humidity: null, timestamp: '2026-11-17T00:00:00Z' },
+      { temperature: 'x', humidity: 'y', timestamp: '2026-11-17T01:00:00Z' },
     ];
     setup({ 'GET /api/history?range=1h': { status: 200, body: bad } });
     await click('1h');
@@ -202,7 +203,7 @@ describe('history ranges', () => {
     expect(labels()).toHaveLength(0);
   });
 
-  it('row with null temperature is skipped', async () => {
+  it('row with null temperature becomes a gap', async () => {
     const mixed = [
       { temperature: 25, humidity: 50, timestamp: '2026-11-17T00:00:00Z' },
       {
@@ -216,9 +217,9 @@ describe('history ranges', () => {
     ];
     setup({ 'GET /api/history?range=1h': { status: 200, body: mixed } });
     await click('1h');
-    await waitFor(() => expect(labels()).toHaveLength(2));
-    expect(temps()).toEqual([25, 26]);
-    expect(hums()).toEqual([50, 51]);
+    await waitFor(() => expect(labels()).toHaveLength(3));
+    expect(temps()).toEqual([25, null, 26]);
+    expect(hums()).toEqual([50, null, 51]);
     expect(msg()).toBe('');
   });
 
