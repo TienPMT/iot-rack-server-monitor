@@ -73,7 +73,7 @@ describe('login page', () => {
     );
     await fillLogin(user);
     await waitFor(() =>
-      expect(errorBox().textContent).toBe('Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.')
+      expect(errorBox().textContent).toBe('Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau.')
     );
   });
 
@@ -106,12 +106,13 @@ describe('login page', () => {
     );
     await user.click(screen.getByText('Chưa có tài khoản? Đăng ký tại đây'));
     await user.type(document.getElementById('regUsername'), 'newbie');
-    await user.type(document.getElementById('regPassword'), 'pw');
+    await user.type(document.getElementById('regPassword'), 'password1');
+    await user.type(document.getElementById('regConfirm'), 'password1');
     await user.click(screen.getByRole('button', { name: 'Đăng Ký' }));
     const msg = await screen.findByText('Đăng ký thành công! Đang chuyển về đăng nhập...');
     expect(msg).toHaveClass('alert-success');
     const call = calls.find((c) => c.url === '/api/register');
-    expect(JSON.parse(call.body)).toEqual({ username: 'newbie', password: 'pw', role: 'user' });
+    expect(JSON.parse(call.body)).toEqual({ username: 'newbie', password: 'password1', role: 'user' });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1500);
     });
@@ -124,8 +125,9 @@ describe('login page', () => {
       { hash: '#/login' }
     );
     await user.click(screen.getByText('Chưa có tài khoản? Đăng ký tại đây'));
-    await user.type(document.getElementById('regUsername'), 'x');
-    await user.type(document.getElementById('regPassword'), 'y');
+    await user.type(document.getElementById('regUsername'), 'xyz');
+    await user.type(document.getElementById('regPassword'), 'password1');
+    await user.type(document.getElementById('regConfirm'), 'password1');
     await user.click(screen.getByRole('button', { name: 'Đăng Ký' }));
     const msg = await screen.findByText('Tên đã tồn tại');
     expect(msg).toHaveClass('alert-danger');
