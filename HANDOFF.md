@@ -39,7 +39,7 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 27 | `feat/react-27-chart-gaps` | #39 | Đường ngưỡng quạt/nguy hiểm trên biểu đồ, không nối qua chỗ mất dữ liệu (`spanGaps`) |
 | 28 | `feat/react-28-polish` | #40 | Tiêu đề trang, giờ cập nhật số đo, spinner tải lịch sử, footer |
 | 29 | `test/react-29-e2e-sync` | #41 (base `feat/react-28-polish`) | Gộp e2e #32 vào đỉnh chuỗi, cập nhật e2e theo giao diện mới |
-| 30 | `feat/react-30-ui-refresh` | #PR30 (base `test/react-29-e2e-sync`) | Giao diện kiểu Grafana/Vercel (Inter), tách header và dải trạng thái, bỏ sticky bảng sự kiện, sửa trục thời gian realtime, e2e chart-axis và status-strip |
+| 30 | `feat/react-30-ui-refresh` | #42 (base `test/react-29-e2e-sync`) | Giao diện kiểu Grafana/Vercel (Inter), tách header và dải trạng thái, bỏ sticky bảng sự kiện, sửa trục thời gian realtime, e2e chart-axis và status-strip |
 
 **Chỉ cần merge nhánh `feat/react-30-ui-refresh` (PR bước 30) vào master một lần, thay cho #41**: nhánh này là đỉnh chuỗi, chứa toàn bộ #12-#30, #32-#41. Không merge từng PR lẻ.
 
