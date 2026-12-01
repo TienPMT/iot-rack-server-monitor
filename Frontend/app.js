@@ -389,13 +389,48 @@
       data.labels.push(formatVnTime(new Date()));
       data.datasets[0].data.push(reading.temperature);
       data.datasets[1].data.push(reading.humidity);
+      var removed = 0;
       while (data.labels.length > MAX_POINTS) {
         data.labels.shift();
         data.datasets[0].data.shift();
         data.datasets[1].data.shift();
+        removed++;
       }
+      if (!followZoomWindow(removed)) historyChart.update();
+    }
+  }
+
+  // The zoom plugin stores the zoom window as label indexes (category x axis)
+  // in options.scales.x.min/max. Realtime push + shift() moves the data under
+  // those fixed indexes, so the window must be moved with it. Returns true when
+  // it already redrew the chart.
+  function followZoomWindow(removed) {
+    var x = historyChart.options && historyChart.options.scales && historyChart.options.scales.x;
+    if (!x || typeof x.min !== 'number' || typeof x.max !== 'number') return false;
+    var last = historyChart.data.labels.length - 1;
+    var prevLast = last - 1 + removed; // newest index before this push
+    var width = x.max - x.min;
+    if (width >= prevLast) {
+      // Window covered every point (e.g. a wheel on too few points): not a real zoom.
+      resetChartZoom();
+      return true;
+    }
+    var min, max;
+    if (x.max >= prevLast) {
+      max = last; // was showing the newest point: keep following it
+      min = max - width;
+    } else {
+      min = Math.max(0, x.min - removed); // keep the same points in view
+      max = min + width;
+    }
+    if (typeof historyChart.zoomScale === 'function') {
+      historyChart.zoomScale('x', { min: min, max: max }, 'none');
+    } else {
+      x.min = min;
+      x.max = max;
       historyChart.update();
     }
+    return true;
   }
 
   function setHistoryMsg(text) {
@@ -637,6 +672,8 @@
       historyChart = createChart();
       var canvas = $('historyChart');
       if (canvas) canvas.addEventListener('dblclick', resetChartZoom);
+      var resetBtn = $('resetZoomBtn');
+      if (resetBtn) resetBtn.addEventListener('click', resetChartZoom);
     } catch (_) {
       historyChart = null;
       setHistoryMsg(CHART_MISSING_MSG);
