@@ -249,8 +249,6 @@ a { text-underline-offset: 0.2em; }
 }
 /* Dưới 576px chỉ còn biểu tượng; nhãn vẫn nằm trong cây truy cập (ẩn bằng clip, không dùng display:none) */
 @media (max-width: 575.98px) {
-    .status-chip { font-size: 14px; }
-    .stat-tile { padding: 10px 12px; gap: 10px; }
     .btn-ghost .btn-label {
         position: absolute;
         width: 1px;
@@ -633,3 +631,11 @@ a { text-underline-offset: 0.2em; }
     overflow-wrap: anywhere;
 }
 .site-footer a { color: inherit; text-decoration: underline; }
+
+/* Điện thoại: dải trạng thái 2x2 chỉ còn giá trị 14px một dòng (bỏ ô biểu tượng), chú thích cắt bằng dấu ba chấm.
+   Đặt cuối file để thắng các quy tắc nền của .stat-tile / .status-chip ở trên. */
+@media (max-width: 575.98px) {
+    .stat-tile .stat-icon { display: none; }
+    .stat-tile { padding: 10px 12px; }
+    .stat-tile .status-chip { font-size: 14px; }
+}

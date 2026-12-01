@@ -105,6 +105,17 @@ describe('Grafana / Vercel theme', () => {
     expect(css).toMatch(/scrollbar-width:\s*thin/);
   });
 
+  it('phone (< 576px): status tiles drop the icon square, pad 10px 12px and use 14px values', () => {
+    // Khối cuối file: phải đứng SAU các quy tắc nền .stat-tile/.status-chip/.stat-icon thì mới thắng được chúng.
+    const at = css.lastIndexOf('@media (max-width: 575.98px)');
+    expect(at).toBeGreaterThan(css.indexOf('.stat-icon {'));
+    expect(at).toBeGreaterThan(css.indexOf('.status-chip {'));
+    const phone = css.slice(at);
+    expect(phone).toMatch(/\.stat-icon\s*\{\s*display:\s*none/);
+    expect(phone).toMatch(/\.stat-tile\s*\{[^}]*padding:\s*10px 12px/);
+    expect(phone).toMatch(/\.status-chip\s*\{[^}]*font-size:\s*14px/);
+  });
+
   it('loads Bootstrap Icons from the pinned package (no CDN)', () => {
     expect(main).toContain("import 'bootstrap-icons/font/bootstrap-icons.min.css';");
   });

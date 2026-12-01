@@ -100,37 +100,54 @@ describe('buildChartOptions: spanGaps and threshold lines', () => {
 
 describe('realtime x axis', () => {
   const T = Date.UTC(2026, 11, 1, 16, 11, 0);
-  const scaleAt = (min, max, opts = {}) => ({ min, max, options: opts });
+  // Giống Chart.js thật: dữ liệu [dMin, dMax] qua getMinMax; scale.min/max là khoảng SAU khi đệm.
+  // Một điểm (min === max) bị đệm ±5% giá trị, tức hàng chục tỉ ms với mốc thời gian: đây là lỗi 00:00:00 lặp lại.
+  const scaleOf = (dMin, dMax, min, max, opts = {}) => ({ min, max, options: opts, getMinMax: () => ({ min: dMin, max: dMax }) });
 
-  it('one realtime point gets a 60 s window ending at the point', () => {
+  it('one realtime point: window is the 60 s ending at the point, even though Chart.js padded +-5%', () => {
     const o = buildChartOptions('light', { range: 'realtime' });
-    const s = scaleAt(T - 1, T + 1); // Chart.js đệm ±1 khi min === max
+    const s = scaleOf(T, T, T * 0.95, T * 1.05);
     o.scales.x.afterDataLimits(s);
+    expect(s.max).toBe(T);
     expect(s.max - s.min).toBe(60000);
-    expect(s.max).toBe(T + 1);
-    const ticks = niceTimeTicks(s.min, s.max);
-    const labels = ticks.map((t) => timeFormatter('realtime')(t));
+    const labels = niceTimeTicks(s.min, s.max).map((t) => timeFormatter('realtime')(t));
     expect(new Set(labels).size).toBe(labels.length);
     expect(labels.length).toBeGreaterThan(3);
-    expect(labels.every((l) => l !== '00:00:00')).toBe(true);
+    expect(labels).not.toContain('00:00:00');
+  });
+
+  it('a few points inside 60 s are widened backwards from the last point', () => {
+    const o = buildChartOptions('light', { range: 'realtime' });
+    const s = scaleOf(T, T + 10000, T, T + 10000);
+    o.scales.x.afterDataLimits(s);
+    expect([s.min, s.max]).toEqual([T + 10000 - 60000, T + 10000]);
+  });
+
+  it('no points yet: the window ends now, not at epoch 0', () => {
+    const o = buildChartOptions('light', { range: 'realtime' });
+    const s = scaleOf(Infinity, -Infinity, 0, 1);
+    const before = Date.now();
+    o.scales.x.afterDataLimits(s);
+    expect(s.max).toBeGreaterThanOrEqual(before);
+    expect(s.max - s.min).toBe(60000);
   });
 
   it('keeps the natural range once the span is 60 s or more', () => {
     const o = buildChartOptions('light', { range: 'realtime' });
-    const s = scaleAt(T, T + 61000);
+    const s = scaleOf(T, T + 61000, T, T + 61000);
     o.scales.x.afterDataLimits(s);
     expect([s.min, s.max]).toEqual([T, T + 61000]);
   });
 
   it('leaves history ranges and user zoom windows alone', () => {
     const h = buildChartOptions('light', { range: '1h' });
-    const s1 = scaleAt(T, T + 1000);
+    const s1 = scaleOf(T, T, T * 0.95, T * 1.05);
     h.scales.x.afterDataLimits(s1);
-    expect(s1.min).toBe(T);
+    expect(s1.min).toBe(T * 0.95);
     const r = buildChartOptions('light', { range: 'realtime' });
-    const s2 = scaleAt(T, T + 20000, { min: T, max: T + 20000 }); // plugin zoom ghi min/max vào options
+    const s2 = scaleOf(T, T + 20000, T + 5000, T + 15000, { min: T + 5000, max: T + 15000 }); // plugin zoom ghi min/max vào options
     r.scales.x.afterDataLimits(s2);
-    expect(s2.min).toBe(T);
+    expect([s2.min, s2.max]).toEqual([T + 5000, T + 15000]);
   });
 });
 

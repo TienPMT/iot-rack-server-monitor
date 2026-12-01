@@ -147,15 +147,21 @@ export function buildChartOptions(theme = 'light', { range = 'realtime', onZoomC
     scales: {
       x: {
         type: 'linear',
+        bounds: 'data', // biên đúng bằng khoảng dữ liệu (mặc định 'ticks' nới biên ra tới mốc làm tròn của bộ sinh mốc số)
         ...tickGrid,
         // Gọi lại sau mỗi lần Chart.js tính khoảng dữ liệu, nên options không cần tạo lại khi có điểm mới (zoom giữ nguyên).
+        // Phải xét khoảng dữ liệu thật (getMinMax) chứ không phải scale.min/max: với một điểm (min === max) Chart.js đệm
+        // ±5% giá trị, tức hàng chục tỉ ms với mốc thời gian, và mọi mốc trục làm tròn thành 00:00:00.
         afterDataLimits: (scale) => {
           if (range !== 'realtime') return;
           const o = scale.options || {};
           if (isFiniteNumber(o.min) || isFiniteNumber(o.max)) return; // người dùng đang zoom/pan: không ép khoảng
-          if (isFiniteNumber(scale.min) && isFiniteNumber(scale.max) && scale.max - scale.min < REALTIME_MIN_SPAN_MS) {
-            scale.min = scale.max - REALTIME_MIN_SPAN_MS;
-          }
+          const data = scale.getMinMax(false);
+          const hasData = isFiniteNumber(data.min) && isFiniteNumber(data.max);
+          if (hasData && data.max - data.min >= REALTIME_MIN_SPAN_MS) return;
+          const end = hasData ? data.max : Date.now();
+          scale.max = end;
+          scale.min = end - REALTIME_MIN_SPAN_MS;
         },
         afterBuildTicks: (scale) => {
           const ticks = niceTimeTicks(scale.min, scale.max, 7);
