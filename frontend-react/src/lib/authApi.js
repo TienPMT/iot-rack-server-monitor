@@ -13,5 +13,5 @@ export async function postJson(path, body) {
   } catch (_) {
     data = null;
   }
-  return { status: res.status, ok: res.ok, data };
+  return { status: res.status, ok: res.ok, data, retryAfter: res.headers?.get?.('Retry-After') ?? null };
 }
