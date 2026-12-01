@@ -25,4 +25,11 @@ describe.skipIf(!existsSync(distIndex))('committed production build (dist/)', ()
   it('uses relative asset paths', () => {
     expect(html()).toContain('./assets/');
   });
+
+  it('ships the PWA files and links the manifest', () => {
+    for (const f of ['sw.js', 'manifest.webmanifest', 'icons/icon-192.png']) {
+      expect(existsSync(path.join(root, 'dist', f)), f).toBe(true);
+    }
+    expect(html()).toContain('rel="manifest"');
+  });
 });

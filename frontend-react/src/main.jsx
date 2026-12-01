@@ -12,6 +12,7 @@ import '@fontsource/barlow/600.css';
 import './styles/style.css';
 import App from './App.jsx';
 import { applyTheme, getStoredTheme } from './lib/theme.js';
+import { registerServiceWorker } from './lib/pwa.js';
 
 applyTheme(getStoredTheme());
 
@@ -20,3 +21,5 @@ createRoot(document.getElementById('root')).render(
     <App />
   </React.StrictMode>
 );
+
+registerServiceWorker();
