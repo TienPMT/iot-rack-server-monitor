@@ -422,3 +422,27 @@ a { text-underline-offset: 0.2em; }
 @media (min-width: 1200px) {
     .event-board { position: sticky; top: 9.5rem; }
 }
+
+/* ===== Thẻ độ trễ lệnh: bảng số đo nhỏ dưới bảng sự kiện ===== */
+.latency-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem 0.8rem;
+}
+.latency-stat dt {
+    font-family: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rack-muted);
+}
+.latency-stat dd {
+    margin: 0;
+    font-family: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1.1;
+    color: var(--rack-ink);
+}
+.latency-note { color: var(--rack-muted); }

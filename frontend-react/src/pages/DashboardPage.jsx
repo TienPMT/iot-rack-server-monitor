@@ -6,6 +6,7 @@ import RulesCard from '../components/RulesCard.jsx';
 import ControlCard from '../components/ControlCard.jsx';
 import HistoryPanel from '../components/HistoryPanel.jsx';
 import EventBoard from '../components/EventBoard.jsx';
+import LatencyCard from '../components/LatencyCard.jsx';
 import AlertBanner from '../components/AlertBanner.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
@@ -91,6 +92,7 @@ export default function DashboardPage() {
           </div>
           <div className="col-12 col-xl-4">
             <EventBoard deviceEvents={status.data?.events} sessionEvents={sessionEvents} />
+            <LatencyCard />
           </div>
         </div>
         {isAdmin && (
