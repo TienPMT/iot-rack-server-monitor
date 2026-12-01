@@ -27,4 +27,7 @@ Frontend/config.js
 frontend-react/node_modules/
 frontend-react/public/config.js
 frontend-react/dist/config.js
+# Kết quả chạy E2E Playwright
+frontend-react/test-results/
+frontend-react/playwright-report/
 !frontend-react/package-lock.json
