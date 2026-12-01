@@ -29,7 +29,7 @@ PR xếp chồng (stacked), **không merge**: nhánh bước N tách từ nhánh
 | 17 | `docs/react-17-deploy` | #28 | `docs/deploy.md` mục 10c (bật React trên EC2), README |
 | 18 | `docs/react-18-handoff` | #29 | Cập nhật spec frontend, file này |
 | 19 | `fix/react-19-audit` | #30 | Vá phụ thuộc theo `npm audit`, bật future flag React Router, build lại `dist/` |
-| 20 | `test/react-20-e2e` | (agent khác) | Playwright e2e (không thuộc bước 21) |
+| 20 | `test/react-20-e2e` | #32 | Playwright e2e (làm riêng, không thuộc bước 21) |
 | 21 | `feat/react-21-iot-ui` | (PR mới, base `fix/react-19-audit`) | Sửa zoom biểu đồ, giao diện IoT (tối mặc định), thanh trạng thái, gauge, cảnh báo, sparkline, thống kê, toàn màn hình |
 
 ## Bước 21: zoom và giao diện IoT
