@@ -4,6 +4,7 @@ import {
   seriesStats,
   relativeTime,
 } from '../src/lib/insights.js';
+import { deviceAlertState } from '../src/lib/deviceBadge.js';
 
 const RULES = { fan_temp_threshold: 30, critical_temp_threshold: 40, humidity_alert_threshold: 80 };
 
@@ -33,16 +34,61 @@ describe('alertsFor', () => {
     ]);
   });
 
-  it('thresholds are only checked when rules are loaded; sensor error is a warning', () => {
+  it('thresholds are only checked when rules are loaded', () => {
     expect(alertsFor({ temperature: 90, humidity: 99, water_leak: false }, null)).toEqual([]);
+  });
+
+  it('sensor error is critical', () => {
     expect(alertsFor({ sensor_error: 'dht22', water_leak: false }, RULES)).toEqual([
-      { level: 'warn', key: 'sensor', text: 'Lỗi cảm biến nhiệt độ/độ ẩm' },
+      { level: 'critical', key: 'sensor', text: 'Lỗi cảm biến nhiệt độ/độ ẩm' },
     ]);
+  });
+
+  it('offline device is critical, even before any reading', () => {
+    expect(alertsFor(null, RULES, { offline: true })).toEqual([
+      { level: 'critical', key: 'offline', text: 'Thiết bị mất kết nối (offline)' },
+    ]);
+  });
+
+  it('stale telemetry is critical and mentions the last time', () => {
+    const a = alertsFor(null, RULES, { stale: true, lastTelemetryAt: '2026-11-30T03:00:00Z' });
+    expect(a).toHaveLength(1);
+    expect(a[0]).toMatchObject({ level: 'critical', key: 'stale' });
+    expect(a[0].text.startsWith('Mất dữ liệu từ thiết bị')).toBe(true);
+    expect(alertsFor(null, RULES, { stale: true })[0].text).toBe('Mất dữ liệu từ thiết bị');
+  });
+
+  it('device alerts sort with the other critical ones, warnings stay last', () => {
+    const a = alertsFor({ temperature: 31, humidity: 50, water_leak: true }, RULES, { offline: true });
+    expect(a.map((x) => x.key)).toEqual(['offline', 'leak', 'temp']);
+    expect(a.map((x) => x.level)).toEqual(['critical', 'critical', 'warn']);
+  });
+
+  it('a healthy device adds nothing', () => {
+    expect(alertsFor(null, RULES, { offline: false, stale: false })).toEqual([]);
   });
 
   it('critical alerts come first', () => {
     const a = alertsFor({ temperature: 31, humidity: 85, water_leak: true }, RULES);
     expect(a.map((x) => x.key)).toEqual(['leak', 'temp', 'hum']);
+  });
+});
+
+describe('deviceAlertState', () => {
+  it('maps /api/device/status to offline/stale flags', () => {
+    expect(deviceAlertState({ status: 'offline' })).toEqual({ offline: true, stale: false });
+    expect(deviceAlertState({ status: 'online', telemetry_stale: true })).toEqual({ offline: false, stale: true });
+    expect(deviceAlertState({ telemetry_stale: true })).toMatchObject({ stale: true });
+    expect(deviceAlertState({ status: 'online' })).toEqual({ offline: false, stale: false });
+    expect(deviceAlertState(null)).toEqual({ offline: false, stale: false });
+  });
+
+  it('carries last_telemetry_at for the stale text', () => {
+    expect(deviceAlertState({ telemetry_stale: true, last_telemetry_at: '2026-11-30T03:00:00Z' })).toEqual({
+      offline: false,
+      stale: true,
+      lastTelemetryAt: '2026-11-30T03:00:00Z',
+    });
   });
 });
 

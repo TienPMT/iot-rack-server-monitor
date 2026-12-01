@@ -1,9 +1,6 @@
-import { alertsFor } from '../lib/insights.js';
-
-// Dải cảnh báo dưới thanh trạng thái: rò nước, vượt ngưỡng nhiệt độ/độ ẩm (theo rules), lỗi cảm biến.
+// Dải cảnh báo dưới thanh trạng thái: mất kết nối/mất dữ liệu, rò nước, lỗi cảm biến, vượt ngưỡng (theo rules).
 // Ẩn hẳn khi mọi thứ bình thường.
-export default function AlertBanner({ reading, rules }) {
-  const alerts = alertsFor(reading, rules);
+export default function AlertBanner({ alerts }) {
   if (!alerts.length) return null;
   const critical = alerts[0].level === 'critical';
   return (

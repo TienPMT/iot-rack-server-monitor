@@ -1,4 +1,5 @@
 import ThemeToggle from './ThemeToggle.jsx';
+import NotifyToggle from './NotifyToggle.jsx';
 import { useNow } from '../hooks/useNow.js';
 import { relativeTime } from '../lib/insights.js';
 
@@ -35,6 +36,7 @@ export default function Header({ roleLabel, badge, modeInfo, mqttStatus, lastSee
               {roleLabel}
             </span>
             <ThemeToggle className="btn-plate" />
+            <NotifyToggle className="btn-plate" />
             <button id="logoutBtn" className="btn btn-outline-light btn-plate btn-sm text-nowrap" onClick={onLogout}>
               Đăng xuất
             </button>

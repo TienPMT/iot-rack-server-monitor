@@ -1,18 +1,26 @@
 // Tính toán phụ cho giao diện: cảnh báo, thống kê, thời gian tương đối.
 // Chỉ dùng dữ liệu thật (gói MQTT, /api/history, /api/rules, /api/device/status), không sinh số liệu.
-import { formatOneDecimal, isFiniteNumber } from './format.js';
+import { formatOneDecimal, formatVnDateTime, isFiniteNumber } from './format.js';
 import { tempLevel, humidityLevel } from './telemetry.js';
 
 const LEAK_TEXT = 'Phát hiện rò nước trong tủ rack';
 const SENSOR_TEXT = 'Lỗi cảm biến nhiệt độ/độ ẩm';
+const OFFLINE_TEXT = 'Thiết bị mất kết nối (offline)';
+const STALE_TEXT = 'Mất dữ liệu từ thiết bị';
 
 // Danh sách cảnh báo hiện tại, nặng trước. Ngưỡng chỉ xét khi đã tải được rules (giống tô màu card).
-export function alertsFor(reading, rules) {
-  if (!reading) return [];
+// device: { offline, stale, lastTelemetryAt } từ deviceAlertState(); mất kết nối/mất dữ liệu/lỗi cảm biến là critical.
+export function alertsFor(reading, rules, device) {
   const list = [];
+  if (device && device.offline) list.push({ level: 'critical', key: 'offline', text: OFFLINE_TEXT });
+  if (device && device.stale) {
+    const when = device.lastTelemetryAt ? formatVnDateTime(device.lastTelemetryAt) : '';
+    list.push({ level: 'critical', key: 'stale', text: when ? `${STALE_TEXT} (lần cuối ${when})` : STALE_TEXT });
+  }
+  if (!reading) return sortBySeverity(list);
   if (reading.water_leak === true) list.push({ level: 'critical', key: 'leak', text: LEAK_TEXT });
   if (reading.sensor_error) {
-    list.push({ level: 'warn', key: 'sensor', text: SENSOR_TEXT });
+    list.push({ level: 'critical', key: 'sensor', text: SENSOR_TEXT });
   } else if (rules) {
     const t = reading.temperature;
     const h = reading.humidity;
@@ -38,6 +46,10 @@ export function alertsFor(reading, rules) {
       });
     }
   }
+  return sortBySeverity(list);
+}
+
+function sortBySeverity(list) {
   const rank = { critical: 0, warn: 1 };
   return list.sort((a, b) => rank[a.level] - rank[b.level]);
 }

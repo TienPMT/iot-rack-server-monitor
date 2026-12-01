@@ -11,8 +11,9 @@ import AlertBanner from '../components/AlertBanner.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
 import { useRules } from '../hooks/useRules.js';
+import { useCriticalNotifier } from '../hooks/useCriticalNotifier.js';
 import { getRole, clearSession } from '../lib/session.js';
-import { isOfflineBadge } from '../lib/deviceBadge.js';
+import { isOfflineBadge, deviceAlertState } from '../lib/deviceBadge.js';
 import { modeBadgeFor } from '../lib/rules.js';
 import { alertsFor } from '../lib/insights.js';
 import { alertOnsets } from '../lib/board.js';
@@ -63,6 +64,10 @@ export default function DashboardPage() {
     navigate('/login');
   }
 
+  // Banner và thông báo gộp cả số đo, ngưỡng lẫn trạng thái thiết bị (offline/mất dữ liệu).
+  const alerts = alertsFor(lastReading, rules, deviceAlertState(status.data));
+  useCriticalNotifier(alerts);
+
   const isAdmin = role === 'admin';
   // Lần đo cuối: gói MQTT mới nhất; chưa có thì dùng last_telemetry_at do backend ghi.
   const lastSeenAt = lastReading ? lastReading.at : status.data?.last_telemetry_at || null;
@@ -78,7 +83,7 @@ export default function DashboardPage() {
         onLogout={onLogout}
       />
       <main className="container-xl">
-        <AlertBanner reading={lastReading} rules={rules} />
+        <AlertBanner alerts={alerts} />
         <div className="row g-3">
           <div className="col-12 col-xl-8">
             <MetricCards reading={lastReading} rules={rules} />

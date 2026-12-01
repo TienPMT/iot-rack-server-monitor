@@ -29,3 +29,12 @@ export function pickDeviceBadge(data) {
 export function isOfflineBadge(b) {
   return b === DEVICE_BADGES.offline;
 }
+
+// Cờ cảnh báo từ /api/device/status cho alertsFor. Ưu tiên giống huy hiệu: mất kết nối thì không báo thêm mất dữ liệu.
+export function deviceAlertState(data) {
+  const offline = !!data && data.status === 'offline';
+  const stale = !!data && !offline && data.telemetry_stale === true;
+  const state = { offline, stale };
+  if (stale && data.last_telemetry_at) state.lastTelemetryAt = data.last_telemetry_at;
+  return state;
+}
