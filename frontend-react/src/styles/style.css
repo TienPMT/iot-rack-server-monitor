@@ -385,6 +385,7 @@ a { text-underline-offset: 0.2em; }
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-direction: column;
 }
 .auth-card {
     width: 100%;
@@ -446,3 +447,18 @@ a { text-underline-offset: 0.2em; }
     color: var(--rack-ink);
 }
 .latency-note { color: var(--rack-muted); }
+
+/* ===== Chân trang và dòng giờ cập nhật: nhỏ, mờ, không thêm màu ===== */
+.metrics-updated {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--rack-muted);
+}
+.site-footer {
+    padding: 1.25rem 1rem 0.5rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--rack-muted);
+    overflow-wrap: anywhere;
+}
+.site-footer a { color: inherit; text-decoration: underline; }

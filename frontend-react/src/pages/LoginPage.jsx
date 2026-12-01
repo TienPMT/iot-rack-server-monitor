@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { postJson } from '../lib/authApi.js';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import Footer from '../components/Footer.jsx';
 import { getToken, setSession } from '../lib/session.js';
 import {
   rateLimitMessage,
@@ -250,6 +251,7 @@ export default function LoginPage() {
           </form>
         </div>
       )}
+      <Footer />
     </div>
   );
 }

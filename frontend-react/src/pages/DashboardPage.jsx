@@ -8,6 +8,7 @@ import HistoryPanel from '../components/HistoryPanel.jsx';
 import EventBoard from '../components/EventBoard.jsx';
 import LatencyCard from '../components/LatencyCard.jsx';
 import AlertBanner from '../components/AlertBanner.jsx';
+import Footer from '../components/Footer.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
 import { useRules } from '../hooks/useRules.js';
@@ -111,6 +112,7 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

@@ -43,6 +43,7 @@ export default function HistoryPanel({ liveReading, rules }) {
   );
   const [series, setSeries] = useState(EMPTY_SERIES);
   const [msg, setMsg] = useState('');
+  const [loading, setLoading] = useState(false);
   const requestIdRef = useRef(0);
   const rangeRef = useRef('realtime');
   const lastSeqRef = useRef(0);
@@ -112,10 +113,15 @@ export default function HistoryPanel({ liveReading, rules }) {
     setMsg('');
     resetZoom();
     setSeries(EMPTY_SERIES);
-    if (next === 'realtime') return;
+    if (next === 'realtime') {
+      setLoading(false); // bỏ spinner của yêu cầu lịch sử đang chờ
+      return;
+    }
+    setLoading(true);
 
     const res = await apiFetch('/api/history?range=' + encodeURIComponent(next));
     if (!aliveRef.current || requestId !== requestIdRef.current) return; // response cũ
+    setLoading(false);
     if (!res.ok || !Array.isArray(res.data)) {
       setSeries(EMPTY_SERIES);
       setMsg(HISTORY_ERROR_MSG);
@@ -192,6 +198,12 @@ export default function HistoryPanel({ liveReading, rules }) {
           </button>
         </div>
       </div>
+      {loading && (
+        <div id="historyLoading" role="status" className="small text-muted mb-2">
+          <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+          Đang tải lịch sử...
+        </div>
+      )}
       <small id="historyMsg" className="d-block text-muted mb-2">{msg}</small>
       <div className="w-100 chart-box" onDoubleClick={resetZoom}>
         <Line id="historyChart" ref={chartRef} data={data} options={chartOptions} />

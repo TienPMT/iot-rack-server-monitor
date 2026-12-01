@@ -1,4 +1,4 @@
-import { formatOneDecimal } from '../lib/format.js';
+import { formatOneDecimal, formatVnClock } from '../lib/format.js';
 import { SENSOR_ERROR_TEXT } from '../lib/deviceBadge.js';
 import { LEVEL_CLASSES, tempLevel, humidityLevel } from '../lib/telemetry.js';
 
@@ -56,6 +56,10 @@ export default function MetricCards({ reading, rules }) {
   }
 
   return (
+    <>
+    <p id="metricsUpdatedAt" className="metrics-updated">
+      {reading ? 'Cập nhật lúc ' + formatVnClock(reading.at) : 'Đang chờ số đo đầu tiên...'}
+    </p>
     <div className="row g-3 mb-3">
       <Board id="tempBoard" icon="bi-thermometer-half" label="Nhiệt độ" level={tLevel} valueId="currentTemp" valueCls={tempCls} value={tempText}>
         {rules ? (
@@ -73,5 +77,6 @@ export default function MetricCards({ reading, rules }) {
         Cảm biến rò nước
       </Board>
     </div>
+    </>
   );
 }
