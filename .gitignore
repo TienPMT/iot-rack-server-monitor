@@ -6,7 +6,6 @@
 
 # Thư viện Node.js
 node_modules/
-package-lock.json
 
 # Log lỗi của NPM
 npm-debug.log*
