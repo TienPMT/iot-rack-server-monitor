@@ -88,3 +88,15 @@ Later branches may depend on earlier unmerged PRs; if so, branch from the previo
 ## Left to the builder
 
 Exact markup / CSS, polling interval tuning, wording of Vietnamese messages.
+
+## Update 2026-11-26: React adopted
+
+The non-goal "No React/Tailwind migration" is superseded. With the defense moved to 3/12, Tuấn chose to rebuild the dashboard in React (Tailwind still out; Bootstrap kept).
+
+- **Where:** `frontend-react/` (Vite 5 + React 18, own `package.json`, exact pinned versions). `Frontend/` and `tests/frontend/` stay untouched and keep passing, as a fallback.
+- **Behaviour:** full parity with `Frontend/` (same localStorage keys, DOM ids, Vietnamese messages, 401/409/429/503 handling, badge precedence, no fake data). Tests ported to Vitest + Testing Library in `frontend-react/tests/`.
+- **Secrets:** MQTT config is still the runtime `config.js` (`window.RACK_CONFIG`), loaded as a classic script; never bundled, never a `VITE_*` env.
+- **Deploy:** `frontend-react/dist/` is committed (EC2 has no build step). Backend serves it when `FRONTEND_DIR=frontend-react/dist`; `GET /config.js` falls back to `Frontend/config.js`. Without the variable nothing changes. Steps in `docs/deploy.md` section 10c.
+- **Routing:** `HashRouter` (`#/login`, `#/`), so no backend SPA fallback.
+- **New features after parity:** toast for network/5xx errors, CSV export of loaded history, dark mode (`data-bs-theme`, saved in localStorage), device online/offline events panel from the existing `events[]` of `GET /api/device/status`. None needs a backend change.
+- **Plan:** `docs/superpowers/plans/2026-11-26-frontend-react.md`; stacked PRs #12 onward.

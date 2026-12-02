@@ -17,6 +17,7 @@ Dự án giám sát vi khí hậu (nhiệt độ, độ ẩm, rò rỉ nước) 
   * `login.html`: Giao diện đăng nhập và đăng ký.
   * `app.js`: Logic xử lý giao diện, gọi API và lắng nghe WebSocket/MQTT.
   * `style.css`: File định dạng giao diện tùy chỉnh.
+* **`frontend-react/`**: Giao diện Web Dashboard bản React (Vite + React 18 + Bootstrap 5), chạy song song với `Frontend/`; bản build nằm ở `frontend-react/dist/`.
 
 ## Yêu cầu hệ thống và Công nghệ
 
@@ -63,6 +64,20 @@ Khởi chạy máy chủ Backend:
 npm start
 ```
 Sau khi Terminal báo kết nối MongoDB và MQTT thành công, mở `http://localhost:3000/login.html` (backend phục vụ thư mục `Frontend/`; không mở trực tiếp file HTML vì trang gọi API theo đường dẫn tương đối `/api`).
+
+### Frontend React
+
+```bash
+npm --prefix frontend-react install
+npm --prefix frontend-react run dev
+npm run test:react
+npm --prefix frontend-react run build
+```
+
+- `npm --prefix frontend-react run dev`: Vite proxy `/api` và `/config.js` tới backend ở cổng 3000; mở `http://localhost:5173/#/login`.
+- `npm run test:react`: chạy test (Vitest).
+- `npm --prefix frontend-react run build` rồi commit `frontend-react/dist/` (server không có bước build).
+- Chạy backend phục vụ bản React: đặt `FRONTEND_DIR=frontend-react/dist` trong `.env`.
 
 ## Kiến trúc
 

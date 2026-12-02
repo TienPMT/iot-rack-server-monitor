@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node Backend/server.js",
     "test": "node --test \"Backend/tests/*.test.js\" \"tests/frontend/*.test.js\"",
+    "test:react": "npm --prefix frontend-react test",
     "create-admin": "node Backend/scripts/createAdmin.js"
   },
   "keywords": [],
