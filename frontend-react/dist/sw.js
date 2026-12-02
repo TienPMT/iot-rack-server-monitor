@@ -1,6 +1,6 @@
 // Service worker chỉ cache file tĩnh có hash (/assets/) và icon (/icons/).
 // Không bao giờ cache /api, /config.js, index.html, điều hướng, sw.js, manifest.
-const CACHE = 'rack-static-v1';
+const CACHE = 'rack-static-v2';
 const STATIC_PATH = /\/(assets|icons)\//;
 
 self.addEventListener('install', () => {
