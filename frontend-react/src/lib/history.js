@@ -1,4 +1,4 @@
-import { formatOneDecimal, isFiniteNumber } from './format.js';
+import { formatOneDecimal, isFiniteNumber, formatVnClock, formatVnDate } from './format.js';
 
 export const HISTORY_RANGES = ['realtime', '1h', '24h', '7d'];
 export const RANGE_LABELS = { realtime: 'Realtime', '1h': '1 giờ', '24h': '24 giờ', '7d': '7 ngày' };
@@ -54,4 +54,23 @@ export function appendPoint(series, reading, now) {
     temps: [...series.temps, bad ? null : reading.temperature].slice(-MAX_POINTS),
     hums: [...series.hums, bad ? null : reading.humidity].slice(-MAX_POINTS),
   };
+}
+
+const DAY_MS = 24 * 3600 * 1000;
+
+// Dòng tóm tắt trên biểu đồ: mốc đầu → mốc cuối · số điểm có số đo thật (không đếm hàng trống của khoảng mất dữ liệu).
+// Khoảng từ một ngày trở lên thì kèm ngày, nếu không 24 giờ sẽ đọc thành "11:06 → 11:06".
+export function chartSpanText(series) {
+  const labels = (series && series.labels) || [];
+  const n = labels.length;
+  if (!n) return 'Chưa có điểm nào';
+  const temps = series.temps || [];
+  const hums = series.hums || [];
+  let count = 0;
+  for (let i = 0; i < n; i++) if (isFiniteNumber(temps[i]) || isFiniteNumber(hums[i])) count++;
+  const first = labels[0];
+  const last = labels[n - 1];
+  const withDate = last - first >= DAY_MS;
+  const fmt = (t) => (withDate ? formatVnClock(t) + ' ' + formatVnDate(t) : formatVnClock(t));
+  return `${fmt(first)} → ${fmt(last)} · ${count} điểm`;
 }

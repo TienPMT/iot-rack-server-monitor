@@ -11,11 +11,12 @@ import {
   rowsToSeries,
   appendPoint,
   seriesIsEmpty,
+  chartSpanText,
 } from '../lib/history.js';
 import { useTheme } from './ThemeProvider.jsx';
 import { historyToCsv, csvFileName } from '../lib/csv.js';
 import { seriesStats } from '../lib/insights.js';
-import { formatOneDecimal, formatVnClock } from '../lib/format.js';
+import { formatOneDecimal } from '../lib/format.js';
 
 function statText(name, unit, st) {
   const f = (v) => formatOneDecimal(v) + ' ' + unit;
@@ -147,8 +148,7 @@ export default function HistoryPanel({ liveReading, rules }) {
   const tStats = seriesStats(series.temps);
   const hStats = seriesStats(series.hums);
   // Mốc đầu và cuối đang có trên biểu đồ.
-  const n = series.labels.length;
-  const spanText = n ? `${formatVnClock(series.labels[0])} → ${formatVnClock(series.labels[n - 1])} · ${n} điểm` : 'Chưa có điểm nào';
+  const spanText = chartSpanText(series);
 
   return (
     <div id="historyPanel" className={'card mb-3' + (full ? ' chart-fullscreen' : '')}>

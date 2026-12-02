@@ -117,6 +117,13 @@ Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
 - `sw.js` dùng cache `rack-static-v2`; test `pwa.test.js` kiểm tra activate xoá cả `rack-static-v0` và `rack-static-v1`. `dist` build lại.
 - Kết quả chạy trên nhánh này: `npm run test:react` 355 pass; `node --test "tests/frontend/*.test.js"` 114 pass; `npm test` 281 pass; `npm --prefix frontend-react run test:e2e` 18 pass. Không có test fail.
 
+## Bước 32 (2/12): thử trên server thật, sửa dòng tóm tắt biểu đồ
+
+- Thử bằng tài khoản user thật qua proxy local (chỉ xem, không gửi lệnh): đăng nhập, dải trạng thái, banner lỗi cảm biến, 4 khoảng thời gian, đường ngưỡng, khoảng trống 7 ngày, zoom và nhấp đúp, dark mode nhớ sau khi tải lại, footer, console không lỗi đều đạt.
+- Lỗi tìm thấy: ở 24 giờ và 7 ngày dòng `#chartSpan` hiện "11:06 → 11:06" (thiếu ngày) và đếm cả hàng trống của khoảng mất dữ liệu. Sửa bằng `chartSpanText` trong `lib/history.js`: khoảng từ một ngày trở lên thì kèm ngày, chỉ đếm điểm có số đo. Test `tests/chart-span.test.js`.
+- Kết quả: 359 react pass, 18 e2e pass, `dist` build lại.
+- Quan sát trên thiết bị thật 2/12: DHT22 thỉnh thoảng báo lỗi cảm biến (banner đỏ hiện rồi tắt), cần kiểm tra dây cảm biến trước demo.
+
 ## Còn lại (chưa làm)
 
 - **Những gì E2E không thay được**: MQTT thật (broker, tài khoản `rack_web`, ESP32 gửi số), backend thật với MongoDB (login thật, rate limit 429 sau 6 lần sai), EC2/Caddy/HTTPS, zoom bằng lăn chuột và nhấp đúp, mở CSV bằng Excel, trình duyệt khác Chromium. Nên xem nhanh một lần trên bản chạy thật trước khi demo. **Không thử điều khiển hay đổi luật trên server production.** `npm start` dùng `.env` thật, có thể nối DB/MQTT thật.
