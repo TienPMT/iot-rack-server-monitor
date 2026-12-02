@@ -6,7 +6,6 @@
 
 # Thư viện Node.js
 node_modules/
-package-lock.json
 
 # Log lỗi của NPM
 npm-debug.log*
@@ -22,6 +21,9 @@ __pycache__/
 
 # Cấu hình MQTT cục bộ của Frontend (chứa mật khẩu broker)
 Frontend/config.js
+
+# Bi mat firmware ESP32 (Wi-Fi, MQTT): chep tu esp32/secrets.example.h
+esp32/secrets.h
 
 # Frontend React: không commit config thật; giữ lock của frontend-react
 frontend-react/node_modules/
