@@ -187,6 +187,9 @@ Phiên bản backend lấy từ `package-lock.json`, firmware là bản đã dù
 ## Tài liệu
 
 * [`docs/huong-dan-phan-cung.md`](docs/huong-dan-phan-cung.md): đấu nối phần cứng.
+* [`hardware/README.md`](hardware/README.md): tổng quan phần cứng, gán chân GPIO, BOM và giá thành 100 bộ.
+* [`hardware/power-measurement.md`](hardware/power-measurement.md): quy trình đo điện áp và dòng tiêu thụ.
+* [`docs/khao-sat-thi-truong.md`](docs/khao-sat-thi-truong.md): số liệu thị trường và phỏng vấn người dùng.
 * [`docs/deploy.md`](docs/deploy.md): deploy backend lên AWS.
 * [`docs/hieu-chuan-cam-bien.md`](docs/hieu-chuan-cam-bien.md): hiệu chuẩn cảm biến.
 * [`docs/fault-tolerance.md`](docs/fault-tolerance.md): chịu lỗi mất mạng.
