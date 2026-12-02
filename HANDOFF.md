@@ -112,6 +112,18 @@ Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
   - Lỗi console được bỏ qua: chỉ `WebSocket connection to 'ws://127.0.0.1:9/mqtt' failed` (broker giả cố ý không tới được, Chrome báo `ERR_UNSAFE_PORT`). Riêng test login sai và token hết hạn bỏ qua `Failed to load resource ... status of 401`, test lỗi lịch sử bỏ qua `... status of 500`: đó là các response lỗi do test cố ý mock. Đã thử bỏ mẫu MQTT thì test fail, tức là bộ bắt lỗi console có tác dụng.
   - Không phát hiện lỗi app, không sửa `src/`, `dist/` giữ nguyên.
 
+## Bước 31 (2/12): đổi tên cache PWA, chạy lại đủ bộ test
+
+- `sw.js` dùng cache `rack-static-v2`; test `pwa.test.js` kiểm tra activate xoá cả `rack-static-v0` và `rack-static-v1`. `dist` build lại.
+- Kết quả chạy trên nhánh này: `npm run test:react` 355 pass; `node --test "tests/frontend/*.test.js"` 114 pass; `npm test` 281 pass; `npm --prefix frontend-react run test:e2e` 18 pass. Không có test fail.
+
+## Bước 32 (2/12): thử trên server thật, sửa dòng tóm tắt biểu đồ
+
+- Thử bằng tài khoản user thật qua proxy local (chỉ xem, không gửi lệnh): đăng nhập, dải trạng thái, banner lỗi cảm biến, 4 khoảng thời gian, đường ngưỡng, khoảng trống 7 ngày, zoom và nhấp đúp, dark mode nhớ sau khi tải lại, footer, console không lỗi đều đạt.
+- Lỗi tìm thấy: ở 24 giờ và 7 ngày dòng `#chartSpan` hiện "11:06 → 11:06" (thiếu ngày) và đếm cả hàng trống của khoảng mất dữ liệu. Sửa bằng `chartSpanText` trong `lib/history.js`: khoảng từ một ngày trở lên thì kèm ngày, chỉ đếm điểm có số đo. Test `tests/chart-span.test.js`.
+- Kết quả: 359 react pass, 18 e2e pass, `dist` build lại.
+- Quan sát trên thiết bị thật 2/12: DHT22 thỉnh thoảng báo lỗi cảm biến (banner đỏ hiện rồi tắt), cần kiểm tra dây cảm biến trước demo.
+
 ## Còn lại (chưa làm)
 
 - **Những gì E2E không thay được**: MQTT thật (broker, tài khoản `rack_web`, ESP32 gửi số), backend thật với MongoDB (login thật, rate limit 429 sau 6 lần sai), EC2/Caddy/HTTPS, zoom bằng lăn chuột và nhấp đúp, mở CSV bằng Excel, trình duyệt khác Chromium. Nên xem nhanh một lần trên bản chạy thật trước khi demo. **Không thử điều khiển hay đổi luật trên server production.** `npm start` dùng `.env` thật, có thể nối DB/MQTT thật.
@@ -121,11 +133,12 @@ Bước 29 (nhánh `test/react-29-e2e-sync`, Node v24.19.0, Windows):
 
 ## Lỗi và rủi ro đã biết
 
-- **PWA có thể giữ icon cũ**: service worker vẫn đặt tên cache `rack-static-v1` (`frontend-react/public/sw.js`), chưa đổi tên ở bước 30. Ứng dụng đã cài trước đó có thể vẫn hiện icon và tài nguyên cũ cho tới khi gỡ cài đặt hoặc xoá dữ liệu trang. Nếu cần ép cập nhật: đổi sang `rack-static-v2`.
+- PWA: cache service worker đã đổi sang `rack-static-v2` (bước 31); lần mở trang đầu sau khi deploy sẽ xoá cache `rack-static-v1` cũ nên icon mới hiện ra. Chưa thử trên điện thoại thật.
 - **Cần thử trên thiết bị thật** (Tuấn): thông báo trình duyệt, bíp (cần một lần bấm để mở khoá âm thanh) và cài PWA chỉ chạy trên HTTPS hoặc localhost; test tự động chỉ giả lập `Notification`/`AudioContext`/service worker. Chưa thử trên điện thoại.
-- Link "Mã nguồn" ở footer (có thể là repo private, không mở được với người ngoài) trỏ `https://github.com/TienPMT/iot-rack-server-monitor`; repo có thể đang private cho tới khi PR "chuẩn bị public" được merge nên link sẽ không mở được với người ngoài.
+- Link "Mã nguồn" ở footer trỏ `https://github.com/TienPMT/iot-rack-server-monitor`; ngày 2/12 `gh repo view` báo repo PUBLIC nên người ngoài mở được.
 - Trên Windows có `core.autocrlf=true`: `frontend-react/src/styles/style.css` ra CRLF ở working tree và `iot-theme.test.jsx` (so chuỗi có `
-`) sẽ đỏ 2 test. Nội dung đã commit là LF nên không lỗi trên CI/EC2; ở máy Windows cần `sed -i 's/$//'` file đó hoặc `core.autocrlf=input`.
+`) sẽ đỏ 2 test. Nội dung đã commit là LF nên không lỗi trên CI/EC2; ở máy Windows cần `sed -i 's/
+$//'` file đó hoặc `core.autocrlf=input`.
 
 - `npm audit` (đã xem và vá ở PR bước 19): đã nâng `react-router-dom` lên 6.30.6, `vite` lên 5.4.21, `vitest` lên 2.1.9. Vẫn còn 8 mục, vì muốn hết phải lên bản major (react-router 7, vite 8, vitest 5), rủi ro cao trước 3/12:
   - **Code chạy trên web** (`npm audit --omit=dev`): còn 2 mục moderate của react-router, gồm open redirect qua `<Link>`/`useNavigate` khi đường dẫn do người dùng nhập, và lỗi lúc hydrate SSR. App chỉ điều hướng tới đường dẫn cố định (`/`, `/login`) và không dùng SSR, nên không dính.

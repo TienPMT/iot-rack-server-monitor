@@ -133,13 +133,14 @@ describe('sw.js', () => {
     expect(self.skipWaiting).toHaveBeenCalled();
   });
 
-  it('sw activate deletes old caches', async () => {
-    const { handlers, caches, self } = loadSw({ cacheKeys: ['rack-static-v0', 'rack-static-v1'] });
+  it('sw activate deletes old caches, including v1 with the old icons', async () => {
+    const { handlers, caches, self } = loadSw({ cacheKeys: ['rack-static-v0', 'rack-static-v1', 'rack-static-v2'] });
     let p;
     handlers.activate({ waitUntil: (x) => { p = x; } });
     await p;
-    expect(caches.delete).toHaveBeenCalledTimes(1);
+    expect(caches.delete).toHaveBeenCalledTimes(2);
     expect(caches.delete).toHaveBeenCalledWith('rack-static-v0');
+    expect(caches.delete).toHaveBeenCalledWith('rack-static-v1');
     expect(self.clients.claim).toHaveBeenCalled();
   });
 });
