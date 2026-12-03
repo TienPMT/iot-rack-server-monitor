@@ -110,7 +110,7 @@ describe('dashboard layout', () => {
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBe(byId('logoutBtn'));
   });
 
-  it('strip sits in the container below the header; right column is plain flow, events, latency then last command', async () => {
+  it('strip sits in the container below the header; right column is plain flow, events then last command', async () => {
     setup();
     const main = document.querySelector('main.container-xl');
     expect(main.firstElementChild).toBe(byId('statusStrip'));
@@ -118,10 +118,11 @@ describe('dashboard layout', () => {
     const right = byId('eventBoard').closest('.col-xl-4');
     expect(left).toContainElement(byId('tempBoard'));
     expect(left).toContainElement(byId('staleNote'));
-    expect(Array.from(right.children).map((c) => c.id)).toEqual(['eventBoard', 'latencyCard', 'lastCommandCard']);
+    expect(Array.from(right.children).map((c) => c.id)).toEqual(['eventBoard', 'lastCommandCard']);
     expect(byId('eventBoard').style.position).toBe('');
     expect(byId('eventBoard')).not.toHaveClass('position-sticky', 'sticky-top');
-    await waitFor(() => expect(byId('adminPanels')).not.toBeNull());
+    expect(byId('adminPanels')).toBeNull();
+    expect(byId('latencyCard')).toBeNull();
   });
 
   it('live MQTT state still reaches the strip', () => {

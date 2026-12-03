@@ -18,10 +18,10 @@ const RULES = {
 };
 const byId = (id) => document.getElementById(id);
 
-function setup({ role = 'user', routes = {} } = {}) {
+function setup({ role = 'user', routes = {}, hash = '#/' } = {}) {
   window.RACK_CONFIG = { mqttUrl: 'wss://example.test/mqtt', telemetryTopic: TOPIC };
   installFetch({ 'GET /api/rules': { status: 200, body: RULES }, ...routes });
-  return renderApp({ storage: { token: 't', role } });
+  return renderApp({ storage: { token: 't', role }, hash });
 }
 
 function live(payload) {
@@ -120,6 +120,7 @@ describe('event board', () => {
   it('a server-confirmed manual command is posted with its cmd_id', async () => {
     setup({
       role: 'admin',
+      hash: '#/control',
       routes: {
         'POST /api/control': { status: 200, body: { commands: { fan: 'ON', alarm: 'OFF' }, cmd_id: 'c42' } },
       },
@@ -128,6 +129,8 @@ describe('event board', () => {
     await act(async () => {
       fireEvent.click(byId('sendCmd'));
     });
+    await waitFor(() => expect(byId('lastCmd')).toHaveTextContent('c42'));
+    fireEvent.click(screen.getByRole('link', { name: 'Tổng quan' }));
     await waitFor(() => expect(byId('eventBoard')).toHaveTextContent('Lệnh tay: quạt BẬT, còi TẮT · cmd_id c42'));
   });
 });
@@ -207,16 +210,22 @@ describe('history stats and fullscreen', () => {
 });
 
 describe('admin layout', () => {
-  it('rules, control and events panels are all present for admin', async () => {
+  it('admin overview has no rules, control or latency panels', async () => {
     setup({
       role: 'admin',
       routes: { 'GET /api/device/status': { status: 200, body: { status: 'online', events: [] } } },
     });
-    await waitFor(() => expect(byId('rulesCard')).toBeInTheDocument());
-    expect(byId('controlCard')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('Chưa có sự kiện')).toBeInTheDocument());
-    expect(byId('adminPanels')).toContainElement(byId('rulesCard'));
-    expect(byId('adminPanels')).toContainElement(byId('controlCard'));
+    for (const id of ['adminPanels', 'rulesCard', 'controlCard', 'latencyCard']) expect(byId(id), id).toBeNull();
+    expect(byId('lastCommandCard')).toBeInTheDocument();
+  });
+
+  it('admin control tab has the rules and control panels but no event board', async () => {
+    setup({ role: 'admin', hash: '#/control' });
+    await waitFor(() => expect(byId('rulesCard')).toBeInTheDocument());
+    expect(byId('controlPanels')).toContainElement(byId('rulesCard'));
+    expect(byId('controlPanels')).toContainElement(byId('controlCard'));
+    expect(byId('eventBoard')).toBeNull();
   });
 
   it('user does not see the admin panels', () => {

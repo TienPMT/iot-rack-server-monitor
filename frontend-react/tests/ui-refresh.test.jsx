@@ -29,10 +29,21 @@ function reading(t, h, leak = false) {
 }
 
 describe('panel-head pattern', () => {
-  it('every dashboard panel has a .panel-head with an h2.panel-title', async () => {
+  it('every overview panel has a .panel-head with an h2.panel-title', async () => {
     setup();
+    await waitFor(() => expect(byId('tempThresholds')).not.toBeNull());
+    for (const id of ['tempBoard', 'humBoard', 'leakBoard', 'eventBoard', 'historyPanel', 'lastCommandCard']) {
+      const head = byId(id).querySelector(':scope > .panel-head');
+      expect(head, id).not.toBeNull();
+      expect(head.querySelector('h2.panel-title'), id).not.toBeNull();
+      expect(byId(id)).toHaveClass('card');
+    }
+  });
+
+  it('every control tab panel has a .panel-head with an h2.panel-title', async () => {
+    setup({ hash: '#/control' });
     await waitFor(() => expect(byId('rulesCard')).not.toBeNull());
-    for (const id of ['tempBoard', 'humBoard', 'leakBoard', 'eventBoard', 'latencyCard', 'historyPanel', 'rulesCard', 'controlCard']) {
+    for (const id of ['rulesCard', 'controlCard', 'lastCommandCard', 'latencyCard']) {
       const head = byId(id).querySelector(':scope > .panel-head');
       expect(head, id).not.toBeNull();
       expect(head.querySelector('h2.panel-title'), id).not.toBeNull();

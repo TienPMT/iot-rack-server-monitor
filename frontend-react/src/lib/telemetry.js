@@ -1,4 +1,5 @@
-import { isFiniteNumber } from './format.js';
+import { isFiniteNumber, formatOneDecimal } from './format.js';
+import { SENSOR_ERROR_TEXT } from './deviceBadge.js';
 
 // DHT22 failed: the device still reports water_leak but no temperature/humidity.
 function isSensorErrorPacket(obj) {
@@ -40,4 +41,43 @@ export function humidityLevel(h, rules) {
   if (!rules) return 'normal';
   if (h > rules.humidity_alert_threshold) return 'critical';
   return 'normal';
+}
+
+// Chữ, class màu và mức ngưỡng của ba số đo; dùng chung cho MetricCards và LiveStrip.
+export function readingView(reading, rules) {
+  let tempText = '-- °C';
+  let humText = '-- %';
+  let tempCls = '';
+  let humCls = '';
+  let waterText = '--';
+  let waterCls = 'text-muted';
+  let tLevel = 'idle';
+  let hLevel = 'idle';
+  let wLevel = 'idle';
+
+  if (reading) {
+    if (reading.sensor_error) {
+      tempText = SENSOR_ERROR_TEXT;
+      humText = SENSOR_ERROR_TEXT;
+      tLevel = 'warn';
+      hLevel = 'warn';
+    } else {
+      tempText = formatOneDecimal(reading.temperature) + ' °C';
+      humText = formatOneDecimal(reading.humidity) + ' %';
+      tLevel = tempLevel(reading.temperature, rules);
+      hLevel = humidityLevel(reading.humidity, rules);
+      tempCls = LEVEL_CLASSES[tLevel] || '';
+      humCls = LEVEL_CLASSES[hLevel] || '';
+    }
+    if (reading.water_leak) {
+      waterText = 'CẢNH BÁO RÒ NƯỚC';
+      waterCls = 'alert-text';
+      wLevel = 'critical';
+    } else {
+      waterText = 'An toàn';
+      waterCls = 'text-success';
+      wLevel = 'normal';
+    }
+  }
+  return { tempText, tempCls, tLevel, humText, humCls, hLevel, waterText, waterCls, wLevel };
 }
