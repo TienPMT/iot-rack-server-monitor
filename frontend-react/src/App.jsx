@@ -13,6 +13,7 @@ import MonitorProvider from './components/MonitorProvider.jsx';
 import ToastProvider from './components/ToastProvider.jsx';
 import ThemeProvider from './components/ThemeProvider.jsx';
 import { ROUTES } from './lib/navigation.js';
+import { useAudioUnlock } from './hooks/useAudioUnlock.js';
 
 function adminRoute(card) {
   return (
@@ -23,6 +24,8 @@ function adminRoute(card) {
 }
 
 export default function App() {
+  // Mở khoá âm thanh ở lần thao tác đầu tiên, kể cả trang Đăng nhập.
+  useAudioUnlock();
   return (
     <ThemeProvider>
       <ToastProvider>

@@ -1,18 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { newCritical, showNotification, beep } from '../lib/notify.js';
+import { newCritical, newWarnings, showNotification, beep, WARN_TITLE, WARN_TAG } from '../lib/notify.js';
 
-// Báo một lần khi có cảnh báo nguy hiểm mới (chuyển từ không có sang có), không báo lại theo từng gói tin.
+// Báo một lần khi có cảnh báo mới, không báo lại theo từng gói tin.
+// Critical: thông báo kèm tiếng bíp. Warn: chỉ thông báo, không bíp.
 export function useCriticalNotifier(alerts) {
-  const prevRef = useRef([]);
-  const criticals = alerts.filter((a) => a.level === 'critical');
-  const signature = criticals.map((a) => a.key).join('|');
+  const prevCriticalRef = useRef([]);
+  const prevAllRef = useRef([]);
+  const signature = alerts.map((a) => `${a.level}:${a.key}`).join('|');
 
   useEffect(() => {
-    const fresh = newCritical(prevRef.current, criticals);
-    prevRef.current = criticals.map((a) => a.key);
-    if (!fresh.length) return;
-    showNotification(fresh);
-    beep();
+    const freshCritical = newCritical(prevCriticalRef.current, alerts);
+    const freshWarn = newWarnings(prevAllRef.current, alerts);
+    prevCriticalRef.current = alerts.filter((a) => a.level === 'critical').map((a) => a.key);
+    prevAllRef.current = alerts.map((a) => a.key);
+    if (freshCritical.length) {
+      showNotification(freshCritical);
+      beep();
+    }
+    if (freshWarn.length) showNotification(freshWarn, { title: WARN_TITLE, tag: WARN_TAG });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 }

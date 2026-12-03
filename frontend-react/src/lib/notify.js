@@ -3,6 +3,8 @@
 
 const NOTIFY_TITLE = 'Cảnh báo nguy hiểm - Tủ Rack Server';
 const NOTIFY_TAG = 'rack-alert';
+export const WARN_TITLE = 'Cảnh báo - Tủ Rack Server';
+export const WARN_TAG = 'rack-warning';
 const NOTIFY_ICON = './icons/icon-192.png';
 
 // Cảnh báo critical mà key chưa nằm trong prevKeys (các key critical của lần trước).
@@ -11,22 +13,51 @@ export function newCritical(prevKeys, alerts) {
   return (alerts || []).filter((a) => a.level === 'critical' && !prev.has(a.key));
 }
 
+// Cảnh báo warn mà key chưa có ở bất kỳ mức nào lần trước (critical hạ về warn thì không báo lại).
+export function newWarnings(prevKeys, alerts) {
+  const prev = new Set(prevKeys || []);
+  return (alerts || []).filter((a) => a.level === 'warn' && !prev.has(a.key));
+}
+
 export function notificationSupported() {
   return typeof window !== 'undefined' && typeof window.Notification === 'function';
 }
 
-export function showNotification(alerts) {
-  try {
-    if (!notificationSupported() || window.Notification.permission !== 'granted') return;
-    // eslint-disable-next-line no-new
-    new window.Notification(NOTIFY_TITLE, {
-      body: alerts.map((a) => a.text).join('\n'),
-      tag: NOTIFY_TAG,
-      icon: NOTIFY_ICON,
-    });
-  } catch {
-    // Một số trình duyệt di động không cho tạo Notification trực tiếp; bỏ qua.
+// Chrome Android không cho `new Notification()`; phải đi qua service worker.
+// Trả Promise<boolean>: true khi đã gửi thông báo.
+export function showNotification(alerts, { title = NOTIFY_TITLE, tag = NOTIFY_TAG } = {}) {
+  if (!notificationSupported() || window.Notification.permission !== 'granted') {
+    return Promise.resolve(false);
   }
+  const options = { body: alerts.map((a) => a.text).join('\n'), tag, icon: NOTIFY_ICON };
+
+  function construct() {
+    try {
+      // eslint-disable-next-line no-new
+      new window.Notification(title, options);
+      return true;
+    } catch (err) {
+      console.warn('[notify] không tạo được Notification', err);
+      return false;
+    }
+  }
+
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null;
+  // Không có service worker API: gọi đồng bộ như trước.
+  if (!sw || typeof sw.getRegistration !== 'function') return Promise.resolve(construct());
+
+  return Promise.resolve()
+    .then(() => sw.getRegistration())
+    .then((reg) => {
+      if (reg && typeof reg.showNotification === 'function') {
+        return Promise.resolve(reg.showNotification(title, options)).then(() => true);
+      }
+      return construct();
+    })
+    .catch((err) => {
+      console.warn('[notify] không gửi được thông báo qua service worker', err);
+      return false;
+    });
 }
 
 let audio = { Ctor: null, ctx: null };
@@ -38,13 +69,23 @@ function audioContext() {
   return audio.ctx;
 }
 
-// Gọi trong lúc người dùng bấm (cho phép phát âm thanh về sau).
+// Gọi trong lúc người dùng thao tác (cho phép phát âm thanh về sau).
+// Trả Promise<boolean>: true khi không có Web Audio hoặc context đã running.
 export function unlockAudio() {
   try {
     const ctx = audioContext();
-    if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
-  } catch {
-    // Không có âm thanh thì thôi.
+    if (!ctx || ctx.state === 'running' || typeof ctx.resume !== 'function') return Promise.resolve(true);
+    // resume() gọi đồng bộ trong lúc đang xử lý thao tác của người dùng.
+    return Promise.resolve(ctx.resume()).then(
+      () => ctx.state === 'running',
+      (err) => {
+        console.warn('[notify] không mở khoá được âm thanh', err);
+        return false;
+      },
+    );
+  } catch (err) {
+    console.warn('[notify] không mở khoá được âm thanh', err);
+    return Promise.resolve(false);
   }
 }
 
