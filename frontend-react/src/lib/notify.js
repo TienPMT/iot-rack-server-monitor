@@ -69,13 +69,23 @@ function audioContext() {
   return audio.ctx;
 }
 
-// Gọi trong lúc người dùng bấm (cho phép phát âm thanh về sau).
+// Gọi trong lúc người dùng thao tác (cho phép phát âm thanh về sau).
+// Trả Promise<boolean>: true khi không có Web Audio hoặc context đã running.
 export function unlockAudio() {
   try {
     const ctx = audioContext();
-    if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
-  } catch {
-    // Không có âm thanh thì thôi.
+    if (!ctx || ctx.state === 'running' || typeof ctx.resume !== 'function') return Promise.resolve(true);
+    // resume() gọi đồng bộ trong lúc đang xử lý thao tác của người dùng.
+    return Promise.resolve(ctx.resume()).then(
+      () => ctx.state === 'running',
+      (err) => {
+        console.warn('[notify] không mở khoá được âm thanh', err);
+        return false;
+      },
+    );
+  } catch (err) {
+    console.warn('[notify] không mở khoá được âm thanh', err);
+    return Promise.resolve(false);
   }
 }
 
