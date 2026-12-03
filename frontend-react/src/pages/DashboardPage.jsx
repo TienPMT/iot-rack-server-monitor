@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import StatusStrip from '../components/StatusStrip.jsx';
 import MetricCards from '../components/MetricCards.jsx';
 import RulesCard from '../components/RulesCard.jsx';
@@ -8,62 +7,18 @@ import EventBoard from '../components/EventBoard.jsx';
 import LatencyCard from '../components/LatencyCard.jsx';
 import LastCommandCard from '../components/LastCommandCard.jsx';
 import AlertBanner from '../components/AlertBanner.jsx';
-import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
-import { useTelemetry } from '../hooks/useTelemetry.js';
-import { useRules } from '../hooks/useRules.js';
-import { useCriticalNotifier } from '../hooks/useCriticalNotifier.js';
+import { useMonitor } from '../components/MonitorProvider.jsx';
 import { getRole } from '../lib/session.js';
-import { isOfflineBadge, deviceAlertState } from '../lib/deviceBadge.js';
 import { modeBadgeFor } from '../lib/rules.js';
-import { alertsFor } from '../lib/insights.js';
-import { alertOnsets } from '../lib/board.js';
 
 const STALE_NOTE_TEXT = 'Số liệu hiển thị là lần đo cuối, chưa có cập nhật mới';
 
 export default function DashboardPage() {
   const role = getRole();
-  const status = useDeviceStatus();
-  const { rules, loaded, loadFailed, setRules, reload } = useRules();
-  const [lastReading, setLastReading] = useState(null);
-  const [staleFlag, setStaleFlag] = useState(false);
-  const [sessionEvents, setSessionEvents] = useState([]);
-  const seqRef = useRef(0);
-  const alertKeysRef = useRef([]);
-  const rulesRef = useRef(rules);
-  rulesRef.current = rules;
-
-  const postEvents = (list) => {
-    if (list.length) setSessionEvents((prev) => [...list, ...prev].slice(0, 50));
-  };
-
-  const { statusText } = useTelemetry({
-    enabled: true,
-    onReading: (reading) => {
-      // seq tăng dần: hai lần đo giống hệt nhau vẫn là hai điểm trên biểu đồ.
-      seqRef.current += 1;
-      const at = Date.now();
-      setLastReading({ ...reading, seq: seqRef.current, at });
-      // Cảnh báo vừa bắt đầu (so với lần đo trước) được đưa lên bảng sự kiện, mỗi lần một dòng.
-      const alerts = alertsFor(reading, rulesRef.current);
-      postEvents(alertOnsets(alertKeysRef.current, alerts, at));
-      alertKeysRef.current = alerts.map((a) => a.key);
-      setStaleFlag(false);
-    },
-    onDisconnect: () => setStaleFlag(true),
-  });
-
-  // Mỗi lần poll trả về một object status mới, nên badge offline lặp lại vẫn bật lại ghi chú.
-  useEffect(() => {
-    if (isOfflineBadge(status.badge)) setStaleFlag(true);
-  }, [status]);
-
-  // Banner và thông báo gộp cả số đo, ngưỡng lẫn trạng thái thiết bị (offline/mất dữ liệu).
-  const alerts = alertsFor(lastReading, rules, deviceAlertState(status.data));
-  useCriticalNotifier(alerts);
+  const { status, rules, loaded, loadFailed, setRules, reload, lastReading, staleFlag, sessionEvents, postEvents, statusText, alerts, lastSeenAt } =
+    useMonitor();
 
   const isAdmin = role === 'admin';
-  // Lần đo cuối: gói MQTT mới nhất; chưa có thì dùng last_telemetry_at do backend ghi.
-  const lastSeenAt = lastReading ? lastReading.at : status.data?.last_telemetry_at || null;
 
   return (
     <main className="container-xl pt-3">
