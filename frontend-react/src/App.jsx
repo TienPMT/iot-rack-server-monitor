@@ -1,6 +1,7 @@
 import { HashRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import ControlPage from './pages/ControlPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AppLayout from './components/AppLayout.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
@@ -36,7 +37,7 @@ export default function App() {
                 </RequireAuth>
               }
             >
-              {/* Chỉ Tổng quan (và Điều khiển, bước sau) cần MQTT; các trang admin khác không mở kết nối. */}
+              {/* Chỉ Tổng quan và Điều khiển cần MQTT; các trang admin khác không mở kết nối. */}
               <Route
                 element={
                   <MonitorProvider>
@@ -45,6 +46,7 @@ export default function App() {
                 }
               >
                 <Route path={ROUTES.overview} element={<DashboardPage />} />
+                <Route path={ROUTES.control} element={<RequireAdmin><ControlPage /></RequireAdmin>} />
               </Route>
               <Route path={ROUTES.commands} element={adminRoute(<CommandHistoryCard />)} />
               <Route path={ROUTES.users} element={adminRoute(<UserManagementCard />)} />

@@ -6,7 +6,7 @@ import { NAV_ITEMS, NAV_LABEL } from '../src/lib/navigation.js';
 import { mqttMock } from './helpers/mqttMock.js';
 
 const ALL_LABELS = NAV_ITEMS.map((item) => item.label);
-const [OVERVIEW, COMMANDS, USERS, AUDIT] = ALL_LABELS;
+const [OVERVIEW, CONTROL, COMMANDS, USERS, AUDIT] = ALL_LABELS;
 const byId = (id) => document.getElementById(id);
 
 function setup(role, hash = '#/') {
@@ -19,7 +19,7 @@ const nav = () => screen.getByRole('navigation', { name: NAV_LABEL });
 const tabNames = () => within(nav()).getAllByRole('link').map((a) => a.textContent);
 
 describe('navigation tabs', () => {
-  it('shows the four tabs to admin in order', () => {
+  it('shows the five tabs to admin in order', () => {
     setup('admin');
 
     expect(tabNames()).toEqual(ALL_LABELS);
@@ -71,7 +71,7 @@ describe('navigation tabs', () => {
     expect(byId('auditCard')).toBeNull();
   });
 
-  it.each(['#/commands', '#/users', '#/audit'])('redirects a user who deep-links %s to the overview', async (hash) => {
+  it.each(['#/control', '#/commands', '#/users', '#/audit'])('redirects a user who deep-links %s to the overview', async (hash) => {
     setup('user', hash);
 
     await waitFor(() => expect(window.location.hash).toBe('#/'));
