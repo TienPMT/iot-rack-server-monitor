@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, fireEvent, renderHook } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { installFetch } from './helpers/fetchMock.js';
+import { renderApp } from './helpers/renderApp.jsx';
 import { unlockAudio } from '../src/lib/notify.js';
 import { useAudioUnlock, UNLOCK_EVENTS } from '../src/hooks/useAudioUnlock.js';
 
@@ -108,5 +111,35 @@ describe('useAudioUnlock', () => {
     fireEvent.pointerDown(document.body);
     await flush();
     expect(made.ctx).toBeNull();
+  });
+});
+
+describe('App unlocks audio app-wide', () => {
+  it('first tap on the login page resumes the context', async () => {
+    const made = stubAudio();
+    installFetch({});
+    renderApp();
+    expect(await screen.findByRole('heading', { name: 'Đăng Nhập Hệ Thống' })).toBeInTheDocument();
+    fireEvent.pointerDown(document.getElementById('loginUsername'));
+    await flush();
+    expect(made.ctx.resume).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(document.getElementById('loginUsername'));
+    await flush();
+    expect(made.ctx.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('notification permission already granted at load: first tap still unlocks', async () => {
+    const N = vi.fn();
+    N.permission = 'granted';
+    N.requestPermission = vi.fn(async () => 'granted');
+    window.Notification = N;
+    const made = stubAudio();
+    installFetch({});
+    renderApp();
+    expect(await screen.findByRole('heading', { name: 'Đăng Nhập Hệ Thống' })).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'a' });
+    await flush();
+    expect(made.ctx.resume).toHaveBeenCalledTimes(1);
+    delete window.Notification;
   });
 });
