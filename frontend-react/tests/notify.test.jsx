@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { installFetch } from './helpers/fetchMock.js';
 import { renderApp } from './helpers/renderApp.jsx';
 import { mqttMock } from './helpers/mqttMock.js';
-import { newCritical, beep, showNotification } from '../src/lib/notify.js';
+import { newCritical, newWarnings, beep, showNotification } from '../src/lib/notify.js';
 
 const TOPIC = 'rack01/telemetry';
 const RULES = {
@@ -89,6 +89,27 @@ describe('newCritical', () => {
   it('never returns warnings', () => {
     expect(newCritical([], [warnAlert])).toEqual([]);
     expect(newCritical([], [warnAlert, leakAlert])).toEqual([leakAlert]);
+  });
+});
+
+describe('newWarnings', () => {
+  const warn = { level: 'warn', key: 'hum', text: 'Độ ẩm cao' };
+  const crit = { level: 'critical', key: 'leak', text: 'Rò nước' };
+  const critTemp = { level: 'critical', key: 'temp', text: 'Nhiệt độ nguy hiểm' };
+  const warnTemp = { level: 'warn', key: 'temp', text: 'Nhiệt độ cao' };
+
+  it('returns warn alerts whose key was not present at any level', () => {
+    expect(newWarnings([], [warn])).toEqual([warn]);
+    expect(newWarnings(['hum'], [warn])).toEqual([]);
+  });
+
+  it('never returns critical alerts', () => {
+    expect(newWarnings([], [crit, warn])).toEqual([warn]);
+  });
+
+  it('critical dropping to warn on the same key is not new', () => {
+    expect(newWarnings(['temp'], [warnTemp])).toEqual([]);
+    expect(newWarnings([], [critTemp])).toEqual([]);
   });
 });
 
@@ -182,15 +203,57 @@ describe('Dashboard notifies once per transition into critical', () => {
     expect(osc.start).toHaveBeenCalledTimes(2);
   });
 
-  it('warning-only readings never notify', async () => {
+  const WARN_TITLE = 'Cảnh báo - Tủ Rack Server';
+  const warnReading = (temperature = 31) => live({ temperature, humidity: 85, water_leak: false });
+
+  it('new warning notifies once with the warning title and no beep', async () => {
     const N = stubNotification('granted');
     const { osc } = stubAudio();
     setup();
     await waitFor(() => expect(byId('tempThresholds')).toBeInTheDocument());
-    live({ temperature: 31, humidity: 85, water_leak: false });
+    warnReading();
     expect(byId('alertBanner')).toHaveClass('alert-warning');
-    expect(N).not.toHaveBeenCalled();
+    expect(N).toHaveBeenCalledTimes(1);
+    expect(N.mock.calls[0][0]).toBe(WARN_TITLE);
+    expect(N.mock.calls[0][1]).toMatchObject({ tag: 'rack-warning', icon: './icons/icon-192.png' });
     expect(osc.start).not.toHaveBeenCalled();
+  });
+
+  it('a warning that persists across packets is not announced again', async () => {
+    const N = stubNotification('granted');
+    const { osc } = stubAudio();
+    setup();
+    await waitFor(() => expect(byId('tempThresholds')).toBeInTheDocument());
+    warnReading(31);
+    warnReading(32);
+    warnReading(33);
+    expect(N).toHaveBeenCalledTimes(1);
+    expect(osc.start).not.toHaveBeenCalled();
+  });
+
+  it('warning rising to critical beeps once; dropping back to warning is silent', async () => {
+    const N = stubNotification('granted');
+    const { osc } = stubAudio();
+    setup();
+    await waitFor(() => expect(byId('tempThresholds')).toBeInTheDocument());
+    warnReading(31);
+    expect(N).toHaveBeenCalledTimes(1);
+    warnReading(45);
+    expect(N).toHaveBeenCalledTimes(2);
+    expect(N.mock.calls[1][0]).toBe('Cảnh báo nguy hiểm - Tủ Rack Server');
+    expect(osc.start).toHaveBeenCalledTimes(1);
+    warnReading(31);
+    expect(N).toHaveBeenCalledTimes(2);
+    expect(osc.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('critical beeps even when notification permission is not granted', () => {
+    const N = stubNotification('default');
+    const { osc } = stubAudio();
+    setup();
+    leak();
+    expect(N).not.toHaveBeenCalled();
+    expect(osc.start).toHaveBeenCalledTimes(1);
   });
 
   it('no permission: no Notification, nothing thrown', () => {

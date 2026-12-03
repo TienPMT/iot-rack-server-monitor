@@ -3,12 +3,20 @@
 
 const NOTIFY_TITLE = 'Cảnh báo nguy hiểm - Tủ Rack Server';
 const NOTIFY_TAG = 'rack-alert';
+export const WARN_TITLE = 'Cảnh báo - Tủ Rack Server';
+export const WARN_TAG = 'rack-warning';
 const NOTIFY_ICON = './icons/icon-192.png';
 
 // Cảnh báo critical mà key chưa nằm trong prevKeys (các key critical của lần trước).
 export function newCritical(prevKeys, alerts) {
   const prev = new Set(prevKeys || []);
   return (alerts || []).filter((a) => a.level === 'critical' && !prev.has(a.key));
+}
+
+// Cảnh báo warn mà key chưa có ở bất kỳ mức nào lần trước (critical hạ về warn thì không báo lại).
+export function newWarnings(prevKeys, alerts) {
+  const prev = new Set(prevKeys || []);
+  return (alerts || []).filter((a) => a.level === 'warn' && !prev.has(a.key));
 }
 
 export function notificationSupported() {
