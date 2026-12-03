@@ -13,17 +13,34 @@ const jwt = require('jsonwebtoken');
 const app = require('../app');
 const RuleConfig = require('../models/RuleConfig');
 const LatencySample = require('../models/LatencySample');
+const User = require('../models/User');
+const AuditLog = require('../models/AuditLog');
+const { createUserWithToken } = require('./testUsers');
 const { setControlClient, resetControlCache, publishControl, createControlPublisher } = require('../services/controlPublisher');
 const { validateControl } = require('../utils/controlValidator');
+
+// verifyToken tra user trong DB: mỗi vai trò một user thật, admin tên admin1 để kiểm tra actor.
+const ADMIN_NAME = 'admin1';
+const tokens = {};
+let adminUser;
 
 test.before(async () => {
     await mongoose.connect(process.env.MONGO_URI);
     await RuleConfig.init();
+    await User.deleteMany({});
+    const admin = await createUserWithToken({ role: 'admin', username: ADMIN_NAME });
+    adminUser = admin.user;
+    tokens.admin = admin.token;
+    tokens.user = (await createUserWithToken({ role: 'user' })).token;
 });
-test.after(async () => { await mongoose.disconnect(); });
+test.after(async () => {
+    await User.deleteMany({});
+    await mongoose.disconnect();
+});
 test.afterEach(async () => {
     await RuleConfig.deleteMany({});
     await LatencySample.deleteMany({});
+    await AuditLog.deleteMany({});
     setControlClient(null);
     resetControlCache();
 });
@@ -34,10 +51,10 @@ const start = async (t) => {
     return `http://127.0.0.1:${server.address().port}/api/control`;
 };
 
-const token = (role, username) => jwt.sign({ userId: 'x', username, role }, process.env.JWT_SECRET);
-const post = (url, role, body, contentType = 'application/json', username = undefined) => fetch(url, {
+const token = (role) => tokens[role];
+const post = (url, role, body, contentType = 'application/json') => fetch(url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token(role, username)}`, 'Content-Type': contentType },
+    headers: { Authorization: `Bearer ${token(role)}`, 'Content-Type': contentType },
     body: typeof body === 'string' ? body : JSON.stringify(body)
 });
 
@@ -255,12 +272,12 @@ test('GET /control/last returns the last auto command published to a normal user
     assert.equal(typeof body.sent_at, 'number');
 });
 
-test('POST /control stores the manual command with the username from the token', async (t) => {
+test('POST /control stores the manual command with the username of the logged-in admin', async (t) => {
     const url = await start(t);
     setControlClient(fakeClient());
     await setMode('manual');
 
-    const res = await post(url, 'admin', { fan: 'ON', alarm: 'OFF' }, 'application/json', 'admin1');
+    const res = await post(url, 'admin', { fan: 'ON', alarm: 'OFF' });
     const { cmd_id: cmdId } = await res.json();
     const sample = await waitForSample({ cmd_id: cmdId });
 
@@ -269,15 +286,54 @@ test('POST /control stores the manual command with the username from the token',
     assert.deepEqual(sample.commands, { fan: 'ON', alarm: 'OFF', power: 'ON' });
 });
 
-test('POST /control stores a null actor for an old token without username', async (t) => {
+test('POST /control takes the actor from the database for an old token without username', async (t) => {
+    const url = await start(t);
+    setControlClient(fakeClient());
+    await setMode('manual');
+    const oldToken = jwt.sign({ userId: adminUser._id, role: 'admin' }, process.env.JWT_SECRET);
+
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${oldToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fan: 'ON', alarm: 'OFF' })
+    });
+    const sample = await waitForSample({ cmd_id: (await res.json()).cmd_id });
+
+    assert.equal(sample.actor, ADMIN_NAME);
+});
+
+test('POST /control writes a control.manual audit entry with the commands', async (t) => {
     const url = await start(t);
     setControlClient(fakeClient());
     await setMode('manual');
 
-    const res = await post(url, 'admin', { fan: 'ON', alarm: 'OFF' });
-    const sample = await waitForSample({ cmd_id: (await res.json()).cmd_id });
+    const { cmd_id: cmdId } = await (await post(url, 'admin', { fan: 'ON', alarm: 'OFF' })).json();
+    const entries = await AuditLog.find({ action: 'control.manual' }).lean();
 
-    assert.equal(sample.actor, null);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].actor, ADMIN_NAME);
+    assert.equal(entries[0].target, cmdId);
+    assert.deepEqual(entries[0].detail, { fan: 'ON', alarm: 'OFF', power: 'ON' });
+});
+
+test('POST /control writes no audit entry when the command equals the last one sent', async (t) => {
+    const url = await start(t);
+    setControlClient(fakeClient());
+    await setMode('manual');
+    await post(url, 'admin', { fan: 'ON', alarm: 'OFF' });
+
+    const repeat = await post(url, 'admin', { fan: 'ON', alarm: 'OFF' });
+
+    assert.equal(repeat.status, 200);
+    assert.equal(await AuditLog.countDocuments({ action: 'control.manual' }), 1);
+});
+
+test('POST /control writes no audit entry when it is rejected', async (t) => {
+    const url = await start(t);
+    await setMode('auto');
+
+    assert.equal((await post(url, 'admin', { fan: 'ON', alarm: 'OFF' })).status, 409);
+    assert.equal(await AuditLog.countDocuments(), 0);
 });
 
 // ---- GET /control/history ----

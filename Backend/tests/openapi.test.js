@@ -17,10 +17,12 @@ const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'
 const loadSpec = () => JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
 // Router Express 5 gắn mọi route vào router.stack, mỗi layer có route.path, route.methods và route.stack (middleware theo thứ tự).
 const key = (method, routePath) => `${method.toUpperCase()} ${routePath}`;
+// Tham số đường dẫn Express (:id) được viết theo kiểu OpenAPI ({id}) trong spec.
+const toSpecPath = (routePath) => routePath.replace(/:(\w+)/g, '{$1}');
 
 const routerOperations = () => router.stack.filter((layer) => layer.route).flatMap((layer) =>
     Object.keys(layer.route.methods).map((method) => ({
-        key: key(method, layer.route.path),
+        key: key(method, toSpecPath(layer.route.path)),
         middlewares: layer.route.stack.map((l) => l.handle.name)
     })));
 
@@ -29,8 +31,8 @@ const specOperations = () => Object.entries(loadSpec().paths).flatMap(([p, item]
 
 const sorted = (items) => items.map((i) => i.key).sort();
 
-test('router exposes the eleven documented endpoints (guards the introspection itself)', () => {
-    assert.equal(routerOperations().length, 11);
+test('router exposes the fifteen documented endpoints (guards the introspection itself)', () => {
+    assert.equal(routerOperations().length, 15);
 });
 
 test('spec lists exactly the (method, path) pairs registered on the router', () => {
@@ -56,11 +58,14 @@ test('operations behind verifyToken require bearerAuth and public ones do not', 
     }
 });
 
-test('operations behind isAdmin document 403 and others do not', () => {
+// Ngoại lệ: đăng nhập đúng mật khẩu nhưng tài khoản chờ duyệt hoặc bị khóa trả 403 (không qua isAdmin).
+const NON_ADMIN_403 = new Set(['POST /login']);
+
+test('operations behind isAdmin document 403 and others do not (except login of an inactive account)', () => {
     const ops = new Map(specOperations().map((o) => [o.key, o.op]));
     for (const { key: k, middlewares } of routerOperations()) {
         const has403 = '403' in ops.get(k).responses;
-        assert.equal(has403, middlewares.includes('isAdmin'), `${k} 403 mismatch`);
+        assert.equal(has403, middlewares.includes('isAdmin') || NON_ADMIN_403.has(k), `${k} 403 mismatch`);
     }
 });
 

@@ -3,6 +3,7 @@ const { publishControl, isControlReady, getLastSent } = require('../services/con
 const { validateControl, CONTROL_FIELDS } = require('../utils/controlValidator');
 const { parsePagination } = require('../utils/pagination');
 const LatencySample = require('../models/LatencySample');
+const { recordAudit } = require('../services/auditLog');
 
 // Express 5 để req.body là undefined khi request không phải JSON.
 const sendControl = async (req, res) => {
@@ -33,6 +34,10 @@ const sendControl = async (req, res) => {
         const sent = getLastSent();
         if (!sent || (published && before && sent.cmd_id === before.cmd_id)) {
             return res.status(503).json({ message: 'Không gửi được lệnh tới broker MQTT.' });
+        }
+        // Lệnh trùng lệnh vừa gửi thì không publish: không ghi nhật ký kẻo gán nhầm cmd_id của lệnh trước.
+        if (published) {
+            await recordAudit({ actor: req.user.username ?? null, action: 'control.manual', target: sent.cmd_id, detail: sent.commands });
         }
         res.json({ commands: sent.commands, cmd_id: sent.cmd_id });
     } catch (error) {

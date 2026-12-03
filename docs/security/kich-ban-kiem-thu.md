@@ -20,6 +20,8 @@ Tái hiện bằng `demo/attack-bruteforce.js`, `demo/attack-authz.js` và Postm
 | TC08 | Điều khiển khi đang tự động | `POST /api/control` lúc chế độ auto | Trả 409 | 409 | Đạt |
 | TC09 | Tham số lịch sử sai | `GET /api/history?range=5h` | Trả 400 | 400 | Đạt |
 
+Ghi chú TC02 (03/12): từ bản đăng ký chờ duyệt, `POST /api/register` kèm `role: admin` trả 201 với `status: pending`, đăng nhập trả 403 cho tới khi admin duyệt. Sau khi duyệt, quyền vẫn là user. Kiểm lại bằng `demo/attack-authz.js` ngày 03/12: đạt.
+
 ## 2. Kiểm thử cấp hệ thống (chạy khi quay clip)
 
 Cột Thực tế và Đạt điền khi chạy thật trên phần cứng, ghi kèm số đo (ví dụ "offline sau 18 giây").

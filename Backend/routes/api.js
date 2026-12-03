@@ -6,6 +6,8 @@ const { sendControl, getLastCommand, getCommandHistory } = require('../controlle
 const { getLatency } = require('../controllers/metricsController');
 const { getDeviceStatus } = require('../controllers/deviceController');
 const { register, login } = require('../controllers/authController');
+const { listUsers, createUser, updateUser } = require('../controllers/userController');
+const { getAuditLog } = require('../controllers/auditController');
 const { verifyToken, isAdmin } = require('../middlewares/authMiddleware');
 const loginRateLimit = require('../middlewares/loginRateLimit');
 
@@ -21,5 +23,9 @@ router.get('/control/last', verifyToken, getLastCommand);
 router.get('/control/history', verifyToken, isAdmin, getCommandHistory);
 router.get('/metrics/latency', verifyToken, getLatency);
 router.get('/device/status', verifyToken, getDeviceStatus);
+router.get('/users', verifyToken, isAdmin, listUsers);
+router.post('/users', verifyToken, isAdmin, createUser);
+router.patch('/users/:id', verifyToken, isAdmin, updateUser);
+router.get('/audit', verifyToken, isAdmin, getAuditLog);
 
 module.exports = router;

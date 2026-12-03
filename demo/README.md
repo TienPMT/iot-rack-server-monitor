@@ -59,13 +59,13 @@ trong 15 phút theo cặp IP + tên đăng nhập.
 ### attack-authz.js
 | Bước | Hành vi tấn công | Kết quả |
 |---|---|---|
-| 1 | Đăng ký kèm `role: admin` | Quyền nhận được vẫn là `user` |
+| 1 | Đăng ký kèm `role: admin` | Tài khoản tạo ra có quyền `user` và ở trạng thái chờ duyệt: đăng nhập bị chặn `403` cho tới khi admin duyệt |
 | 2 | `GET /history` không có token | `401` |
 | 3 | `GET /history` với token giả | `401` |
 | 4 | Tài khoản `user` gọi `PUT /rules` | `403` |
 | 5 | Tài khoản `admin` gọi `PUT /rules` | `200` |
 
-Kết luận: đăng ký luôn bị ép quyền `user`; API được bảo vệ bằng `verifyToken` (JWT) và
+Kết luận: đăng ký luôn bị ép quyền `user` và phải chờ admin duyệt; API được bảo vệ bằng `verifyToken` (JWT) và
 `isAdmin`, xem `Backend/middlewares/authMiddleware.js` và `Backend/routes/api.js`.
 
 ## Mã trả về

@@ -2,14 +2,15 @@ const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 
 Object.assign(process.env, {
-    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test',
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test_history',
     JWT_SECRET: 'test-secret',
     MQTT_URL: 'mqtts://127.0.0.1:1',
     MQTT_USER: 'u',
     MQTT_PASS: 'p'
 });
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const { createUserWithToken } = require('./testUsers');
 const app = require('../app');
 const SensorData = require('../models/SensorData');
 const {
@@ -19,7 +20,8 @@ const {
 const MINUTE_MS = 60 * 1000;
 let server;
 let base;
-const token = () => jwt.sign({ id: 'u1', role: 'user' }, process.env.JWT_SECRET);
+let userToken;
+const token = () => userToken;
 const get = (path, withToken = true) =>
     fetch(`${base}${path}`, withToken ? { headers: { Authorization: `Bearer ${token()}` } } : {});
 const reading = (agoMs, extra = {}) =>
@@ -27,11 +29,15 @@ const reading = (agoMs, extra = {}) =>
 
 test.before(async () => {
     await mongoose.connect(process.env.MONGO_URI);
+    // verifyToken tra user trong DB: token của một user thật
+    await User.deleteMany({});
+    userToken = (await createUserWithToken()).token;
     server = app.listen(0);
     base = `http://127.0.0.1:${server.address().port}`;
 });
 test.after(async () => {
     server.close();
+    await User.deleteMany({});
     await mongoose.disconnect();
 });
 test.afterEach(async () => { await SensorData.deleteMany({}); });

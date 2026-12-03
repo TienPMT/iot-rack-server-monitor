@@ -9,6 +9,7 @@ Mục tiêu: dựng bộ test API từ `docs/api/openapi.json` rồi export thà
 3. Tạo Environment có hai biến: `baseUrl` = `http://localhost:3000/api` và `token` (để trống).
 4. Trong collection, đổi URL các request thành `{{baseUrl}}/...`. Ở tab Authorization của collection chọn Bearer Token, giá trị `{{token}}`.
 5. Tạo sẵn hai tài khoản thử nghiệm: một user (đăng ký qua `POST /register`) và một admin (tạo bằng `Backend/scripts/createAdmin.js`, xem README). Lưu tên và mật khẩu vào biến Environment kiểu `secret` (`userName`, `userPass`, `adminName`, `adminPass`), không viết thẳng vào request.
+   Từ bản đăng ký chờ duyệt (03/12), tài khoản đăng ký qua `POST /register` chưa đăng nhập được: admin phải duyệt ở mục "Quản lý người dùng" trên dashboard (hoặc gọi `PATCH /api/users/:id` với `{"status":"active"}`), hoặc admin tạo luôn bằng `POST /api/users`.
 
 ## 2. Test script
 

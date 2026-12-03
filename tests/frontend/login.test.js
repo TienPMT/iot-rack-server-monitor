@@ -151,7 +151,7 @@ test('register sends role user and shows success', async () => {
     });
     const msg = document.getElementById('registerMsg');
     assert.ok(msg.classList.contains('alert-success'));
-    assert.match(msg.textContent, /Đăng ký thành công/);
+    assert.match(msg.textContent, /chờ quản trị viên duyệt/);
   } finally {
     page.close();
   }

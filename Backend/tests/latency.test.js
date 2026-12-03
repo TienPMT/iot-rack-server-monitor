@@ -2,14 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 Object.assign(process.env, {
-    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test',
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test_latency',
     JWT_SECRET: 'test-secret',
     MQTT_URL: 'mqtts://127.0.0.1:1',
     MQTT_USER: 'u',
     MQTT_PASS: 'p'
 });
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const { createUserWithToken } = require('./testUsers');
 const app = require('../app');
 const LatencySample = require('../models/LatencySample');
 const { computeLatencyStats } = require('../utils/latencyStats');
@@ -17,7 +18,10 @@ const { createControlPublisher, CONTROL_TOPIC } = require('../services/controlPu
 const { recordAck, recordSent } = require('../services/latencyService');
 
 test.before(async () => { await mongoose.connect(process.env.MONGO_URI); });
-test.after(async () => { await mongoose.disconnect(); });
+test.after(async () => {
+    await User.deleteMany({});
+    await mongoose.disconnect();
+});
 test.afterEach(async () => { await LatencySample.deleteMany({}); });
 
 // ---- thống kê thuần ----
@@ -147,7 +151,12 @@ const start = async (t) => {
     t.after(() => server.close());
     return `http://127.0.0.1:${server.address().port}/api/metrics/latency`;
 };
-const headers = { Authorization: `Bearer ${jwt.sign({ userId: 'x', role: 'user' }, process.env.JWT_SECRET)}` };
+// verifyToken tra user trong DB: token của một user thật, tạo một lần cho cả file.
+const headers = {};
+test.before(async () => {
+    await User.deleteMany({});
+    Object.assign(headers, (await createUserWithToken()).headers);
+});
 
 test('GET /metrics/latency returns 401 without token', async (t) => {
     assert.equal((await fetch(await start(t))).status, 401);

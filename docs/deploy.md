@@ -338,6 +338,22 @@ sudo systemctl restart rack-monitor
 
 6. Rollback: xoá dòng `FRONTEND_DIR`, restart (`sudo systemctl restart rack-monitor`), server quay về `Frontend/` cũ.
 
+## 10d. Cập nhật lên bản có lịch sử lệnh, nhật ký thao tác và quản lý tài khoản
+
+Bản này thêm thẻ "Lệnh điều khiển gần nhất", các mục admin "Lịch sử lệnh", "Quản lý người dùng" và "Nhật ký thao tác". Đăng ký tự do chuyển sang chờ admin duyệt. Không thêm biến môi trường, không thêm thư viện.
+
+```bash
+cd iot-rack-server-monitor && git pull
+sudo systemctl restart rack-monitor && sleep 3 && systemctl is-active rack-monitor
+```
+
+- `npm install` không cần, vì `dependencies` không đổi.
+- CSDL: chỉ **thêm**. Bảng `latencysamples` có thêm trường `commands` và `actor`. Bảng `users` có thêm trường `status` (`active`, `pending`, `disabled`). Tài khoản cũ không có trường này vẫn được coi là đang hoạt động. Bảng mới `auditlogs` do Mongoose tự tạo. Không cần chạy lệnh chuyển dữ liệu.
+- Đăng ký mới ở trạng thái chờ duyệt. Admin vào mục "Quản lý người dùng", bấm Duyệt. Admin tạo tài khoản ở mục này thì dùng được ngay.
+- Admin đầu tiên vẫn tạo bằng `Backend/scripts/createAdmin.js` như mục 10. Script này cũng mở lại một admin bị khóa.
+- Mỗi request có đăng nhập giờ đọc tài khoản trong CSDL một lần, nên tài khoản bị khóa hoặc bị xóa mất quyền ngay, không phải chờ token hết hạn.
+- Rollback: `git checkout <commit trước>` rồi restart. Các trường và bảng mới để lại không ảnh hưởng bản cũ. Riêng tài khoản đang `pending` sẽ đăng nhập được ở bản cũ, vì bản cũ không đọc `status`.
+
 ## 11. Bảo mật và dọn dẹp
 
 - Không commit: file `.pem`, `/etc/rack-monitor/env`, `.env`, chuỗi `MONGO_URI`.

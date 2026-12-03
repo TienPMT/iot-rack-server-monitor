@@ -27,7 +27,11 @@ const bad = (t) => `${C.red}${t}${C.r}`;
     console.log(`${C.b}1) Dang ky kem "role":"admin"${C.r}  ${C.gray}{username:"${hacker}", role:"admin"}${C.r}`);
     const reg = await call('POST', '/register', { username: hacker, password: 'HackerPass123', role: 'admin' });
     const hlog = await call('POST', '/login', { username: hacker, password: 'HackerPass123' });
-    console.log(`   dang ky -> ${reg.s}; dang nhap -> quyen nhan duoc: ${C.b}${hlog.data.role}${C.r}  ${hlog.data.role === 'user' ? ok('(bi ep ve user)') : bad('(THANH ADMIN!)')}`);
+    // Dang ky moi o trang thai cho duyet: chua dang nhap duoc, cang khong the la admin.
+    const role = hlog.data && hlog.data.role;
+    const blocked = hlog.s === 403 || role === 'user';
+    const result = hlog.s === 403 ? `bi chan ${hlog.s} (cho admin duyet)` : `quyen nhan duoc: ${C.b}${role}${C.r}`;
+    console.log(`   dang ky -> ${reg.s} (${reg.data && reg.data.status}); dang nhap -> ${result}  ${blocked ? ok('(khong thanh admin)') : bad('(THANH ADMIN!)')}`);
 
     console.log(`\n${C.b}2) Goi API can dang nhap ma KHONG co token${C.r}  ${C.gray}GET /history${C.r}`);
     const noTok = await call('GET', '/history');
@@ -48,5 +52,5 @@ const bad = (t) => `${C.red}${t}${C.r}`;
     console.log(`   admin -> ${aPut.s}  ${aPut.s === 200 ? ok('200 Cho phep (dung vai tro)') : ''}`);
 
     console.log(`\n${C.b}=== KET LUAN ===${C.r}`);
-    console.log(`${C.grn}Dang ky khong the tu thanh admin; thieu/sai token bi 401; user khong goi duoc API cua admin (403).${C.r}\n`);
+    console.log(`${C.grn}Dang ky khong the tu thanh admin (con phai cho admin duyet); thieu/sai token bi 401; user khong goi duoc API cua admin (403).${C.r}\n`);
 })();

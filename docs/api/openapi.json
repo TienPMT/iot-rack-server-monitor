@@ -23,6 +23,9 @@
     },
     {
       "name": "Giám sát"
+    },
+    {
+      "name": "Quản trị"
     }
   ],
   "paths": {
@@ -31,8 +34,8 @@
         "tags": [
           "Xác thực"
         ],
-        "summary": "Đăng ký tài khoản (vai trò luôn là user)",
-        "description": "Trường role trong body bị bỏ qua, tài khoản tự đăng ký luôn có vai trò user. Không có giới hạn tần suất.",
+        "summary": "Đăng ký tài khoản (vai trò luôn là user, chờ admin duyệt)",
+        "description": "Trường role trong body bị bỏ qua, tài khoản tự đăng ký luôn có vai trò user. Không có giới hạn tần suất. Tài khoản mới ở trạng thái pending: chưa đăng nhập được cho tới khi admin duyệt bằng PATCH /users/{id} với status active. Ghi nhật ký user.register.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -46,14 +49,15 @@
         },
         "responses": {
           "201": {
-            "description": "Tạo tài khoản thành công.",
+            "description": "Đã nhận đăng ký, tài khoản chờ duyệt.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Message"
+                  "$ref": "#/components/schemas/RegisterResponse"
                 },
                 "example": {
-                  "message": "Tạo tài khoản thành công"
+                  "message": "Đã gửi đăng ký, chờ quản trị viên duyệt.",
+                  "status": "pending"
                 }
               }
             }
@@ -138,6 +142,20 @@
                 },
                 "example": {
                   "message": "Sai tài khoản hoặc mật khẩu"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đúng mật khẩu nhưng tài khoản đang chờ duyệt (\"Tài khoản đang chờ quản trị viên duyệt.\") hoặc đã bị khóa (\"Tài khoản đã bị khóa.\"). Chỉ trả sau khi mật khẩu đúng. Không tính vào giới hạn đăng nhập sai.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InactiveAccountError"
+                },
+                "example": {
+                  "message": "Tài khoản đang chờ quản trị viên duyệt.",
+                  "status": "pending"
                 }
               }
             }
@@ -278,7 +296,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -338,7 +356,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -426,7 +444,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -537,7 +555,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -664,7 +682,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -782,7 +800,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -885,7 +903,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -945,7 +963,7 @@
             }
           },
           "401": {
-            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
             "content": {
               "application/json": {
                 "schema": {
@@ -953,6 +971,523 @@
                 },
                 "example": {
                   "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "Quản trị"
+        ],
+        "summary": "Danh sách tài khoản, mới nhất trước (chỉ admin)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Có phân trang. Không bao giờ trả mật khẩu hay hash.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Số trang, số nguyên từ 1. Mặc định 1. Giá trị khác (0, số âm, số thập phân, lặp tham số như page=1&page=2) bị từ chối với 400.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Số dòng mỗi trang, số nguyên từ 1 đến 100. Mặc định 20. Ngoài khoảng này bị từ chối với 400.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Một trang tài khoản.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "665f1c2ab3e4d5f6a7b8c9d0",
+                      "username": "nguoi_dung",
+                      "role": "user",
+                      "status": "pending",
+                      "created_at": "2026-12-03T08:00:00.000Z"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 20,
+                  "total": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "page hoặc limit không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "limit phai la so nguyen tu 1 den 100."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Quản trị"
+        ],
+        "summary": "Admin tạo tài khoản (hoạt động ngay)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Kiểm tra username/password giống /register. role tùy chọn, mặc định user. Tài khoản tạo ra có status active. Ghi nhật ký user.create.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã tạo tài khoản.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": "665f1c2ab3e4d5f6a7b8c9d0",
+                  "username": "nguoi_dung",
+                  "role": "user",
+                  "status": "active",
+                  "created_at": "2026-12-03T08:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Tên đăng nhập 3 đến 32 ký tự, mật khẩu ít nhất 8 ký tự, role là admin hoặc user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Mật khẩu phải có ít nhất 8 ký tự"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tài khoản đã tồn tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Tài khoản đã tồn tại"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "patch": {
+        "tags": [
+          "Quản trị"
+        ],
+        "summary": "Đổi vai trò hoặc trạng thái tài khoản (duyệt, khóa, mở khóa)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Duyệt = status active, khóa = disabled. Admin không tự đổi vai trò/trạng thái của mình và luôn phải còn ít nhất một admin đang hoạt động. Gửi giá trị không đổi trả 200 và không ghi nhật ký. Thay đổi ghi nhật ký user.update (trường cũ -> mới). Token của tài khoản bị khóa bị từ chối ngay ở request kế tiếp.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ObjectId 24 ký tự hex của tài khoản.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateRequest"
+              },
+              "example": {
+                "status": "active"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tài khoản sau khi cập nhật.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": "665f1c2ab3e4d5f6a7b8c9d0",
+                  "username": "nguoi_dung",
+                  "role": "user",
+                  "status": "active",
+                  "created_at": "2026-12-03T08:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id không phải ObjectId, body rỗng, có trường lạ hoặc giá trị sai.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "message": "Dữ liệu không hợp lệ.",
+                  "errors": [
+                    "status phải là một trong: active, pending, disabled."
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không có tài khoản với id này.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Không tìm thấy tài khoản."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Admin tự đổi vai trò/trạng thái của mình, hoặc thay đổi làm không còn admin nào đang hoạt động.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Không thể tự đổi vai trò hoặc trạng thái của chính mình."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit": {
+      "get": {
+        "tags": [
+          "Quản trị"
+        ],
+        "summary": "Nhật ký thao tác, mới nhất trước (chỉ admin)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Các hành động: rules.update, control.manual, user.register, user.create, user.update. Ghi sau khi thao tác chính thành công. Lỗi ghi nhật ký chỉ được log, không làm hỏng request.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Số trang, số nguyên từ 1. Mặc định 1. Giá trị khác (0, số âm, số thập phân, lặp tham số như page=1&page=2) bị từ chối với 400.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Số dòng mỗi trang, số nguyên từ 1 đến 100. Mặc định 20. Ngoài khoảng này bị từ chối với 400.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Một trang nhật ký.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "665f1c2ab3e4d5f6a7b8c9d1",
+                      "at": "2026-12-03T08:05:00.000Z",
+                      "actor": "admin",
+                      "action": "user.update",
+                      "target": "nguoi_dung",
+                      "detail": {
+                        "status": {
+                          "from": "pending",
+                          "to": "active"
+                        }
+                      }
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 20,
+                  "total": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "page hoặc limit không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "limit phai la so nguyen tu 1 den 100."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn). Token hợp lệ nhưng tài khoản đã bị xóa, bị khóa hoặc đang chờ duyệt trả \"Tài khoản không còn hiệu lực. Hãy đăng nhập lại.\" (server tra tài khoản theo userId mỗi request, vai trò cũng lấy từ CSDL).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
                 }
               }
             }
@@ -988,7 +1523,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
-        "description": "JWT lấy từ POST /login, chứa userId và role, hết hạn sau 1 giờ. Header: Authorization: Bearer <token>."
+        "description": "JWT lấy từ POST /login, chứa userId và role, hết hạn sau 1 giờ. Header: Authorization: Bearer <token>. Mỗi request server tra tài khoản theo userId: tài khoản bị xóa, khóa hoặc chờ duyệt bị từ chối (401), vai trò lấy từ CSDL chứ không theo role trong token."
       }
     },
     "schemas": {
@@ -1578,6 +2113,237 @@
             "type": "integer",
             "minimum": 0,
             "description": "Tổng số lệnh đã lưu (mọi trang)."
+          }
+        }
+      },
+      "RegisterResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "status"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          }
+        }
+      },
+      "InactiveAccountError": {
+        "type": "object",
+        "required": [
+          "message",
+          "status"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "disabled"
+            ]
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "role",
+          "status",
+          "created_at"
+        ],
+        "description": "Không bao giờ chứa mật khẩu hay hash.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ObjectId 24 ký tự hex."
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "user"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending",
+              "disabled"
+            ],
+            "description": "active = đăng nhập được, pending = tự đăng ký chờ duyệt, disabled = bị khóa. Tài khoản cũ không có trường này được trả là active."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Lấy từ thời điểm trong ObjectId."
+          }
+        }
+      },
+      "UserPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "UserCreateRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 32
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "format": "password"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "user"
+            ],
+            "default": "user"
+          }
+        }
+      },
+      "UserUpdateRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "user"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending",
+              "disabled"
+            ]
+          }
+        }
+      },
+      "AuditEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "target",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Username người thực hiện (user.register: chính tài khoản mới)."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "rules.update",
+              "control.manual",
+              "user.register",
+              "user.create",
+              "user.update"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "nullable": true,
+            "description": "\"rules\", cmd_id của lệnh, hoặc username."
+          },
+          "detail": {
+            "nullable": true,
+            "description": "rules.update và user.update: { trường: { from, to } } chỉ gồm trường đổi giá trị. control.manual: lệnh { fan, alarm, power }. user.create: { role }. user.register: null."
+          }
+        }
+      },
+      "AuditPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }

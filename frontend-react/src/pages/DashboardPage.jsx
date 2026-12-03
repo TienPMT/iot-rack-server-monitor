@@ -10,6 +10,8 @@ import EventBoard from '../components/EventBoard.jsx';
 import LatencyCard from '../components/LatencyCard.jsx';
 import LastCommandCard from '../components/LastCommandCard.jsx';
 import CommandHistoryCard from '../components/CommandHistoryCard.jsx';
+import UserManagementCard from '../components/UserManagementCard.jsx';
+import AuditLogCard from '../components/AuditLogCard.jsx';
 import AlertBanner from '../components/AlertBanner.jsx';
 import Footer from '../components/Footer.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
@@ -114,6 +116,12 @@ export default function DashboardPage() {
             </div>
             <div className="col-12">
               <CommandHistoryCard />
+            </div>
+            <div className="col-12">
+              <UserManagementCard />
+            </div>
+            <div className="col-12">
+              <AuditLogCard />
             </div>
           </div>
         )}

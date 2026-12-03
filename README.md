@@ -132,7 +132,7 @@ Cần: Git, Node.js 24 LTS (tối thiểu 20.19 cho backend; xem mục yêu cầ
 
 | Method | Đường dẫn | Xác thực | Mục đích |
 |---|---|---|---|
-| POST | `/api/register` | không | Đăng ký tài khoản |
+| POST | `/api/register` | không | Đăng ký tài khoản quyền `user`, ở trạng thái chờ admin duyệt (chưa đăng nhập được) |
 | POST | `/api/login` | không (có giới hạn số lần thử) | Đăng nhập, nhận JWT |
 | GET | `/api/health` | không | Kiểm tra trạng thái backend |
 | GET | `/api/history` | JWT | Lịch sử cảm biến (lọc theo khoảng thời gian) |
@@ -140,6 +140,12 @@ Cần: Git, Node.js 24 LTS (tối thiểu 20.19 cho backend; xem mục yêu cầ
 | PUT | `/api/rules` | JWT + admin | Cập nhật ngưỡng |
 | POST | `/api/control` | JWT + admin | Điều khiển thủ công thiết bị |
 | GET | `/api/metrics/latency` | JWT | Số đo độ trễ |
+| GET | `/api/control/last` | JWT | Lệnh điều khiển gần nhất đã gửi (tự động hoặc thủ công), kèm trạng thái xác nhận |
+| GET | `/api/control/history` | JWT + admin | Lịch sử lệnh điều khiển, phân trang |
+| GET | `/api/users` | JWT + admin | Danh sách tài khoản, phân trang |
+| POST | `/api/users` | JWT + admin | Admin tạo tài khoản (hoạt động ngay) |
+| PATCH | `/api/users/:id` | JWT + admin | Duyệt, khóa, mở khóa, đổi quyền tài khoản |
+| GET | `/api/audit` | JWT + admin | Nhật ký thao tác: đăng ký, đổi luật, lệnh tay, tạo và sửa tài khoản |
 | GET | `/api/device/status` | JWT | Trạng thái online/offline của thiết bị, kèm `last_telemetry_at`, `telemetry_stale` (quá 120 s không có telemetry), `sensor_error` (`dht22` hoặc `null`) |
 
 Đặc tả đầy đủ (body, mã lỗi, bảo mật) nằm ở `docs/api/openapi.json` (OpenAPI 3.0.3), được test `Backend/tests/openapi.test.js` đối chiếu với router. Xem bằng cách import file vào Postman (Import > File) hoặc dán nội dung vào https://editor.swagger.io. Hướng dẫn làm bộ test Postman: `docs/api/HUONG-DAN-POSTMAN.md`.
