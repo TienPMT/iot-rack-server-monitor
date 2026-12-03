@@ -3,9 +3,9 @@ const LatencySample = require('../models/LatencySample');
 // Lệnh chưa có ack sau ngần này mới tính là mất (tránh đếm lệnh vừa gửi)
 const ACK_TIMEOUT_MS = 10 * 1000;
 
-const recordSent = async ({ cmd_id, source, sent_at }) => {
+const recordSent = async ({ cmd_id, source, sent_at, commands = null, actor = null }) => {
     try {
-        await LatencySample.create({ cmd_id, source, sent_at });
+        await LatencySample.create({ cmd_id, source, sent_at, commands, actor });
     } catch (error) {
         console.error('Loi luu lenh da gui:', error.message);
     }

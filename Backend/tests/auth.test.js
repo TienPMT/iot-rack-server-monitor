@@ -71,6 +71,15 @@ test('login returns a token for correct credentials and 400 otherwise', async (t
     assert.equal(malformed.status, 400);
 });
 
+test('login token carries the username so manual commands record who sent them', async (t) => {
+    const base = await start(t);
+    await post(`${base}/register`, { username: 'tokenname', password: 'password1' });
+
+    const { token } = await (await post(`${base}/login`, { username: 'tokenname', password: 'password1' })).json();
+
+    assert.equal(jwt.decode(token).username, 'tokenname');
+});
+
 test('login returns 429 after 5 wrong passwords', async (t) => {
     const base = await start(t);
     await post(`${base}/register`, { username: 'victim', password: 'password1' });

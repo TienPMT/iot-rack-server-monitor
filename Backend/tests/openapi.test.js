@@ -29,8 +29,8 @@ const specOperations = () => Object.entries(loadSpec().paths).flatMap(([p, item]
 
 const sorted = (items) => items.map((i) => i.key).sort();
 
-test('router exposes the nine documented endpoints (guards the introspection itself)', () => {
-    assert.equal(routerOperations().length, 9);
+test('router exposes the eleven documented endpoints (guards the introspection itself)', () => {
+    assert.equal(routerOperations().length, 11);
 });
 
 test('spec lists exactly the (method, path) pairs registered on the router', () => {

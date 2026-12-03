@@ -8,6 +8,8 @@ import ControlCard from '../components/ControlCard.jsx';
 import HistoryPanel from '../components/HistoryPanel.jsx';
 import EventBoard from '../components/EventBoard.jsx';
 import LatencyCard from '../components/LatencyCard.jsx';
+import LastCommandCard from '../components/LastCommandCard.jsx';
+import CommandHistoryCard from '../components/CommandHistoryCard.jsx';
 import AlertBanner from '../components/AlertBanner.jsx';
 import Footer from '../components/Footer.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
@@ -99,6 +101,7 @@ export default function DashboardPage() {
           <div className="col-12 col-xl-4">
             <EventBoard deviceEvents={status.data?.events} sessionEvents={sessionEvents} />
             <LatencyCard />
+            <LastCommandCard />
           </div>
         </div>
         {isAdmin && (
@@ -108,6 +111,9 @@ export default function DashboardPage() {
             </div>
             <div className="col-12 col-xl-5">
               <ControlCard onConflict={reload} onConfirmed={(ev) => postEvents([ev])} />
+            </div>
+            <div className="col-12">
+              <CommandHistoryCard />
             </div>
           </div>
         )}

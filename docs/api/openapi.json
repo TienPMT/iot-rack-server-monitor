@@ -612,6 +612,225 @@
         }
       }
     },
+    "/control/last": {
+      "get": {
+        "tags": [
+          "Luật và điều khiển"
+        ],
+        "summary": "Lệnh điều khiển gần nhất (tự động hoặc thủ công), mọi vai trò",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Trả lệnh gần nhất backend đã publish, kèm nguồn, thời điểm gửi, thời điểm ack và người gửi (lệnh tay). Đọc từ MongoDB nên còn sau khi backend khởi động lại. Khi chưa có lệnh nào được lưu: mọi trường đều là null.",
+        "responses": {
+          "200": {
+            "description": "Lệnh gần nhất hoặc dạng rỗng (mọi trường null).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastControl"
+                },
+                "examples": {
+                  "sent": {
+                    "summary": "Đã có lệnh",
+                    "value": {
+                      "commands": {
+                        "fan": "ON",
+                        "alarm": "ON",
+                        "power": "OFF"
+                      },
+                      "cmd_id": "<id>",
+                      "sent_at": 1764751430000,
+                      "source": "auto",
+                      "acked_at": 1764751430180,
+                      "actor": null
+                    }
+                  },
+                  "empty": {
+                    "summary": "Chưa gửi lệnh nào",
+                    "value": {
+                      "commands": null,
+                      "cmd_id": null,
+                      "sent_at": null,
+                      "source": null,
+                      "acked_at": null,
+                      "actor": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/control/history": {
+      "get": {
+        "tags": [
+          "Luật và điều khiển"
+        ],
+        "summary": "Lịch sử lệnh điều khiển đã gửi, mới nhất trước (chỉ admin)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Liệt kê các lệnh đã publish (tự động và thủ công) theo sent_at giảm dần, có phân trang. Mẫu cũ lưu trước khi có trường commands không được liệt kê. Dữ liệu giữ 30 ngày (TTL).",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Số trang, số nguyên từ 1. Mặc định 1. Giá trị khác (0, số âm, số thập phân, lặp tham số như page=1&page=2) bị từ chối với 400.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Số dòng mỗi trang, số nguyên từ 1 đến 100. Mặc định 20. Ngoài khoảng này bị từ chối với 400.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Một trang lịch sử lệnh.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlHistoryPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "cmd_id": "<id>",
+                      "commands": {
+                        "fan": "ON",
+                        "alarm": "OFF",
+                        "power": "ON"
+                      },
+                      "source": "manual",
+                      "actor": "admin",
+                      "sent_at": 1764751430000,
+                      "acked_at": 1764751430180,
+                      "latency_ms": 180
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 20,
+                  "total": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "page hoặc limit không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "limit phai la so nguyen tu 1 den 100."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc sai token. Thông điệp là \"Từ chối truy cập. Không có token.\" (thiếu header hoặc không bắt đầu bằng \"Bearer \") hoặc \"Token không hợp lệ.\" (sai chữ ký hoặc hết hạn).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Token không hợp lệ."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token hợp lệ nhưng vai trò không phải admin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cần quyền Admin để thực hiện thao tác này."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi server hoặc lỗi truy vấn CSDL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Loi may chu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/metrics/latency": {
       "get": {
         "tags": [
@@ -1183,6 +1402,182 @@
             ],
             "nullable": true,
             "description": "Cảm biến lỗi nếu gói telemetry gần nhất là gói lỗi cảm biến, ngược lại null."
+          }
+        }
+      },
+      "LastControl": {
+        "type": "object",
+        "required": [
+          "commands",
+          "cmd_id",
+          "sent_at",
+          "source",
+          "acked_at",
+          "actor"
+        ],
+        "description": "Lệnh gần nhất backend đã publish lên rack01/control, đọc từ MongoDB (collection latencysamples, giữ 30 ngày) nên còn sau khi backend khởi động lại. Khi chưa có lệnh nào được lưu thì cả sáu trường đều là null.",
+        "properties": {
+          "commands": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "fan": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              },
+              "alarm": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              },
+              "power": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              }
+            }
+          },
+          "cmd_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "sent_at": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Thời điểm publish, mili giây kể từ epoch."
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "auto",
+              "manual",
+              null
+            ],
+            "description": "auto = rule engine, manual = POST /control."
+          },
+          "acked_at": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Thời điểm nhận ack từ ESP32, mili giây kể từ epoch. null khi thiết bị chưa xác nhận."
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tên đăng nhập của admin gửi lệnh tay. null với lệnh tự động hoặc token cũ không có username."
+          }
+        }
+      },
+      "ControlHistoryItem": {
+        "type": "object",
+        "required": [
+          "cmd_id",
+          "commands",
+          "source",
+          "actor",
+          "sent_at",
+          "acked_at",
+          "latency_ms"
+        ],
+        "properties": {
+          "cmd_id": {
+            "type": "string"
+          },
+          "commands": {
+            "type": "object",
+            "properties": {
+              "fan": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              },
+              "alarm": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              },
+              "power": {
+                "type": "string",
+                "enum": [
+                  "ON",
+                  "OFF"
+                ]
+              }
+            },
+            "required": [
+              "fan",
+              "alarm",
+              "power"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "description": "auto = rule engine, manual = POST /control."
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tên đăng nhập của admin gửi lệnh tay. null với lệnh tự động hoặc token cũ không có username."
+          },
+          "sent_at": {
+            "type": "integer",
+            "description": "Thời điểm publish, mili giây kể từ epoch."
+          },
+          "acked_at": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Thời điểm nhận ack từ ESP32, mili giây kể từ epoch. null khi thiết bị chưa xác nhận."
+          },
+          "latency_ms": {
+            "type": "integer",
+            "nullable": true,
+            "description": "acked_at - sent_at. null khi chưa có ack."
+          }
+        }
+      },
+      "ControlHistoryPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControlHistoryItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Tổng số lệnh đã lưu (mọi trang)."
           }
         }
       }

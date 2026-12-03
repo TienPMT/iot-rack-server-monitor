@@ -55,8 +55,9 @@ const login = async (req, res) => {
             return res.status(400).json({ message: 'Sai tài khoản hoặc mật khẩu' });
         }
 
+        // username trong token để ghi người gửi lệnh tay; token cũ không có trường này thì actor = null.
         const token = jwt.sign(
-            { userId: user._id, role: user.role },
+            { userId: user._id, username: user.username, role: user.role },
             config.JWT_SECRET,
             { expiresIn: '1h' }
         );
