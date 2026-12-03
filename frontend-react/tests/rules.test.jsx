@@ -50,10 +50,10 @@ const byId = (id) => document.getElementById(id);
 const USER = { token: 't', role: 'user' };
 const ADMIN = { token: 't', role: 'admin' };
 
-function setup({ routes = {}, storage = USER } = {}) {
+function setup({ routes = {}, storage = USER, hash = '#/' } = {}) {
   window.RACK_CONFIG = { ...CONFIG };
   const calls = installFetch(routes);
-  const utils = renderApp({ storage });
+  const utils = renderApp({ storage, hash });
   return { calls, ...utils };
 }
 
@@ -81,7 +81,7 @@ const rulesGet = (status, body) => ({ 'GET /api/rules': { status, body } });
 async function adminReady(putRoute) {
   const routes = { ...rulesGet(200, FULL_RULES) };
   if (putRoute) routes['PUT /api/rules'] = putRoute;
-  const utils = setup({ routes, storage: ADMIN });
+  const utils = setup({ routes, storage: ADMIN, hash: '#/control' });
   await waitFor(() => expect(byId('saveRules')).toBeEnabled());
   return utils;
 }
@@ -201,7 +201,7 @@ describe('rules card', () => {
   });
 
   it('save disabled until rules loaded; load failure shows message and no PUT', async () => {
-    const { calls } = setup({ routes: rulesGet(500, { error: 'x' }), storage: ADMIN });
+    const { calls } = setup({ routes: rulesGet(500, { error: 'x' }), storage: ADMIN, hash: '#/control' });
     expect(byId('saveRules')).toBeDisabled();
     await waitFor(() => expect(byId('rulesMsg')).toHaveTextContent(LOAD_FAIL_MSG));
     expect(byId('rulesMsg')).toHaveClass('alert-danger');
@@ -316,15 +316,15 @@ describe('rules card', () => {
 
   it('success shows Đã lưu cấu hình, updates mode badge and colours', async () => {
     await adminReady({ status: 200, body: { ...FULL_RULES, fan_temp_threshold: 30, mode: 'auto' } });
-    expect(byId('modeBadge')).toHaveTextContent('Chế độ: Thủ công');
+    expect(byId('liveMode')).toHaveTextContent('Chế độ: Thủ công');
     reading(35, 50);
-    expect(byId('currentTemp')).not.toHaveClass('text-warning');
+    expect(byId('liveTemp')).not.toHaveClass('text-warning');
     await userEvent.setup().click(byId('saveRules'));
     await waitFor(() => expect(byId('rulesMsg')).toHaveTextContent('Đã lưu cấu hình'));
     expect(byId('rulesMsg')).toHaveClass('alert-success');
-    expect(byId('modeBadge')).toHaveTextContent('Chế độ: Tự động');
-    expect(byId('modeBadge')).toHaveClass('bg-info');
-    expect(byId('currentTemp')).toHaveClass('text-warning');
+    expect(byId('liveMode')).toHaveTextContent('Chế độ: Tự động');
+    expect(byId('liveMode')).toHaveClass('bg-info');
+    expect(byId('liveTemp')).toHaveClass('text-warning');
     expect(byId('saveRules')).toBeEnabled();
   });
 

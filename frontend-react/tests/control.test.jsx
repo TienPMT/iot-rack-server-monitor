@@ -29,7 +29,7 @@ async function setup({ control, rules = RULES, storage = ADMIN } = {}) {
   if (rules) routes['GET /api/rules'] = { status: 200, body: rules };
   if (control) routes['POST /api/control'] = control;
   const calls = installFetch(routes);
-  renderApp({ storage });
+  renderApp({ storage, hash: '#/control' });
   await waitFor(() => expect(calls.some((c) => c.url === '/api/rules')).toBe(true));
   return calls;
 }
@@ -48,6 +48,7 @@ function setSelects(fan, alarm) {
 describe('control card', () => {
   it('is not rendered for role user', async () => {
     await setup({ storage: USER });
+    await waitFor(() => expect(window.location.hash).toBe('#/'));
     expect(byId('controlCard')).toBeNull();
     expect(byId('sendCmd')).toBeNull();
   });
@@ -187,6 +188,7 @@ describe('control card', () => {
 
   it('shows no relay state text before any response (user)', async () => {
     await setup({ storage: USER });
+    await waitFor(() => expect(window.location.hash).toBe('#/'));
     expect(document.body.textContent).not.toMatch(/Đang bật|Đang tắt|Quạt đang/);
   });
 });

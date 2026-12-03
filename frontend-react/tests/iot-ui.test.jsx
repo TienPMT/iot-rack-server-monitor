@@ -18,10 +18,10 @@ const RULES = {
 };
 const byId = (id) => document.getElementById(id);
 
-function setup({ role = 'user', routes = {} } = {}) {
+function setup({ role = 'user', routes = {}, hash = '#/' } = {}) {
   window.RACK_CONFIG = { mqttUrl: 'wss://example.test/mqtt', telemetryTopic: TOPIC };
   installFetch({ 'GET /api/rules': { status: 200, body: RULES }, ...routes });
-  return renderApp({ storage: { token: 't', role } });
+  return renderApp({ storage: { token: 't', role }, hash });
 }
 
 function live(payload) {
@@ -120,6 +120,7 @@ describe('event board', () => {
   it('a server-confirmed manual command is posted with its cmd_id', async () => {
     setup({
       role: 'admin',
+      hash: '#/control',
       routes: {
         'POST /api/control': { status: 200, body: { commands: { fan: 'ON', alarm: 'OFF' }, cmd_id: 'c42' } },
       },
@@ -128,6 +129,8 @@ describe('event board', () => {
     await act(async () => {
       fireEvent.click(byId('sendCmd'));
     });
+    await waitFor(() => expect(byId('lastCmd')).toHaveTextContent('c42'));
+    fireEvent.click(screen.getByRole('link', { name: 'Tổng quan' }));
     await waitFor(() => expect(byId('eventBoard')).toHaveTextContent('Lệnh tay: quạt BẬT, còi TẮT · cmd_id c42'));
   });
 });
