@@ -1,9 +1,24 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
+import AppLayout from './components/AppLayout.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
+import RequireAdmin from './components/RequireAdmin.jsx';
+import CommandHistoryCard from './components/CommandHistoryCard.jsx';
+import UserManagementCard from './components/UserManagementCard.jsx';
+import AuditLogCard from './components/AuditLogCard.jsx';
 import ToastProvider from './components/ToastProvider.jsx';
 import ThemeProvider from './components/ThemeProvider.jsx';
+import { ROUTES } from './lib/navigation.js';
+
+function adminRoute(card) {
+  return (
+    <RequireAdmin>
+      <AdminPage>{card}</AdminPage>
+    </RequireAdmin>
+  );
+}
 
 export default function App() {
   return (
@@ -14,14 +29,18 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route
-              path="/"
               element={
                 <RequireAuth>
-                  <DashboardPage />
+                  <AppLayout />
                 </RequireAuth>
               }
-            />
-            <Route path="*" element={<Navigate to="/" />} />
+            >
+              <Route path={ROUTES.overview} element={<DashboardPage />} />
+              <Route path={ROUTES.commands} element={adminRoute(<CommandHistoryCard />)} />
+              <Route path={ROUTES.users} element={adminRoute(<UserManagementCard />)} />
+              <Route path={ROUTES.audit} element={adminRoute(<AuditLogCard />)} />
+            </Route>
+            <Route path="*" element={<Navigate to={ROUTES.overview} />} />
           </Routes>
         </HashRouter>
       </ToastProvider>

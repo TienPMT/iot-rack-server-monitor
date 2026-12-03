@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Header from '../components/Header.jsx';
 import StatusStrip from '../components/StatusStrip.jsx';
 import MetricCards from '../components/MetricCards.jsx';
 import RulesCard from '../components/RulesCard.jsx';
@@ -9,26 +7,20 @@ import HistoryPanel from '../components/HistoryPanel.jsx';
 import EventBoard from '../components/EventBoard.jsx';
 import LatencyCard from '../components/LatencyCard.jsx';
 import LastCommandCard from '../components/LastCommandCard.jsx';
-import CommandHistoryCard from '../components/CommandHistoryCard.jsx';
-import UserManagementCard from '../components/UserManagementCard.jsx';
-import AuditLogCard from '../components/AuditLogCard.jsx';
 import AlertBanner from '../components/AlertBanner.jsx';
-import Footer from '../components/Footer.jsx';
 import { useDeviceStatus } from '../hooks/useDeviceStatus.js';
 import { useTelemetry } from '../hooks/useTelemetry.js';
 import { useRules } from '../hooks/useRules.js';
 import { useCriticalNotifier } from '../hooks/useCriticalNotifier.js';
-import { getRole, clearSession } from '../lib/session.js';
+import { getRole } from '../lib/session.js';
 import { isOfflineBadge, deviceAlertState } from '../lib/deviceBadge.js';
 import { modeBadgeFor } from '../lib/rules.js';
 import { alertsFor } from '../lib/insights.js';
 import { alertOnsets } from '../lib/board.js';
 
-const ROLE_LABELS = { admin: 'Quản trị viên', user: 'Người dùng' };
 const STALE_NOTE_TEXT = 'Số liệu hiển thị là lần đo cuối, chưa có cập nhật mới';
 
 export default function DashboardPage() {
-  const navigate = useNavigate();
   const role = getRole();
   const status = useDeviceStatus();
   const { rules, loaded, loadFailed, setRules, reload } = useRules();
@@ -65,11 +57,6 @@ export default function DashboardPage() {
     if (isOfflineBadge(status.badge)) setStaleFlag(true);
   }, [status]);
 
-  function onLogout() {
-    clearSession();
-    navigate('/login');
-  }
-
   // Banner và thông báo gộp cả số đo, ngưỡng lẫn trạng thái thiết bị (offline/mất dữ liệu).
   const alerts = alertsFor(lastReading, rules, deviceAlertState(status.data));
   useCriticalNotifier(alerts);
@@ -79,54 +66,41 @@ export default function DashboardPage() {
   const lastSeenAt = lastReading ? lastReading.at : status.data?.last_telemetry_at || null;
 
   return (
-    <div className="bg-body-tertiary min-vh-100 pb-4 dashboard">
-      <Header roleLabel={ROLE_LABELS[role] || ''} onLogout={onLogout} />
-      <main className="container-xl pt-3">
-        <StatusStrip
-          badge={status.badge}
-          modeInfo={modeBadgeFor(rules)}
-          mqttStatus={statusText}
-          lastSeenAt={lastSeenAt}
-        />
-        <AlertBanner alerts={alerts} />
-        <div className="row g-3">
-          <div className="col-12 col-xl-8">
-            <MetricCards reading={lastReading} rules={rules} />
-            <div
-              id="staleNote"
-              className={'small text-muted mb-3' + (staleFlag && lastReading ? '' : ' d-none')}
-            >
-              {STALE_NOTE_TEXT}
-            </div>
-            <HistoryPanel liveReading={lastReading} rules={rules} />
+    <main className="container-xl pt-3">
+      <StatusStrip
+        badge={status.badge}
+        modeInfo={modeBadgeFor(rules)}
+        mqttStatus={statusText}
+        lastSeenAt={lastSeenAt}
+      />
+      <AlertBanner alerts={alerts} />
+      <div className="row g-3">
+        <div className="col-12 col-xl-8">
+          <MetricCards reading={lastReading} rules={rules} />
+          <div
+            id="staleNote"
+            className={'small text-muted mb-3' + (staleFlag && lastReading ? '' : ' d-none')}
+          >
+            {STALE_NOTE_TEXT}
           </div>
-          <div className="col-12 col-xl-4">
-            <EventBoard deviceEvents={status.data?.events} sessionEvents={sessionEvents} />
-            <LatencyCard />
-            <LastCommandCard />
+          <HistoryPanel liveReading={lastReading} rules={rules} />
+        </div>
+        <div className="col-12 col-xl-4">
+          <EventBoard deviceEvents={status.data?.events} sessionEvents={sessionEvents} />
+          <LatencyCard />
+          <LastCommandCard />
+        </div>
+      </div>
+      {isAdmin && (
+        <div id="adminPanels" className="row g-3">
+          <div className="col-12 col-xl-7">
+            <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
+          </div>
+          <div className="col-12 col-xl-5">
+            <ControlCard onConflict={reload} onConfirmed={(ev) => postEvents([ev])} />
           </div>
         </div>
-        {isAdmin && (
-          <div id="adminPanels" className="row g-3">
-            <div className="col-12 col-xl-7">
-              <RulesCard rules={rules} loaded={loaded} loadFailed={loadFailed} onSaved={setRules} />
-            </div>
-            <div className="col-12 col-xl-5">
-              <ControlCard onConflict={reload} onConfirmed={(ev) => postEvents([ev])} />
-            </div>
-            <div className="col-12">
-              <CommandHistoryCard />
-            </div>
-            <div className="col-12">
-              <UserManagementCard />
-            </div>
-            <div className="col-12">
-              <AuditLogCard />
-            </div>
-          </div>
-        )}
-      </main>
-      <Footer />
-    </div>
+      )}
+    </main>
   );
 }

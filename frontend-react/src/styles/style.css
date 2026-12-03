@@ -623,6 +623,39 @@ a { text-underline-offset: 0.2em; }
     color: var(--app-muted);
 }
 .metrics-updated .bi { font-size: 13px; vertical-align: -1px; }
+/* Thanh tab dưới header: nền panel như header, tab gạch chân màu nhấn; điện thoại cuộn ngang thay vì xuống dòng */
+.app-nav {
+    background: var(--app-panel);
+    border-bottom: 1px solid var(--app-border);
+}
+.app-nav-tabs {
+    --bs-nav-tabs-border-width: 0;
+    --bs-nav-link-color: var(--app-muted);
+    --bs-nav-link-hover-color: var(--app-text);
+    --bs-nav-link-padding-x: 0.75rem;
+    --bs-nav-link-padding-y: 0.6rem;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.app-nav-tabs .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 14px;
+    font-weight: 500;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+}
+/* Viền focus vẽ vào trong vì danh sách tab cắt phần tràn khi cuộn ngang */
+.app-nav-tabs .nav-link:focus-visible { outline-offset: -2px; }
+.app-nav-tabs .nav-link.active {
+    color: var(--app-accent);
+    border-bottom-color: var(--app-accent);
+    background: transparent;
+}
 .site-footer {
     padding: 1.25rem 1rem 0.5rem;
     text-align: center;

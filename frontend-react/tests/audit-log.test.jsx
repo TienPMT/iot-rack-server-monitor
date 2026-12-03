@@ -137,18 +137,24 @@ describe('audit log card', () => {
   });
 });
 
-describe('audit log on the dashboard', () => {
-  function renderDashboard(role) {
+describe('audit log page', () => {
+  function renderDashboard(role, hash = '#/audit') {
     window.RACK_CONFIG = { mqttUrl: 'wss://example.test/mqtt', telemetryTopic: 'rack01/telemetry' };
     installFetch({ [route(1)]: { status: 200, body: pageBody(1, 2) } });
-    renderApp({ storage: { token: 't', role } });
+    renderApp({ storage: { token: 't', role }, hash });
   }
 
-  it('is shown to admin inside the admin panels', async () => {
+  it('is shown to admin on its own page /audit without the overview widgets', async () => {
     renderDashboard('admin');
 
     await waitFor(() => expect(byId('auditCard')).not.toBeNull());
-    expect(byId('adminPanels')).toContainElement(byId('auditCard'));
+    expect(byId('statusStrip')).toBeNull();
+  });
+
+  it('is not on the overview page for admin', () => {
+    renderDashboard('admin', '#/');
+
+    expect(byId('auditCard')).toBeNull();
   });
 
   it('is hidden for the user role', () => {
