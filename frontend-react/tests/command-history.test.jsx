@@ -90,18 +90,24 @@ describe('command history card', () => {
   });
 });
 
-describe('command history on the dashboard', () => {
-  function renderDashboard(role) {
+describe('command history page', () => {
+  function renderDashboard(role, hash = '#/commands') {
     window.RACK_CONFIG = { mqttUrl: 'wss://example.test/mqtt', telemetryTopic: 'rack01/telemetry' };
     installFetch({ [route(1)]: { status: 200, body: pageBody(1, 2) } });
-    renderApp({ storage: { token: 't', role } });
+    renderApp({ storage: { token: 't', role }, hash });
   }
 
-  it('is shown to admin inside the admin panels', async () => {
+  it('is shown to admin on its own page /commands without the overview widgets', async () => {
     renderDashboard('admin');
 
     await waitFor(() => expect(byId('commandHistoryCard')).not.toBeNull());
-    expect(byId('adminPanels')).toContainElement(byId('commandHistoryCard'));
+    expect(byId('statusStrip')).toBeNull();
+  });
+
+  it('is not on the overview page for admin', () => {
+    renderDashboard('admin', '#/');
+
+    expect(byId('commandHistoryCard')).toBeNull();
   });
 
   it('is hidden for the user role', () => {
