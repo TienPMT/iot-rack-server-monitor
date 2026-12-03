@@ -6,6 +6,7 @@
 #include <DHT.h>
 #include <esp_attr.h>    // RTC_NOINIT_ATTR
 #include <esp_system.h>  // esp_reset_reason()
+#include "broker_ca.h"   // chung chi goc de kiem chung broker
 
 // Khai bao chan cam bien va Relay
 #define PIN_DHT 23
@@ -268,7 +269,7 @@ void setup() {
   delay(2000);
 
   // Khong cho Wi-Fi o day: loop() tu noi lai, cam bien van doc khi mat mang
-  espClient.setInsecure();
+  espClient.setCACert(BROKER_ROOT_CA);  // kiem chung broker, khong con setInsecure
   WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
   lastWifiAttempt = millis();
