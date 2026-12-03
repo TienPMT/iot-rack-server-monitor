@@ -210,16 +210,22 @@ describe('history stats and fullscreen', () => {
 });
 
 describe('admin layout', () => {
-  it('rules, control and events panels are all present for admin', async () => {
+  it('admin overview has no rules, control or latency panels', async () => {
     setup({
       role: 'admin',
       routes: { 'GET /api/device/status': { status: 200, body: { status: 'online', events: [] } } },
     });
-    await waitFor(() => expect(byId('rulesCard')).toBeInTheDocument());
-    expect(byId('controlCard')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('Chưa có sự kiện')).toBeInTheDocument());
-    expect(byId('adminPanels')).toContainElement(byId('rulesCard'));
-    expect(byId('adminPanels')).toContainElement(byId('controlCard'));
+    for (const id of ['adminPanels', 'rulesCard', 'controlCard', 'latencyCard']) expect(byId(id), id).toBeNull();
+    expect(byId('lastCommandCard')).toBeInTheDocument();
+  });
+
+  it('admin control tab has the rules and control panels but no event board', async () => {
+    setup({ role: 'admin', hash: '#/control' });
+    await waitFor(() => expect(byId('rulesCard')).toBeInTheDocument());
+    expect(byId('controlPanels')).toContainElement(byId('rulesCard'));
+    expect(byId('controlPanels')).toContainElement(byId('controlCard'));
+    expect(byId('eventBoard')).toBeNull();
   });
 
   it('user does not see the admin panels', () => {
