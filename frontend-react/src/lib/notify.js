@@ -15,18 +15,41 @@ export function notificationSupported() {
   return typeof window !== 'undefined' && typeof window.Notification === 'function';
 }
 
-export function showNotification(alerts) {
-  try {
-    if (!notificationSupported() || window.Notification.permission !== 'granted') return;
-    // eslint-disable-next-line no-new
-    new window.Notification(NOTIFY_TITLE, {
-      body: alerts.map((a) => a.text).join('\n'),
-      tag: NOTIFY_TAG,
-      icon: NOTIFY_ICON,
-    });
-  } catch {
-    // Một số trình duyệt di động không cho tạo Notification trực tiếp; bỏ qua.
+// Chrome Android không cho `new Notification()`; phải đi qua service worker.
+// Trả Promise<boolean>: true khi đã gửi thông báo.
+export function showNotification(alerts, { title = NOTIFY_TITLE, tag = NOTIFY_TAG } = {}) {
+  if (!notificationSupported() || window.Notification.permission !== 'granted') {
+    return Promise.resolve(false);
   }
+  const options = { body: alerts.map((a) => a.text).join('\n'), tag, icon: NOTIFY_ICON };
+
+  function construct() {
+    try {
+      // eslint-disable-next-line no-new
+      new window.Notification(title, options);
+      return true;
+    } catch (err) {
+      console.warn('[notify] không tạo được Notification', err);
+      return false;
+    }
+  }
+
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null;
+  // Không có service worker API: gọi đồng bộ như trước.
+  if (!sw || typeof sw.getRegistration !== 'function') return Promise.resolve(construct());
+
+  return Promise.resolve()
+    .then(() => sw.getRegistration())
+    .then((reg) => {
+      if (reg && typeof reg.showNotification === 'function') {
+        return Promise.resolve(reg.showNotification(title, options)).then(() => true);
+      }
+      return construct();
+    })
+    .catch((err) => {
+      console.warn('[notify] không gửi được thông báo qua service worker', err);
+      return false;
+    });
 }
 
 let audio = { Ctor: null, ctx: null };

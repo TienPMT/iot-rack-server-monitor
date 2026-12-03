@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { installFetch } from './helpers/fetchMock.js';
 import { renderApp } from './helpers/renderApp.jsx';
 import { mqttMock } from './helpers/mqttMock.js';
-import { newCritical, beep } from '../src/lib/notify.js';
+import { newCritical, beep, showNotification } from '../src/lib/notify.js';
 
 const TOPIC = 'rack01/telemetry';
 const RULES = {
@@ -63,7 +63,15 @@ function live(payload) {
 const leak = () => live({ temperature: 25, humidity: 50, water_leak: true });
 const normal = () => live({ temperature: 25, humidity: 50, water_leak: false });
 
+function stubServiceWorker(getRegistration) {
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { getRegistration },
+  });
+}
+
 afterEach(() => {
+  delete navigator.serviceWorker;
   delete window.Notification;
   delete window.AudioContext;
   delete window.webkitAudioContext;
@@ -81,6 +89,69 @@ describe('newCritical', () => {
   it('never returns warnings', () => {
     expect(newCritical([], [warnAlert])).toEqual([]);
     expect(newCritical([], [warnAlert, leakAlert])).toEqual([leakAlert]);
+  });
+});
+
+describe('showNotification', () => {
+  const alerts = [{ level: 'critical', key: 'leak', text: 'Phát hiện rò nước trong tủ rack' }];
+
+  it('uses the service worker registration when available, never new Notification', async () => {
+    const N = stubNotification('granted');
+    const reg = { showNotification: vi.fn() };
+    stubServiceWorker(vi.fn(async () => reg));
+    await expect(showNotification(alerts)).resolves.toBe(true);
+    expect(reg.showNotification).toHaveBeenCalledTimes(1);
+    expect(reg.showNotification.mock.calls[0][0]).toBe('Cảnh báo nguy hiểm - Tủ Rack Server');
+    expect(reg.showNotification.mock.calls[0][1]).toMatchObject({ tag: 'rack-alert', icon: './icons/icon-192.png' });
+    expect(reg.showNotification.mock.calls[0][1].body).toContain('Phát hiện rò nước trong tủ rack');
+    expect(N).not.toHaveBeenCalled();
+  });
+
+  it('falls back to new Notification when there is no registration', async () => {
+    const N = stubNotification('granted');
+    stubServiceWorker(vi.fn(async () => undefined));
+    await expect(showNotification(alerts)).resolves.toBe(true);
+    expect(N).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls new Notification synchronously without a service worker API', () => {
+    const N = stubNotification('granted');
+    const result = showNotification(alerts);
+    expect(N).toHaveBeenCalledTimes(1);
+    return expect(result).resolves.toBe(true);
+  });
+
+  it('does nothing without permission', async () => {
+    const N = stubNotification('default');
+    const reg = { showNotification: vi.fn() };
+    const getRegistration = vi.fn(async () => reg);
+    stubServiceWorker(getRegistration);
+    await expect(showNotification(alerts)).resolves.toBe(false);
+    expect(N).not.toHaveBeenCalled();
+    expect(getRegistration).not.toHaveBeenCalled();
+    expect(reg.showNotification).not.toHaveBeenCalled();
+  });
+
+  it('warns instead of swallowing a constructor error', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const N = stubNotification('granted');
+    N.mockImplementation(() => {
+      throw new Error('Illegal constructor');
+    });
+    await expect(showNotification(alerts)).resolves.toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('[notify]');
+  });
+
+  it('warns when the registration lookup rejects', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    stubNotification('granted');
+    stubServiceWorker(vi.fn(async () => {
+      throw new Error('boom');
+    }));
+    await expect(showNotification(alerts)).resolves.toBe(false);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('[notify]');
   });
 });
 
