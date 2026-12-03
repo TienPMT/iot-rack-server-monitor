@@ -66,6 +66,9 @@ export async function mockApi(page, { role = 'admin', overrides = {} } = {}) {
         return json(historyRows(url.searchParams.get('range')));
       case 'GET /api/metrics/latency':
         return json({ range: url.searchParams.get('range') || '24h', count: 0, avg: null, p50: null, p95: null, max: null, lost: 0 });
+      case 'GET /api/control/last':
+        // Dạng rỗng: chưa gửi lệnh nào (LastCommandCard hiện "Chưa có lệnh nào được gửi").
+        return json({ commands: null });
       default:
         unmocked.push(key);
         return json({ message: 'unmocked' }, 418);

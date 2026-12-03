@@ -114,15 +114,25 @@ describe('latency card', () => {
 });
 
 describe('dashboard integration', () => {
-  it.each(['user', 'admin'])('%s sees the latency card in the right column under the event board', async (role) => {
+  function mount(role, hash) {
     window.RACK_CONFIG = { mqttUrl: 'wss://example.test/mqtt', mqttUsername: 'u', mqttPassword: 'p', telemetryTopic: 'rack01/telemetry' };
-    installFetch({ [ROUTE]: { status: 200, body: FULL }, 'GET /api/device/status': { status: 200, body: { status: 'online' } } });
-    renderApp({ storage: { token: 't', role } });
+    const calls = installFetch({ [ROUTE]: { status: 200, body: FULL }, 'GET /api/device/status': { status: 200, body: { status: 'online' } } });
+    renderApp({ storage: { token: 't', role }, hash });
+    return calls;
+  }
+
+  it.each(['user', 'admin'])('%s does not see the latency card on the overview', async (role) => {
+    const calls = mount(role, '#/');
+    await waitFor(() => expect(document.getElementById('eventBoard')).not.toBeNull());
+    expect(document.getElementById('latencyCard')).toBeNull();
+    expect(calls.some((c) => c.url === URL)).toBe(false);
+  });
+
+  it('admin sees the latency card on the control tab, inside #controlStats', async () => {
+    mount('admin', '#/control');
     await waitFor(() => expect(document.getElementById('latP50')).toHaveTextContent('120 ms'));
     const card = document.getElementById('latencyCard');
-    const board = document.getElementById('eventBoard');
-    expect(card.parentElement).toBe(board.parentElement);
-    expect(board.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.getElementById('controlStats')).toContainElement(card);
     expect(card).toHaveClass('card');
     expect(card.querySelector('.panel-head')).not.toBeNull();
   });

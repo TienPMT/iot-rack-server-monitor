@@ -140,9 +140,8 @@ test.describe('dashboard (admin)', () => {
     });
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
 
-    await expect(page.locator('#rulesCard')).toBeVisible();
-    await expect(page.locator('#fan_temp_threshold')).toHaveValue('30');
-    await expect(page.locator('#controlCard')).toBeVisible();
+    await expect(page.locator('#rulesCard')).toHaveCount(0);
+    await expect(page.locator('#latencyCard')).toHaveCount(0);
 
     const board = page.locator('#eventBoard');
     await expect(board.getByRole('heading', { name: 'Bảng sự kiện' })).toBeVisible();
@@ -150,6 +149,11 @@ test.describe('dashboard (admin)', () => {
     await expect(board.getByText('Sau 2 phút')).toBeVisible();
     await expect(board.getByText('Mất kết nối thiết bị')).toBeVisible();
     await expect(board.getByRole('cell', { name: 'Mất kết nối', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Điều khiển' }).click();
+    await expect(page.locator('#liveStrip')).toBeVisible();
+    await expect(page.locator('#rulesCard')).toBeVisible();
+    await expect(page.locator('#fan_temp_threshold')).toHaveValue('30');
+    await expect(page.locator('#controlCard')).toBeVisible();
     await expect(page.locator('#latencyCard')).toContainText('Chưa có lệnh nào trong 24 giờ');
     expect(api.unmocked).toEqual([]);
     expect(consoleGuard.excluded.length, 'MQTT connection failure was observed').toBeGreaterThan(0);
@@ -251,10 +255,11 @@ test.describe('dashboard (user)', () => {
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
     await expect(page.locator('#userRole')).toHaveText('Người dùng');
     await expect(page.locator('#deviceBadge')).toHaveText('Thiết bị trực tuyến');
-    await expect(page.locator('#latencyCard')).toBeVisible();
+    await expect(page.locator('#latencyCard')).toHaveCount(0);
     await expect(page.getByText('Biểu đồ Lịch sử')).toBeVisible();
     await expect(page.locator('#rulesCard')).toHaveCount(0);
     await expect(page.locator('#controlCard')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Điều khiển' })).toHaveCount(0);
     expect(api.unmocked).toEqual([]);
   });
 });
@@ -279,8 +284,7 @@ test.describe('375px viewport', () => {
     await page.getByRole('button', { name: 'Đăng Nhập' }).click();
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
     await expect(page.locator('#deviceBadge')).toHaveText('Thiết bị trực tuyến');
-    await expect(page.locator('#rulesCard')).toBeVisible();
-    await expect(page.locator('#latencyCard')).toBeVisible();
+    await expect(page.locator('#rulesCard')).toHaveCount(0);
     await noHorizontalScroll(page);
 
     await page.getByRole('button', { name: '24 giờ', exact: true }).click();
@@ -292,6 +296,12 @@ test.describe('375px viewport', () => {
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toBeVisible();
     await expect(footer).toContainText('Bài tập lớn Internet of Things');
+    await noHorizontalScroll(page);
+
+    await page.getByRole('link', { name: 'Điều khiển' }).click();
+    await expect(page.locator('#rulesCard')).toBeVisible();
+    await expect(page.locator('#controlCard')).toBeVisible();
+    await expect(page.locator('#latencyCard')).toBeVisible();
     await noHorizontalScroll(page);
   });
 });

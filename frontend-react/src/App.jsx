@@ -1,6 +1,7 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import ControlPage from './pages/ControlPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import AppLayout from './components/AppLayout.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
@@ -8,6 +9,7 @@ import RequireAdmin from './components/RequireAdmin.jsx';
 import CommandHistoryCard from './components/CommandHistoryCard.jsx';
 import UserManagementCard from './components/UserManagementCard.jsx';
 import AuditLogCard from './components/AuditLogCard.jsx';
+import MonitorProvider from './components/MonitorProvider.jsx';
 import ToastProvider from './components/ToastProvider.jsx';
 import ThemeProvider from './components/ThemeProvider.jsx';
 import { ROUTES } from './lib/navigation.js';
@@ -35,7 +37,17 @@ export default function App() {
                 </RequireAuth>
               }
             >
-              <Route path={ROUTES.overview} element={<DashboardPage />} />
+              {/* Chỉ Tổng quan và Điều khiển cần MQTT; các trang admin khác không mở kết nối. */}
+              <Route
+                element={
+                  <MonitorProvider>
+                    <Outlet />
+                  </MonitorProvider>
+                }
+              >
+                <Route path={ROUTES.overview} element={<DashboardPage />} />
+                <Route path={ROUTES.control} element={<RequireAdmin><ControlPage /></RequireAdmin>} />
+              </Route>
               <Route path={ROUTES.commands} element={adminRoute(<CommandHistoryCard />)} />
               <Route path={ROUTES.users} element={adminRoute(<UserManagementCard />)} />
               <Route path={ROUTES.audit} element={adminRoute(<AuditLogCard />)} />
