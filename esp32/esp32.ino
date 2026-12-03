@@ -58,7 +58,7 @@ const size_t ACK_BUFFER_BYTES = 96;
 // Hieu chuan DHT22 (docs/hieu-chuan-cam-bien.md): gia tri gui di = gia tri tho + offset.
 // Do song song voi nhiet am ke chuan, lay do lech trung binh (chuan - tho) dien vao day.
 const float TEMP_OFFSET_C = 0.0;
-const float HUM_OFFSET_PCT = 0.0;
+const float HUM_OFFSET_PCT = -2.9;          // hu muoi NaCl 02/12/2026: 75,1 - 78,0 (bao cao Phu luc G.10)
 const float HUM_MIN_PCT = 0.0;
 const float HUM_MAX_PCT = 100.0;
 
