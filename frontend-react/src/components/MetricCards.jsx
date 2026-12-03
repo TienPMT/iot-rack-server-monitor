@@ -1,6 +1,5 @@
-import { formatOneDecimal, formatVnClock } from '../lib/format.js';
-import { SENSOR_ERROR_TEXT } from '../lib/deviceBadge.js';
-import { LEVEL_CLASSES, tempLevel, humidityLevel } from '../lib/telemetry.js';
+import { formatVnClock } from '../lib/format.js';
+import { readingView } from '../lib/telemetry.js';
 
 // Một ô số đo kiểu Grafana stat panel: đầu ô (biểu tượng + tên), con số lớn tô theo mức ngưỡng, dòng bằng chứng bên dưới.
 // Mức warn/critical đổi viền và nền cả ô (CSS theo .level-*), không có vạch một bên.
@@ -24,40 +23,7 @@ function Board({ id, icon, label, level, valueId, valueCls, value, children }) {
 
 // Port applyTelemetry + applyLevels của Frontend/app.js. Ngưỡng lấy từ rules của máy chủ, không viết cứng.
 export default function MetricCards({ reading, rules }) {
-  let tempText = '-- °C';
-  let humText = '-- %';
-  let tempCls = '';
-  let humCls = '';
-  let waterText = '--';
-  let waterCls = 'text-muted';
-  let tLevel = 'idle';
-  let hLevel = 'idle';
-  let wLevel = 'idle';
-
-  if (reading) {
-    if (reading.sensor_error) {
-      tempText = SENSOR_ERROR_TEXT;
-      humText = SENSOR_ERROR_TEXT;
-      tLevel = 'warn';
-      hLevel = 'warn';
-    } else {
-      tempText = formatOneDecimal(reading.temperature) + ' °C';
-      humText = formatOneDecimal(reading.humidity) + ' %';
-      tLevel = tempLevel(reading.temperature, rules);
-      hLevel = humidityLevel(reading.humidity, rules);
-      tempCls = LEVEL_CLASSES[tLevel] || '';
-      humCls = LEVEL_CLASSES[hLevel] || '';
-    }
-    if (reading.water_leak) {
-      waterText = 'CẢNH BÁO RÒ NƯỚC';
-      waterCls = 'alert-text';
-      wLevel = 'critical';
-    } else {
-      waterText = 'An toàn';
-      waterCls = 'text-success';
-      wLevel = 'normal';
-    }
-  }
+  const { tempText, tempCls, tLevel, humText, humCls, hLevel, waterText, waterCls, wLevel } = readingView(reading, rules);
 
   return (
     <>
