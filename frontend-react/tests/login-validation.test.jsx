@@ -56,8 +56,8 @@ describe('login validation and busy state', () => {
     await user.dblClick(screen.getByRole('button', { name: 'Đăng Ký' }));
     expect(countCalls(calls, '/api/register')).toBe(1);
     d.resolve({ status: 201, body: { message: 'ok' } });
-    await waitFor(() => expect($('registerMsg')).toHaveTextContent(/^Đăng ký thành công!/));
-    expect(screen.getByRole('button', { name: 'Đang xử lý...' })).toBeDisabled();
+    await waitFor(() => expect($('registerMsg')).toHaveTextContent('Đã gửi đăng ký, chờ quản trị viên duyệt'));
+    expect(countCalls(calls, '/api/register')).toBe(1);
   });
 
   it('login empty fields show inline errors, no request', async () => {

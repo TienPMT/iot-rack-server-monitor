@@ -1,25 +1,39 @@
-const test = require('node:test');
+const { test, mock } = require('node:test');
 const assert = require('node:assert/strict');
 
 Object.assign(process.env, {
-    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test',
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test_rules',
     JWT_SECRET: 'test-secret',
     MQTT_URL: 'mqtts://127.0.0.1:1',
     MQTT_USER: 'u',
     MQTT_PASS: 'p'
 });
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
 const app = require('../app');
 const RuleConfig = require('../models/RuleConfig');
 const { getRuleConfig } = require('../services/ruleEngine');
+const User = require('../models/User');
+const AuditLog = require('../models/AuditLog');
+const { createUserWithToken } = require('./testUsers');
+
+const ADMIN_NAME = 'ruleadmin';
+const tokens = {};
 
 test.before(async () => {
     await mongoose.connect(process.env.MONGO_URI);
     await RuleConfig.init();
+    await User.deleteMany({});
+    tokens.admin = (await createUserWithToken({ role: 'admin', username: ADMIN_NAME })).token;
+    tokens.user = (await createUserWithToken({ role: 'user' })).token;
 });
-test.after(async () => { await mongoose.disconnect(); });
-test.afterEach(async () => { await RuleConfig.deleteMany({}); });
+test.after(async () => {
+    await User.deleteMany({});
+    await mongoose.disconnect();
+});
+test.afterEach(async () => {
+    await RuleConfig.deleteMany({});
+    await AuditLog.deleteMany({});
+});
 
 const start = async (t) => {
     const server = app.listen(0);
@@ -28,7 +42,7 @@ const start = async (t) => {
 };
 
 const auth = (role) => ({
-    Authorization: `Bearer ${jwt.sign({ userId: 'x', role }, process.env.JWT_SECRET)}`,
+    Authorization: `Bearer ${tokens[role]}`,
     'Content-Type': 'application/json'
 });
 const put = (url, role, body) => fetch(url, { method: 'PUT', headers: auth(role), body: JSON.stringify(body) });
@@ -111,4 +125,38 @@ test('getRuleConfig adopts a legacy document without the singleton key and keeps
     assert.equal(await RuleConfig.countDocuments(), 1);
     assert.equal((await RuleConfig.collection.findOne()).singleton, RuleConfig.RULE_CONFIG_SINGLETON);
     assert.equal((await getRuleConfig())._id.toString(), config._id.toString());
+});
+
+// ---- nhật ký thao tác ----
+test('PUT /rules writes a rules.update audit entry with only the changed fields old -> new', async (t) => {
+    const url = await start(t);
+
+    await put(url, 'admin', { fan_temp_threshold: 40, mode: 'auto' });
+    const entries = await AuditLog.find({ action: 'rules.update' }).lean();
+
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].actor, ADMIN_NAME);
+    assert.deepEqual(entries[0].detail, { fan_temp_threshold: { from: 45, to: 40 } });
+});
+
+test('PUT /rules writes no audit entry when nothing changes or the input is invalid', async (t) => {
+    const url = await start(t);
+
+    await put(url, 'admin', { fan_temp_threshold: 45 });
+    await put(url, 'admin', { fan_temp_threshold: 150 });
+
+    assert.equal(await AuditLog.countDocuments(), 0);
+});
+
+test('PUT /rules still succeeds and logs the error when the audit write fails', async (t) => {
+    const url = await start(t);
+    mock.method(AuditLog, 'create', async () => { throw new Error('audit-down'); });
+    const logged = mock.method(console, 'error', () => {});
+    t.after(() => mock.restoreAll());
+
+    const res = await put(url, 'admin', { fan_temp_threshold: 40 });
+
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).fan_temp_threshold, 40);
+    assert.deepEqual(logged.mock.calls[0].arguments, ['Loi ghi nhat ky thao tac:', 'audit-down']);
 });

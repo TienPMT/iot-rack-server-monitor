@@ -2,22 +2,26 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 Object.assign(process.env, {
-    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test',
+    MONGO_URI: 'mongodb://localhost:27017/rack_server_monitor_test_latency',
     JWT_SECRET: 'test-secret',
     MQTT_URL: 'mqtts://127.0.0.1:1',
     MQTT_USER: 'u',
     MQTT_PASS: 'p'
 });
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const { createUserWithToken } = require('./testUsers');
 const app = require('../app');
 const LatencySample = require('../models/LatencySample');
 const { computeLatencyStats } = require('../utils/latencyStats');
 const { createControlPublisher, CONTROL_TOPIC } = require('../services/controlPublisher');
-const { recordAck } = require('../services/latencyService');
+const { recordAck, recordSent } = require('../services/latencyService');
 
 test.before(async () => { await mongoose.connect(process.env.MONGO_URI); });
-test.after(async () => { await mongoose.disconnect(); });
+test.after(async () => {
+    await User.deleteMany({});
+    await mongoose.disconnect();
+});
 test.afterEach(async () => { await LatencySample.deleteMany({}); });
 
 // ---- thống kê thuần ----
@@ -52,7 +56,9 @@ test('publisher adds cmd_id and sent_at from injected generators', () => {
     publishControl({ fan: 'ON' }, 'manual');
     assert.equal(client.published[0].topic, CONTROL_TOPIC);
     assert.deepEqual(client.published[0].body, { fan: 'ON', alarm: 'OFF', power: 'ON', cmd_id: 'id-1', sent_at: 1000 });
-    assert.deepEqual(sent, [{ cmd_id: 'id-1', source: 'manual', sent_at: 1000 }]);
+    assert.deepEqual(sent, [{
+        cmd_id: 'id-1', source: 'manual', sent_at: 1000, commands: { fan: 'ON', alarm: 'OFF', power: 'ON' }, actor: null
+    }]);
 });
 
 test('publisher still skips identical commands even though cmd_id would differ', () => {
@@ -68,26 +74,55 @@ test('a late publish error does not roll back a newer command', () => {
     const callbacks = [];
     const client = { publish: (topic, body, opts, cb) => callbacks.push(cb) };
     let n = 0;
-    const { publishControl, getLastSent } = createControlPublisher(() => client, { newId: () => `id-${++n}` });
+    const { publishControl, getLastSent } = createControlPublisher(() => client, { now: () => n * 1000, newId: () => `id-${++n}` });
 
     publishControl({ fan: 'ON' });
     publishControl({ alarm: 'ON' });
     callbacks[0](new Error('timeout'));
 
-    assert.deepEqual(getLastSent(), { commands: { fan: 'ON', alarm: 'ON', power: 'ON' }, cmd_id: 'id-2' });
+    assert.deepEqual(getLastSent(), { commands: { fan: 'ON', alarm: 'ON', power: 'ON' }, cmd_id: 'id-2', sent_at: 2000, source: 'auto' });
 });
 
 test('a publish error on the latest command rolls back to the previous one', () => {
     const callbacks = [];
     const client = { publish: (topic, body, opts, cb) => callbacks.push(cb) };
     let n = 0;
-    const { publishControl, getLastSent } = createControlPublisher(() => client, { newId: () => `id-${++n}` });
+    const { publishControl, getLastSent } = createControlPublisher(() => client, { now: () => n * 1000, newId: () => `id-${++n}` });
 
     publishControl({ fan: 'ON' });
     publishControl({ alarm: 'ON' });
     callbacks[1](new Error('timeout'));
 
-    assert.deepEqual(getLastSent(), { commands: { fan: 'ON', alarm: 'OFF', power: 'ON' }, cmd_id: 'id-1' });
+    assert.deepEqual(getLastSent(), { commands: { fan: 'ON', alarm: 'OFF', power: 'ON' }, cmd_id: 'id-1', sent_at: 1000, source: 'auto' });
+});
+
+test('publisher passes the actor of a manual command to onSent', () => {
+    const sent = [];
+    const { publishControl } = createControlPublisher(() => fakeClient(), {
+        now: () => 1000, newId: () => 'id-1', onSent: (s) => sent.push(s)
+    });
+
+    publishControl({ fan: 'ON', alarm: 'ON' }, 'manual', 'admin1');
+
+    assert.equal(sent[0].actor, 'admin1');
+});
+
+test('recordSent stores the commands and actor of the sent command', async () => {
+    await recordSent({ cmd_id: 's1', source: 'manual', sent_at: 1000, commands: { fan: 'ON', alarm: 'OFF', power: 'ON' }, actor: 'admin1' });
+
+    const sample = await LatencySample.findOne({ cmd_id: 's1' }).lean();
+
+    assert.deepEqual(sample.commands, { fan: 'ON', alarm: 'OFF', power: 'ON' });
+    assert.equal(sample.actor, 'admin1');
+});
+
+test('recordSent without commands stores null commands and actor (old callers)', async () => {
+    await recordSent({ cmd_id: 's2', source: 'auto', sent_at: 1000 });
+
+    const sample = await LatencySample.findOne({ cmd_id: 's2' }).lean();
+
+    assert.equal(sample.commands, null);
+    assert.equal(sample.actor, null);
 });
 
 // ---- ack ----
@@ -116,7 +151,12 @@ const start = async (t) => {
     t.after(() => server.close());
     return `http://127.0.0.1:${server.address().port}/api/metrics/latency`;
 };
-const headers = { Authorization: `Bearer ${jwt.sign({ userId: 'x', role: 'user' }, process.env.JWT_SECRET)}` };
+// verifyToken tra user trong DB: token của một user thật, tạo một lần cho cả file.
+const headers = {};
+test.before(async () => {
+    await User.deleteMany({});
+    Object.assign(headers, (await createUserWithToken()).headers);
+});
 
 test('GET /metrics/latency returns 401 without token', async (t) => {
     assert.equal((await fetch(await start(t))).status, 401);

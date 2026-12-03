@@ -23,3 +23,18 @@ export function clearSession() {
 export function goToLogin() {
   window.location.hash = '#/login';
 }
+
+// userId trong payload JWT của phiên hiện tại (chỉ để ẩn thao tác trên dòng của chính mình,
+// quyền thật do backend kiểm tra). Token hỏng hoặc thiếu userId -> null.
+export function getSessionUserId() {
+  const token = getToken();
+  const payload = token ? token.split('.')[1] : null;
+  if (!payload) return null;
+  try {
+    const json = window.atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const { userId } = JSON.parse(json);
+    return typeof userId === 'string' && userId ? userId : null;
+  } catch (_) {
+    return null;
+  }
+}

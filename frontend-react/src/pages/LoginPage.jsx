@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { postJson } from '../lib/authApi.js';
 import ThemeToggle from '../components/ThemeToggle.jsx';
@@ -14,9 +14,15 @@ import {
 const MSG_NETWORK = 'Không thể kết nối đến máy chủ';
 const MSG_LOGIN_DEFAULT = 'Sai tài khoản hoặc mật khẩu';
 const MSG_REGISTER_DEFAULT = 'Lỗi đăng ký';
-const MSG_REGISTER_OK = 'Đăng ký thành công! Đang chuyển về đăng nhập...';
+const MSG_REGISTER_OK = 'Đã gửi đăng ký, chờ quản trị viên duyệt';
 const MSG_BUSY = 'Đang xử lý...';
-const REGISTER_REDIRECT_MS = 1500;
+const HTTP_FORBIDDEN = 403;
+const HTTP_TOO_MANY = 429;
+// Login 403 (tài khoản chưa dùng được) -> câu cố định theo status, không dùng chữ của server.
+const INACTIVE_LOGIN_TEXTS = {
+  pending: 'Tài khoản đang chờ quản trị viên duyệt',
+  disabled: 'Tài khoản đã bị khóa',
+};
 
 // Khối đầu của thẻ: dấu hiệu vuông giống thanh trên cùng của dashboard, tiêu đề và dòng phụ.
 function AuthHead({ title, sub }) {
@@ -62,9 +68,6 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const busyRef = useRef(false); // chặn đồng bộ lần bấm thứ hai
-  const timerRef = useRef(null);
-
-  useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   if (getToken()) return <Navigate to="/" replace />;
 
@@ -87,8 +90,10 @@ export default function LoginPage() {
       if (res.ok && res.data && res.data.token) {
         setSession(res.data.token, res.data.role);
         navigate('/');
-      } else if (res.status === 429) {
+      } else if (res.status === HTTP_TOO_MANY) {
         setLoginError(rateLimitMessage(retryAfterMinutes(res.retryAfter)));
+      } else if (res.status === HTTP_FORBIDDEN && INACTIVE_LOGIN_TEXTS[res.data?.status]) {
+        setLoginError(INACTIVE_LOGIN_TEXTS[res.data.status]);
       } else {
         setLoginError((res.data && res.data.message) || MSG_LOGIN_DEFAULT);
       }
@@ -106,7 +111,6 @@ export default function LoginPage() {
     if (Object.keys(errors).length) return;
     busyRef.current = true;
     setBusy(true);
-    let keepBusy = false;
     try {
       let res;
       try {
@@ -117,22 +121,17 @@ export default function LoginPage() {
         return;
       }
       if (res.ok) {
-        keepBusy = true; // giữ khoá tới khi chuyển về form đăng nhập
+        // Tài khoản tự đăng ký phải chờ admin duyệt: không tự đăng nhập, giữ thông báo trên màn hình.
         setRegisterMsg({ cls: 'alert-success', text: MSG_REGISTER_OK });
-        timerRef.current = window.setTimeout(() => {
-          setView('login');
-          setRegisterMsg(null);
-          busyRef.current = false;
-          setBusy(false);
-        }, REGISTER_REDIRECT_MS);
+        setRegUsername('');
+        setRegPassword('');
+        setRegConfirm('');
       } else {
         setRegisterMsg({ cls: 'alert-danger', text: (res.data && res.data.message) || MSG_REGISTER_DEFAULT });
       }
     } finally {
-      if (!keepBusy) {
-        busyRef.current = false;
-        setBusy(false);
-      }
+      busyRef.current = false;
+      setBusy(false);
     }
   }
 

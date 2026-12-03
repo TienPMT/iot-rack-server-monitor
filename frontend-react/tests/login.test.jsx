@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { screen, waitFor, act } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { installFetch } from './helpers/fetchMock.js';
 import { renderApp } from './helpers/renderApp.jsx';
@@ -98,10 +98,9 @@ describe('login page', () => {
     expect(screen.getByRole('heading', { name: 'Đăng Nhập Hệ Thống' })).toBeInTheDocument();
   });
 
-  it('register sends role user and shows success', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it('register sends role user and shows the waiting-for-approval message', async () => {
     const { calls, user } = setup(
-      { 'POST /api/register': { status: 201, body: { message: 'ok' } } },
+      { 'POST /api/register': { status: 201, body: { message: 'ok', status: 'pending' } } },
       { hash: '#/login' }
     );
     await user.click(screen.getByText('Chưa có tài khoản? Đăng ký tại đây'));
@@ -109,14 +108,43 @@ describe('login page', () => {
     await user.type(document.getElementById('regPassword'), 'password1');
     await user.type(document.getElementById('regConfirm'), 'password1');
     await user.click(screen.getByRole('button', { name: 'Đăng Ký' }));
-    const msg = await screen.findByText('Đăng ký thành công! Đang chuyển về đăng nhập...');
+    const msg = await screen.findByText('Đã gửi đăng ký, chờ quản trị viên duyệt');
     expect(msg).toHaveClass('alert-success');
     const call = calls.find((c) => c.url === '/api/register');
     expect(JSON.parse(call.body)).toEqual({ username: 'newbie', password: 'password1', role: 'user' });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1500);
-    });
-    expect(screen.getByRole('heading', { name: 'Đăng Nhập Hệ Thống' })).toBeInTheDocument();
+  });
+
+  it('register success does not log in and keeps the register view', async () => {
+    const { calls, user } = setup(
+      { 'POST /api/register': { status: 201, body: { message: 'ok', status: 'pending' } } },
+      { hash: '#/login' }
+    );
+    await user.click(screen.getByText('Chưa có tài khoản? Đăng ký tại đây'));
+    await user.type(document.getElementById('regUsername'), 'newbie');
+    await user.type(document.getElementById('regPassword'), 'password1');
+    await user.type(document.getElementById('regConfirm'), 'password1');
+    await user.click(screen.getByRole('button', { name: 'Đăng Ký' }));
+    await screen.findByText('Đã gửi đăng ký, chờ quản trị viên duyệt');
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(calls.some((c) => c.url === '/api/login')).toBe(false);
+    expect(window.location.hash).toBe('#/login');
+    expect(screen.getByRole('heading', { name: 'Tạo Tài Khoản Mới' })).toBeInTheDocument();
+    expect(document.getElementById('regUsername')).toHaveValue('');
+    expect(document.getElementById('regPassword')).toHaveValue('');
+  });
+
+  it.each([
+    ['pending', 'Tài khoản đang chờ quản trị viên duyệt'],
+    ['disabled', 'Tài khoản đã bị khóa'],
+  ])('login 403 %s shows a fixed text and stores no session', async (status, text) => {
+    const { user } = setup(
+      { 'POST /api/login': { status: 403, body: { message: 'server text', status } } },
+      { hash: '#/login' }
+    );
+    await fillLogin(user);
+    await waitFor(() => expect(errorBox().textContent).toBe(text));
+    expect(localStorage.getItem('token')).toBeNull();
   });
 
   it('register failure shows backend message', async () => {

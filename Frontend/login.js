@@ -5,6 +5,7 @@
   var MSG_RATE_LIMIT = 'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.';
   var MSG_NETWORK = 'Không thể kết nối đến máy chủ';
   var MSG_LOGIN_DEFAULT = 'Sai tài khoản hoặc mật khẩu';
+  var MSG_REGISTER_PENDING = 'Đã gửi đăng ký, chờ quản trị viên duyệt rồi mới đăng nhập được.';
   var MSG_REGISTER_DEFAULT = 'Lỗi đăng ký';
 
   function $(id) {
@@ -83,7 +84,8 @@
     }
 
     if (res.ok) {
-      show('alert-success', 'Đăng ký thành công! Đang chuyển về đăng nhập...');
+      // Tài khoản tự đăng ký ở trạng thái chờ duyệt, chưa đăng nhập được ngay.
+      show('alert-success', MSG_REGISTER_PENDING);
       window.setTimeout(function () {
         toggleView('loginBox', 'registerBox');
         msgBox.classList.add('hidden');
