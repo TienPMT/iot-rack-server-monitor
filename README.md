@@ -156,7 +156,7 @@ Bộ dữ liệu cảm biến thu thập thật được mô tả tại [`data/R
 
 ## Clip demo
 
-Link: https://www.youtube.com/watch?v=EjwuB5dOCS0
+Link: https://youtu.be/vliCD_NV_Vs
 
 ## Giấy phép
 
